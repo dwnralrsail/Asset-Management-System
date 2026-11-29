@@ -1,4 +1,5 @@
-# Mengetuk database Supabase sekali sehari supaya proyek gratis tidak di-pause karena menganggur.
+# Sekali sehari: (1) mengetuk database Supabase supaya proyek gratis tidak di-pause,
+# (2) mengetuk Brevo supaya kunci API tidak kedaluwarsa karena 90 hari tidak dipakai.
 # Memakai kunci "anon" yang memang publik (sama dengan yang ada di index.html), bukan kunci rahasia.
 name: Keep Supabase awake
 on:
@@ -18,3 +19,17 @@ jobs:
           echo "HTTP status: $code"
           # 2xx/4xx berarti server menjawab (aktif). 5xx atau 000 berarti ada masalah.
           if [ "$code" -ge 500 ] || [ "$code" = "000" ]; then exit 1; fi
+  brevo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Brevo
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: |
+          if [ -z "$BREVO_API_KEY" ]; then echo "BREVO_API_KEY belum diisi di GitHub Secrets; langkah dilewati."; exit 0; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
+            -H "api-key: $BREVO_API_KEY" -H "accept: application/json" \
+            "https://api.brevo.com/v3/smtp/statistics/events?limit=1")
+          echo "Brevo HTTP status: $code"
+          # 401 = kunci sudah mati/salah (workflow gagal agar GitHub memberi tahu lewat email). 5xx/000 = masalah jaringan.
+          if [ "$code" = "401" ] || [ "$code" -ge 500 ] || [ "$code" = "000" ]; then exit 1; fi

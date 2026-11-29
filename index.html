@@ -576,6 +576,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <div><label class="lbl">Message (optional)</label><textarea id="trMessage" class="input" rows="2" maxlength="1000" placeholder="e.g. 3 branches, mostly AC and laptops"></textarea></div>
       <div id="trSignup" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Password * (min. 8 characters)</label><input id="trPass" type="password" class="input" autocomplete="new-password" maxlength="72"></div><div><label class="lbl">Repeat password *</label><input id="trPass2" type="password" class="input" autocomplete="new-password" maxlength="72"></div></div>
+        <p id="trPassHint" class="text-xs text-rose-600 hidden">Passwords do not match.</p>
         <div id="trCaptcha"></div>
       </div>
       <input id="trWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -2052,6 +2053,11 @@ async function manualSync() {
   setDbBadge('local', 'Syncing…');
   if (dirty) await flushSync();
   const ok = await pullFromSupabase(true);
+  try {
+    const open = id => { const e = $('sec-' + id); return e && !e.classList.contains('hidden'); };
+    if (open('owner')) await loadOwner();
+    else if (open('settings')) await showSetPane(curSetPane || 'account');
+  } catch (e) {}
   toast(ok ? 'Data is up to date.' : 'Could not reach the server.', ok ? 'success' : 'error');
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncTick(); });
@@ -3076,6 +3082,8 @@ Object.assign(I18N,{"User limit reached ({} / {}). Upgrade the plan to add more 
 Object.assign(I18N,{"User limit reached ({}). Upgrade the plan to add more users.":"Batas pengguna tercapai ({}). Upgrade paket untuk menambah pengguna."});
 Object.assign(I18N,{"This link has expired or was already used. Click \"Forgot password?\" to request a new one.":"Tautan ini sudah kedaluwarsa atau sudah dipakai. Klik \"Lupa kata sandi?\" untuk meminta yang baru."});
 Object.assign(I18N,{"Create your trial account. We will email you a link to verify your address.":"Buat akun trial Anda. Kami akan mengirim tautan ke email untuk memverifikasi alamat Anda.","Create my trial account":"Buat akun trial saya","Password * (min. 8 characters)":"Kata sandi * (min. 8 karakter)","Repeat password *":"Ulangi kata sandi *","Password must be at least 8 characters.":"Kata sandi minimal 8 karakter.","Please complete the captcha first.":"Selesaikan captcha terlebih dahulu.","The captcha could not be loaded. Check your connection.":"Captcha gagal dimuat. Periksa koneksi Anda.","Could not create your account. Please try again in a moment.":"Akun belum bisa dibuat. Silakan coba lagi sebentar lagi.","Sign-up is not available yet. Please contact us another way.":"Pendaftaran belum tersedia. Silakan hubungi kami lewat cara lain.","Check your email":"Periksa email Anda","We sent a verification link to":"Kami mengirim tautan verifikasi ke","Open it to activate your trial. If you do not see it, check your spam folder.":"Buka tautan itu untuk mengaktifkan trial Anda. Jika tidak terlihat, periksa folder spam.","Email verified. Welcome to Amasys!":"Email terverifikasi. Selamat datang di Amasys!","Your email is not verified yet. Open the verification link we sent to your inbox.":"Email Anda belum diverifikasi. Buka tautan verifikasi yang kami kirim ke kotak masuk Anda.","Captcha check failed. Please try again.":"Pemeriksaan captcha gagal. Silakan coba lagi.","This email is already registered. Sign in, or use Forgot password.":"Email ini sudah terdaftar. Silakan masuk, atau gunakan Lupa kata sandi.","Could not send the verification email. Please try again.":"Email verifikasi gagal dikirim. Silakan coba lagi.","Please complete the captcha.":"Selesaikan captcha terlebih dahulu."});
+Object.assign(I18N,{"Delete company":"Hapus perusahaan","Company deleted.":"Perusahaan dihapus.","Passwords do not match.":"Kata sandi tidak sama.","The owner's company cannot be deleted.":"Perusahaan milik pemilik tidak bisa dihapus."});
+Object.assign(I18N,{"Delete the company \"{}\" permanently? This removes ALL its assets, logs, photos, settings and its {} user account(s). This cannot be undone.":"Hapus perusahaan \"{}\" secara permanen? Ini menghapus SEMUA aset, log, foto, pengaturan, dan {} akun penggunanya. Tidak bisa dibatalkan."});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -3653,9 +3661,13 @@ async function trRenderCaptcha() {
     trWidget = window.turnstile.render('#trCaptcha', { sitekey: TURNSTILE_SITEKEY, callback: t => { trToken = t; }, 'expired-callback': () => { trToken = ''; }, 'error-callback': () => { trToken = ''; } });
   } catch (e) { $('trErr').textContent = tr(e.message); $('trErr').classList.remove('hidden'); }
 }
+function trCheckPass() {
+  const a = $('trPass').value, b = $('trPass2').value, bad = !!b && a !== b;
+  $('trPassHint').classList.toggle('hidden', !bad); $('trPass2').style.borderColor = bad ? '#e11d48' : '';
+}
 function openTrial(pkg) {
   ['trCompany', 'trName', 'trEmail', 'trPhone', 'trMessage', 'trWebsite', 'trPass', 'trPass2'].forEach(i => $(i).value = '');
-  $('trSignup').classList.toggle('hidden', !trSelf());
+  $('trSignup').classList.toggle('hidden', !trSelf()); trCheckPass();
   $('trIntro').textContent = tr(trSelf() ? 'Create your trial account. We will email you a link to verify your address.' : 'Tell us a little about your company. We will set up your trial account and contact you.');
   $('trSend').textContent = tr(trSelf() ? 'Create my trial account' : 'Send request');
   $('trDoneTitle').textContent = tr('Request received'); $('trDoneText').textContent = tr('Thank you. We will contact you to set up your trial account.');
@@ -3666,7 +3678,7 @@ function openTrial(pkg) {
   openModal('modalTrial'); setTimeout(() => { try { $('trCompany').focus(); } catch (e) {} }, 60);
 }
 async function submitTrial() {
-  const err = m => { $('trErr').textContent = tr(m); $('trErr').classList.remove('hidden'); };
+  const err = m => { $('trErr').textContent = tr(m); $('trErr').classList.remove('hidden'); try { $('trErr').scrollIntoView({ block:'center', behavior:'smooth' }); } catch (e) {} };
   const v = i => $(i).value.trim();
   if (v('trCompany').length < 2 || v('trName').length < 2) return err('Enter your company name and your name.');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('trEmail'))) return err('Enter a valid email address.');
@@ -4126,8 +4138,16 @@ function renderOwner() {
       <td class="p-3"><span class="badge ${pi.cls}">${pi.label}</span></td><td class="p-3 text-slate-500">${esc(pi.until)}</td>
       <td class="p-3">${fmtNum(c.assets)}${c.max_assets ? ' / ' + fmtNum(c.max_assets) : ''}</td><td class="p-3">${fmtNum(c.users)}${c.max_users ? ' / ' + fmtNum(c.max_users) : ''}</td>
       <td class="p-3 text-center whitespace-nowrap"><button class="btn btn-ghost" style="padding:.25rem .6rem" data-act="editCompany" data-id="${esc(c.id)}">Edit</button>
-      <button class="btn btn-ghost" style="padding:.25rem .6rem" data-act="companyUsers" data-id="${esc(c.id)}">Users</button></td></tr>`;
+      <button class="btn btn-ghost" style="padding:.25rem .6rem" data-act="companyUsers" data-id="${esc(c.id)}">Users</button>
+      ${currentCompany && c.id === currentCompany.id ? '' : `<button class="btn btn-ghost" style="padding:.25rem .6rem;color:#be123c" data-act="deleteCompany" data-id="${esc(c.id)}">Delete</button>`}</td></tr>`;
   }).join('') : `<tr><td colspan="7" class="p-6 text-center text-slate-400">No companies yet.</td></tr>`;
+}
+async function deleteCompany(id) {
+  const c = ownerCompanies.find(x => x.id === id); if (!c) return;
+  if (!(await confirmDialog(`Delete the company "${c.name}" permanently? This removes ALL its assets, logs, photos, settings and its ${c.users || 0} user account(s). This cannot be undone.`, { title:'Delete company', ok:'Delete company', typeWord:c.name }))) return;
+  try { await callAdmin({ action:'delete_company', company_id:id }); toast('Company deleted.', 'success'); }
+  catch (e) { toast(e.message || String(e), 'error'); }
+  await loadOwner();
 }
 async function loadPlanTiers() {
   try { const r = await sb.from('plan_tiers').select('*').order('sort'); planTiers = r.error ? [] : (r.data || []); } catch (e) { planTiers = []; }
@@ -4291,7 +4311,7 @@ async function changeUserRole(id, role) {
 const ACTIONS = {
   menu: id => toggleMenu(id), tab: id => switchTab(id), settings: id => openSettings(id), closeModal: id => closeModal(id),
   drSettings: openDeprSettings, drSave: saveDeprSettings, drExport: exportDepr, perms: () => showSetPane('perms'), permsReset: () => fillPerms(), auditReload: () => loadAudit(), savePerms: savePerms, codeFmt: () => showSetPane('codefmt'), saveCodeFmt: saveCodeFormat, renumberOpen: openRenumber, renumberApply: rnApply,
-  syncNow: () => manualSync(), labelsSelected: () => openLabels([...sel]), labelsFiltered: () => openLabels(sel.size ? [...sel] : filteredAssets().map(a => a.kode)), labelOne: id => openLabels([id]), makeLabels, quickScan, scanManualGo, newOpname, saveOpname, openOpname, opBack, opFilter: id => { opFilter = id; renderOpDetail(); }, opMark, opUndo, opCamera, opCloseSession, opDelete, opExport, changePw, savePw, newCompany, editCompany, saveCompany, openPlans, savePlans, lpGo, lpLogin, lpHome, lpCta, lpWa, submitTrial, trialCreate, trialSet, trialDelete, openBast, photoView, photoPick, photoRemove, bastHand, saveBast, bastReturn, saveReturn, bastDelete, bastPrint: v => { const [i, k] = String(v).split('|'); printBast(i, k); }, extendDate, companyUsers, addUser, resetPw, saveUser, removeUser, copyCreds, genPw: id => { $(id).value = genPw(); }, forgotPassword, toggleNav: () => document.body.classList.toggle('nav-open'),
+  syncNow: () => manualSync(), labelsSelected: () => openLabels([...sel]), labelsFiltered: () => openLabels(sel.size ? [...sel] : filteredAssets().map(a => a.kode)), labelOne: id => openLabels([id]), makeLabels, quickScan, scanManualGo, newOpname, saveOpname, openOpname, opBack, opFilter: id => { opFilter = id; renderOpDetail(); }, opMark, opUndo, opCamera, opCloseSession, opDelete, opExport, changePw, savePw, newCompany, editCompany, saveCompany, openPlans, savePlans, lpGo, lpLogin, lpHome, lpCta, lpWa, submitTrial, trialCreate, trialSet, trialDelete, openBast, photoView, photoPick, photoRemove, bastHand, saveBast, bastReturn, saveReturn, bastDelete, bastPrint: v => { const [i, k] = String(v).split('|'); printBast(i, k); }, extendDate, companyUsers, deleteCompany, addUser, resetPw, saveUser, removeUser, copyCreds, genPw: id => { $(id).value = genPw(); }, forgotPassword, toggleNav: () => document.body.classList.toggle('nav-open'),
   setTab: id => showSetPane(id), dmTab: id => dmTab(id), bastTab: id => bastTab(id), bastNew: () => bastNew(), bastPickGo: () => bastPickGo(), btSave: () => btSave(), btPreview: () => btPreview(), btReset: () => btReset(), btLogoClear: () => { btLogo = ''; btLogoShow(); },
   purgeArchived: id => purgeArchived(id), purgeRestored: () => purgeRestored(), editSetting: id => editSetting(+id), saveSettingEdit: () => saveSettingEdit(),
   collapseNav: () => { const c = document.body.classList.toggle('side-collapsed'); try { localStorage.setItem('ams_side', c ? '1' : '0'); } catch (e) {} }, closeNav: () => document.body.classList.remove('nav-open'), setLang,
@@ -4395,6 +4415,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   dz.addEventListener('drop', e => handleImportFile(e.dataTransfer.files[0]));
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const open = [...document.querySelectorAll('.modal:not(.hidden)')].pop(); if (!open || (open.id === 'modalPw' && pwForced)) return; open.id === 'modalConfirm' ? resolveConfirm(false) : closeModal(open.id); });
 
+  ['trPass', 'trPass2'].forEach(i => $(i).addEventListener('input', trCheckPass));
   setTimeout(() => document.body.classList.remove('booting'), 5000);
   if (sb) {
     try {

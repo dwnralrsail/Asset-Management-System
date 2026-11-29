@@ -660,7 +660,9 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
     </div>
     <div class="nav-grp">
       <div class="nav-title">Transactions</div>
-      <button class="nav-item" id="tab-mutasi" data-act="tab" data-id="mutasi"><i data-lucide="arrow-left-right"></i>Mutation &amp; Service Logs<span id="cntLogs" class="nav-count">0</span></button>
+      <button class="nav-item" id="tab-mutasi" data-act="tab" data-id="mutasi"><i data-lucide="arrow-left-right"></i>Transfers<span id="cntMut" class="nav-count">0</span></button>
+      <button class="nav-item" id="tab-servis" data-act="tab" data-id="servis"><i data-lucide="wrench"></i>Service History<span id="cntSrv" class="nav-count">0</span></button>
+      <button class="nav-item" id="tab-hapus" data-act="tab" data-id="hapus"><i data-lucide="archive-x"></i>Disposals<span id="cntHps" class="nav-count">0</span></button>
       <button class="nav-item" id="tab-opname" data-feat="opname" data-act="tab" data-id="opname"><i data-lucide="clipboard-check"></i>Stock Opname</button>
       <button class="nav-item" id="tab-bast" data-feat="bast" data-act="tab" data-id="bast"><i data-lucide="file-signature"></i>Handovers (BAST)</button>
       <button class="nav-item" id="tab-depr" data-feat="depr" data-perm="view_price" data-act="tab" data-id="depr"><i data-lucide="trending-down"></i>Depreciation</button>
@@ -721,7 +723,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
     </div>
     <div class="g g3">
       <div class="panel span2 price-el"><div class="panel-h"><h3><i data-lucide="receipt"></i>Maintenance cost per month</h3><span id="costYear" style="font-size:12px;color:var(--muted)"></span></div><div id="costChart" class="panel-b cost-chart"></div></div>
-      <div class="panel"><div class="panel-h"><h3><i data-lucide="history"></i>Recent Activity</h3><button class="btn btn-ghost" style="padding:.3rem .7rem" data-act="tab" data-id="mutasi">View all</button></div><div id="recentLogs" class="panel-b" style="padding:8px"></div></div>
+      <div class="panel"><div class="panel-h"><h3><i data-lucide="history"></i>Recent Activity</h3><button class="btn btn-ghost" style="padding:.3rem .7rem" data-act="tab" data-id="logall">View all</button></div><div id="recentLogs" class="panel-b" style="padding:8px"></div></div>
     </div>
   </section>
 
@@ -754,32 +756,10 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
     <div id="masterFooter" class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500"></div>
   </section>
 
-  <section id="sec-mutasi" class="hidden space-y-4">
-    <div class="card p-4 flex flex-col lg:flex-row justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="relative w-full sm:w-64">
-          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
-          <input id="lSearch" type="text" placeholder="Search code, name, vendor..." class="input" style="padding-left:2.2rem">
-        </div>
-        <select id="lType" class="input" style="width:auto"></select>
-        <select id="lSt" class="input" style="width:auto"></select>
-      </div>
-      <button id="btnAddLog" class="btn btn-primary justify-center" data-act="addLog"><i data-lucide="plus"></i>Add Log Entry</button>
-    </div>
-    <div class="card overflow-x-auto">
-      <table class="data-table w-full text-left text-sm border-collapse min-w-max">
-        <thead class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wide">
-          <tr>
-            <th class="p-3 text-center">No.</th><th class="p-3">Log ID</th><th class="p-3">Asset</th><th class="p-3">Date</th>
-            <th class="p-3">Action Type</th><th class="p-3">Origin</th><th class="p-3">Destination / Vendor</th>
-            <th class="p-3 text-right price-el">Cost</th><th class="p-3">Status</th><th class="p-3">Notes</th><th class="p-3 text-center">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="logBody" class="divide-y divide-slate-100"></tbody>
-      </table>
-    </div>
-    <div id="logFooter" class="text-sm text-slate-500"></div>
-  </section>
+  <section id="sec-mutasi" class="hidden space-y-4"></section>
+  <section id="sec-servis" class="hidden space-y-4"></section>
+  <section id="sec-hapus" class="hidden space-y-4"></section>
+  <section id="sec-logall" class="hidden space-y-4"></section>
   <section id="sec-depr" class="hidden space-y-4">
     <div class="card p-4 flex flex-col lg:flex-row justify-between gap-3">
       <div class="flex flex-wrap items-end gap-2">
@@ -1133,8 +1113,8 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
         <div><label class="lbl">Asset Name</label><input id="logNama" readonly class="input"></div>
         <div><label class="lbl">Log Date *</label><input id="logTgl" type="date" required class="input"></div>
         <div><label class="lbl">Action Type *</label><select id="logTipe" class="input"></select></div>
-        <div><label class="lbl">Origin / Current Branch</label><input id="logAsal" class="input"></div>
-        <div><label class="lbl">Destination / Service Vendor</label><input id="logTujuan" class="input" list="branchNames"><datalist id="branchNames"></datalist></div>
+        <div><label class="lbl" id="lblAsal">Origin / Current Branch</label><input id="logAsal" class="input"></div>
+        <div><label class="lbl" id="lblTujuan">Destination / Service Vendor</label><input id="logTujuan" class="input" list="branchNames"><datalist id="branchNames"></datalist></div>
         <div class="price-el"><label class="lbl">Cost (IDR)</label><input id="logBiaya" type="number" min="0" step="any" placeholder="0" class="input"></div>
         <div><label class="lbl">Log Status</label><select id="logStat" class="input"></select></div>
         <div class="sm:col-span-2"><label class="lbl">Notes</label><textarea id="logKet" rows="2" class="input"></textarea></div>
@@ -1148,6 +1128,17 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
         <button type="submit" class="btn btn-primary">Save Log</button>
       </div>
     </form>
+  </div>
+</div>
+
+<div id="modalLogView" class="modal fixed inset-0 bg-slate-900/50 flex items-center justify-center hidden z-50 p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="modal-head flex justify-between items-center shrink-0">
+      <h3 class="font-bold">Log Details</h3>
+      <button data-act="closeModal" data-id="modalLogView" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div id="logViewBody" class="p-6 overflow-y-auto text-sm space-y-1"></div>
+    <div id="logViewFooter" class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2"></div>
   </div>
 </div>
 
@@ -1442,6 +1433,8 @@ const normLogStatus = v => LOGSTATUS_MAP[hdrKey(v)] || null;
 function normLogType(v) {
   const k = hdrKey(v);
   if (!k) return null;
+  if (k.includes('room') || k.includes('ruang') || k.includes('lokasi')) return 'Room Transfer';
+  if (k.includes('pic') || k.includes('pemegang')) return 'PIC Transfer';
   if (k.includes('transfer') || k.includes('mutasi')) return 'Branch Transfer';
   if (k.includes('routine') || k.includes('rutin')) return 'Routine Maintenance';
   if (k.includes('dispos') || k.includes('writtenoff') || k.includes('hapus')) return 'Disposed / Written Off';
@@ -1750,7 +1743,15 @@ function mapRow(row, aliases) {
 const KEYS = { cab:'ams_cabang', kat:'ams_kategori', ast:'ams_asset', mut:'ams_mutasi', col:'ams_col_vis3' };
 const STATUSES = ['Active','Under Repair','In Transit','Disposed'];
 const CONDITIONS = ['Excellent','Good','Minor Damage','Major Damage'];
-const LOG_TYPES = ['Service / Repair','Branch Transfer','Routine Maintenance','Disposed / Written Off'];
+const LOG_TYPES = ['Service / Repair','Branch Transfer','Room Transfer','PIC Transfer','Routine Maintenance','Disposed / Written Off'];
+const LOG_VIEWS = {
+  mutasi:{ types:['Branch Transfer','Room Transfer','PIC Transfer'], def:'Branch Transfer', add:'Add Transfer', cols:['from','to'], ph:'Search code, name, destination...', empty:'No transfers yet' },
+  servis:{ types:['Service / Repair','Routine Maintenance'], def:'Service / Repair', add:'Add Service Record', cols:['vendor','cost'], ph:'Search code, name, vendor...', empty:'No service records yet' },
+  hapus:{ types:['Disposed / Written Off'], def:'Disposed / Written Off', add:'Add Disposal', cols:['reason','value'], ph:'Search code, name, reason...', empty:'No disposals yet' },
+  logall:{ types:LOG_TYPES, def:'Service / Repair', add:'Add Log Entry', cols:['from','to','cost'], ph:'Search code, name, vendor...', empty:'No log entries' }
+};
+const viewOfType = t => ['mutasi','servis','hapus'].find(v => LOG_VIEWS[v].types.includes(t)) || 'logall';
+let logTypeList = LOG_TYPES;
 const LOG_STATUSES = ['In Progress','Completed','Cancelled'];
 const PAGE = 20;
 
@@ -1762,7 +1763,7 @@ let pwForced = false;
 let currentUser = null, currentRole = 'viewer', currentCompany = null, isOwnerUser = false, localCompanyMarker = null;
 const sel = new Set();
 const F = { q:'', cab:'', kat:'', st:'', rm:'', page:1, sortK:'kode', sortDir:1 };
-const LF = { q:'', tipe:'', st:'' };
+const LFV = { mutasi:{ q:'', tipe:'', st:'' }, servis:{ q:'', tipe:'', st:'' }, hapus:{ q:'', tipe:'', st:'' }, logall:{ q:'', tipe:'', st:'' } };
 let settingsMode = 'cabang', exportKind = 'excel', confirmResolve = null, imp = null;
 
 const $ = id => document.getElementById(id);
@@ -1816,7 +1817,7 @@ function renderRoleUI() {
     md.classList.add('hidden');
   }
   $('btnAddAsset').disabled = !canAssets();
-  $('btnAddLog').disabled = !canLogs();
+  document.querySelectorAll('[data-act="addLogIn"]').forEach(b => b.disabled = !canLogs());
   document.querySelectorAll('[data-perm]').forEach(el => el.classList.toggle('perm-off', !permOK(el.dataset.perm)));
   document.querySelectorAll('[data-feat]').forEach(el => { const f = el.dataset.feat; el.classList.toggle('feat-off', !featOK(f)); el.dataset.tier = (FEAT[f] || [0, ''])[1]; });
   document.body.classList.toggle('no-price', !permOK('view_price'));
@@ -2267,7 +2268,7 @@ function computeStats() {
 const STATUS_CLS = { 'Active':'bg-emerald-100 text-emerald-700', 'Under Repair':'bg-amber-100 text-amber-700', 'In Transit':'bg-sky-100 text-sky-700', 'Disposed':'bg-slate-200 text-slate-600' };
 const COND_CLS = { 'Excellent':'bg-emerald-50 text-emerald-700', 'Good':'bg-blue-50 text-blue-700', 'Minor Damage':'bg-amber-50 text-amber-700', 'Major Damage':'bg-rose-50 text-rose-700' };
 const LOGST_CLS = { 'In Progress':'bg-amber-100 text-amber-700', 'Completed':'bg-emerald-100 text-emerald-700', 'Cancelled':'bg-slate-200 text-slate-600' };
-const TYPE_CLS = { 'Service / Repair':'bg-orange-100 text-orange-700', 'Branch Transfer':'bg-sky-100 text-sky-700', 'Routine Maintenance':'bg-violet-100 text-violet-700', 'Disposed / Written Off':'bg-slate-200 text-slate-600' };
+const TYPE_CLS = { 'Service / Repair':'bg-orange-100 text-orange-700', 'Branch Transfer':'bg-sky-100 text-sky-700', 'Room Transfer':'bg-cyan-100 text-cyan-700', 'PIC Transfer':'bg-indigo-100 text-indigo-700', 'Routine Maintenance':'bg-violet-100 text-violet-700', 'Disposed / Written Off':'bg-slate-200 text-slate-600' };
 const badge = (txt, map) => `<span class="badge ${map[txt] || 'bg-slate-100 text-slate-600'}">${esc(txt)}</span>`;
 function maintInfo(a) {
   if (a.status === 'Disposed' || !a.servis) return null;
@@ -2315,20 +2316,21 @@ function filteredAssets() {
 
 function refreshAll() {
   populateSelects(); renderDashboard(); renderSchedule(); renderMaster(); renderLogs(); updateBulkBar(); renderRoleUI();
-  $('cntAssets').textContent = assetData.length; $('cntLogs').textContent = mutasiData.length;
+  $('cntAssets').textContent = assetData.length; logCounts();
   icons();
 }
 function opt(list, sel, allLabel) { return (allLabel !== undefined ? `<option value="">${allLabel}</option>` : '') + list.map(x => `<option value="${esc(x)}" ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join(''); }
 function populateSelects() {
+  buildLogSections();
   const cn = cabangData.map(c => c.nama), kn = kategoriData.map(k => k.nama);
   $('fCab').innerHTML = opt(cn, F.cab, 'All Branches'); $('fKat').innerHTML = opt(kn, F.kat, 'All Categories');
   $('fSt').innerHTML = opt(STATUSES, F.st, 'All Statuses');
   $('fRm').innerHTML = [['', 'All Maintenance'], ['routine', 'Routine only'], ['due', 'Due / overdue']].map(([v, l]) => `<option value="${v}" ${v === F.rm ? 'selected' : ''}>${l}</option>`).join('');
-  $('lType').innerHTML = opt(LOG_TYPES, LF.tipe, 'All Types'); $('lSt').innerHTML = opt(LOG_STATUSES, LF.st, 'All Statuses');
+  Object.keys(LOG_VIEWS).forEach(v => { if ($('lSt-' + v)) { if ($('lType-' + v)) $('lType-' + v).innerHTML = opt(LOG_VIEWS[v].types, LFV[v].tipe, 'All Types'); $('lSt-' + v).innerHTML = opt(LOG_STATUSES, LFV[v].st, 'All Statuses'); } });
   const keepC = $('inpCab').value, keepK = $('inpKat').value;
   $('inpCab').innerHTML = opt(cn, keepC); $('inpKat').innerHTML = opt(kn, keepK);
   $('inpKond').innerHTML = opt(CONDITIONS, $('inpKond').value || 'Good'); $('inpStat').innerHTML = opt(STATUSES, $('inpStat').value || 'Active');
-  $('logTipe').innerHTML = opt(LOG_TYPES, $('logTipe').value); $('logStat').innerHTML = opt(LOG_STATUSES, $('logStat').value);
+  $('logTipe').innerHTML = opt(logTypeList, $('logTipe').value); $('logStat').innerHTML = opt(LOG_STATUSES, $('logStat').value);
   $('bulkStatus').innerHTML = '<option value="">Set status…</option>' + STATUSES.map(s => `<option>${s}</option>`).join('');
   $('assetCodes').innerHTML = assetData.map(a => `<option value="${esc(a.kode)}">${esc(a.nama)}</option>`).join('');
   $('branchNames').innerHTML = cn.map(n => `<option value="${esc(n)}">`).join('');
@@ -2364,7 +2366,7 @@ function renderDashboard() {
   $('attentionList').innerHTML = items.length ? shown.map(i => `<button class="hrow" style="display:flex;gap:8px;align-items:flex-start" data-act="${i.act || 'view'}" data-id="${esc(i.id || i.k)}"><span class="badge ${i.c}" style="flex-shrink:0">${i.tag}</span><span style="font-size:12px;color:var(--ink2)">${esc(i.txt)}</span></button>`).join('') : '<div class="empty"><i data-lucide="circle-check"></i>All clear.</div>';
   if (items.length > ATT_MAX) $('attentionList').insertAdjacentHTML('beforeend', `<div class="text-center pt-2"><button class="btn btn-ghost" style="padding:.3rem .8rem" data-act="attAll">${attAll ? esc(tr('Show less')) : esc(tr('Showing {} of {}').replace('{}', ATT_MAX).replace('{}', items.length)) + ' • ' + esc(tr('View all'))}</button></div>`);
   const recent = [...mutasiData].sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || String(b.id).localeCompare(String(a.id), undefined, { numeric:true })).slice(0, 8);
-  $('recentLogs').innerHTML = recent.length ? recent.map(m => `<button class="hrow" style="display:flex;gap:10px" data-act="view" data-id="${esc(m.kode)}"><div style="width:3px;border-radius:3px;background:#2a78d6;flex-shrink:0"></div><div class="min-w-0"><p class="text-sm font-medium text-slate-800 truncate">${esc(m.nama)} <span class="font-mono text-xs text-blue-600">(${esc(m.kode)})</span></p><p class="text-xs text-slate-500">${esc(m.tipe)} • ${fmtDate(m.tgl)}</p><div class="mt-1">${badge(m.status, LOGST_CLS)}</div></div></button>`).join('') : '<div class="empty"><i data-lucide="clipboard-list"></i>No logs yet.</div>';
+  $('recentLogs').innerHTML = recent.length ? recent.map(m => `<button class="hrow" style="display:flex;gap:10px" data-act="viewLog" data-id="${esc(m.id)}"><div style="width:3px;border-radius:3px;background:#2a78d6;flex-shrink:0"></div><div class="min-w-0"><p class="text-sm font-medium text-slate-800 truncate">${esc(m.nama)} <span class="font-mono text-xs text-blue-600">(${esc(m.kode)})</span></p><p class="text-xs text-slate-500">${esc(m.tipe)} • ${fmtDate(m.tgl)}</p><div class="mt-1">${badge(m.status, LOGST_CLS)}</div></div></button>`).join('') : '<div class="empty"><i data-lucide="clipboard-list"></i>No logs yet.</div>';
 }
 
 function renderCostChart(year) {
@@ -2418,20 +2420,62 @@ function applyFreeze() {
   [hs[used - 1], ...rows.map(r => r.cells[used - 1])].forEach(c => c && c.classList.add('frz-last'));
 }
 
-function filteredLogs() {
-  const q = LF.q.trim().toLowerCase();
-  return mutasiData.filter(m => (!q || [m.kode, m.nama, m.tujuan, m.asal, m.ket, m.id].some(x => String(x || '').toLowerCase().includes(q))) && (!LF.tipe || m.tipe === LF.tipe) && (!LF.st || m.status === LF.st)).sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || b.id.localeCompare(a.id));
+function filteredLogs(v) {
+  const f = LFV[v], q = f.q.trim().toLowerCase(), types = LOG_VIEWS[v].types;
+  return mutasiData.filter(m => types.includes(m.tipe) && (!q || [m.kode, m.nama, m.tujuan, m.asal, m.ket, m.id].some(x => String(x || '').toLowerCase().includes(q))) && (!f.tipe || m.tipe === f.tipe) && (!f.st || m.status === f.st)).sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || b.id.localeCompare(a.id));
+}
+function logCounts() {
+  const n = v => mutasiData.filter(m => LOG_VIEWS[v].types.includes(m.tipe)).length;
+  if ($('cntMut')) { $('cntMut').textContent = n('mutasi'); $('cntSrv').textContent = n('servis'); $('cntHps').textContent = n('hapus'); }
+}
+const LOG_COLS = {
+  from:{ h:'Origin', td:m => `<td class="p-3 text-slate-600">${esc(m.asal) || '-'}</td>` },
+  to:{ h:'Destination', td:m => `<td class="p-3 font-medium text-blue-700">${esc(m.tujuan) || '-'}</td>` },
+  vendor:{ h:'Service Vendor', td:m => `<td class="p-3 font-medium text-blue-700">${esc(m.tujuan) || '-'}</td>` },
+  reason:{ h:'Reason / Buyer', td:m => `<td class="p-3 font-medium text-blue-700">${esc(m.tujuan) || '-'}</td>` },
+  cost:{ h:'Cost', th:' text-right price-el', td:m => `<td class="p-3 text-right price-el">${fmtIDR(m.biaya)}</td>` },
+  value:{ h:'Asset Value', th:' text-right price-el', td:m => { const a = assetData.find(x => x.kode === m.kode); return `<td class="p-3 text-right price-el">${a ? fmtIDR(a.harga) : '-'}</td>`; } }
+};
+let logSecBuilt = false;
+function buildLogSections() {
+  if (logSecBuilt) return; logSecBuilt = true;
+  Object.keys(LOG_VIEWS).forEach(v => {
+    const V = LOG_VIEWS[v], one = V.types.length === 1;
+    $('sec-' + v).innerHTML = `<div class="card p-4 flex flex-col lg:flex-row justify-between gap-3"><div class="flex flex-wrap items-center gap-2"><div class="relative w-full sm:w-64"><i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i><input id="lSearch-${v}" type="text" placeholder="${V.ph}" class="input" style="padding-left:2.2rem"></div>${one ? '' : `<select id="lType-${v}" class="input" style="width:auto"></select>`}<select id="lSt-${v}" class="input" style="width:auto"></select></div><button class="btn btn-primary justify-center" data-act="addLogIn" data-id="${v}"><i data-lucide="plus"></i>${V.add}</button></div>`
+      + `<div class="card overflow-x-auto"><table class="data-table w-full text-left text-sm border-collapse min-w-max"><thead class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wide"><tr><th class="p-3 text-center">No.</th><th class="p-3">Log ID</th><th class="p-3">Asset</th><th class="p-3">Date</th>${one ? '' : '<th class="p-3">Action Type</th>'}${V.cols.map(c => `<th class="p-3${LOG_COLS[c].th || ''}">${LOG_COLS[c].h}</th>`).join('')}<th class="p-3">Status</th><th class="p-3">Notes</th><th class="p-3 text-center">Actions</th></tr></thead><tbody id="logBody-${v}" class="divide-y divide-slate-100"></tbody></table></div><div id="logFooter-${v}" class="text-sm text-slate-500"></div>`;
+    $('lSearch-' + v).addEventListener('input', debounce(e => { LFV[v].q = e.target.value; renderLogs(); }, 150));
+    if (!one) $('lType-' + v).addEventListener('change', e => { LFV[v].tipe = e.target.value; renderLogs(); });
+    $('lSt-' + v).addEventListener('change', e => { LFV[v].st = e.target.value; renderLogs(); });
+  });
+  $('logTipe').addEventListener('change', onLogTipe);
 }
 function renderLogs() {
-  const list = filteredLogs();
-  $('logBody').innerHTML = list.length ? list.map((m, i) => `<tr class="hover:bg-slate-50"><td class="p-3 text-center text-slate-400">${i + 1}</td><td class="p-3 font-mono text-slate-500">${esc(m.id)}</td><td class="p-3"><button class="text-left" data-act="view" data-id="${esc(m.kode)}"><span class="font-mono font-semibold text-blue-600">${esc(m.kode)}</span><br><span class="text-xs text-slate-500">${esc(m.nama)}</span></button></td><td class="p-3">${fmtDate(m.tgl)}</td><td class="p-3">${badge(m.tipe, TYPE_CLS)}</td><td class="p-3 text-slate-600">${esc(m.asal) || '-'}</td><td class="p-3 font-medium text-blue-700">${esc(m.tujuan) || '-'}</td><td class="p-3 text-right price-el">${fmtIDR(m.biaya)}</td><td class="p-3">${badge(m.status, LOGST_CLS)}</td><td class="p-3 text-slate-500 max-w-xs truncate">${esc(m.ket) || '-'}</td><td class="p-3"><div class="flex justify-center gap-1"><button class="p-1.5 rounded hover:bg-blue-50 text-blue-600 disabled:opacity-30" data-act="editLog" data-id="${esc(m.id)}" ${!canLogs() ? 'disabled' : ''}><i data-lucide="pencil" class="w-4 h-4"></i></button><button class="p-1.5 rounded hover:bg-rose-50 text-rose-600 admin-only" data-act="delLog" data-id="${esc(m.id)}" ${!isSuperAdmin() ? 'disabled' : ''}><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td></tr>`).join('') : `<tr><td colspan="11" class="p-12 text-center text-slate-400">No log entries</td></tr>`;
-  const cost = list.filter(m => m.status !== 'Cancelled').reduce((s, m) => s + m.biaya, 0);
-  $('logFooter').innerHTML = `<b>${list.length}</b> entries${permOK('view_price') ? ` • Total cost (excl. cancelled): <b>${fmtIDR(cost)}</b>` : ''}`;
+  buildLogSections();
+  Object.keys(LOG_VIEWS).forEach(v => {
+    const V = LOG_VIEWS[v], one = V.types.length === 1, list = filteredLogs(v), nc = 8 + V.cols.length + (one ? 0 : 1);
+    $('logBody-' + v).innerHTML = list.length ? list.map((m, i) => `<tr class="hover:bg-slate-50"><td class="p-3 text-center text-slate-400">${i + 1}</td><td class="p-3 font-mono text-slate-500">${esc(m.id)}</td><td class="p-3"><button class="text-left" data-act="view" data-id="${esc(m.kode)}"><span class="font-mono font-semibold text-blue-600">${esc(m.kode)}</span><br><span class="text-xs text-slate-500">${esc(m.nama)}</span></button></td><td class="p-3">${fmtDate(m.tgl)}</td>${one ? '' : `<td class="p-3">${badge(m.tipe, TYPE_CLS)}</td>`}${V.cols.map(c => LOG_COLS[c].td(m)).join('')}<td class="p-3">${badge(m.status, LOGST_CLS)}</td><td class="p-3 text-slate-500 max-w-xs truncate">${esc(m.ket) || '-'}</td><td class="p-3"><div class="flex justify-center gap-1"><button class="p-1.5 rounded hover:bg-slate-100 text-slate-600" title="View details" data-act="viewLog" data-id="${esc(m.id)}"><i data-lucide="eye" class="w-4 h-4"></i></button><button class="p-1.5 rounded hover:bg-blue-50 text-blue-600 disabled:opacity-30" title="Edit" data-act="editLog" data-id="${esc(m.id)}" ${!canLogs() ? 'disabled' : ''}><i data-lucide="pencil" class="w-4 h-4"></i></button><button class="p-1.5 rounded hover:bg-rose-50 text-rose-600 admin-only" title="Delete" data-act="delLog" data-id="${esc(m.id)}" ${!isSuperAdmin() ? 'disabled' : ''}><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td></tr>`).join('') : `<tr><td colspan="${nc}" class="p-12 text-center text-slate-400">${V.empty}</td></tr>`;
+    const cost = list.filter(m => m.status !== 'Cancelled').reduce((t, m) => t + m.biaya, 0);
+    $('logFooter-' + v).innerHTML = `<b>${list.length}</b> entries${V.cols.includes('cost') && permOK('view_price') ? ` • Total cost (excl. cancelled): <b>${fmtIDR(cost)}</b>` : ''}`;
+  });
   icons();
+}
+function viewLog(id) {
+  const m = mutasiData.find(x => x.id === id); if (!m) return;
+  const a = assetData.find(x => x.kode === m.kode), isTr = /Transfer$/.test(m.tipe);
+  const row = (l, v) => `<div class="flex justify-between gap-4 py-1.5 border-b border-slate-100"><span class="text-slate-500">${l}</span><span class="font-medium text-right">${v}</span></div>`;
+  const lab = { 'Branch Transfer':['From branch','To branch'], 'Room Transfer':['From room / location','To room / location'], 'PIC Transfer':['Previous PIC','New PIC'], 'Disposed / Written Off':['Branch','Reason / Buyer'] }[m.tipe] || ['Branch', 'Service Vendor'];
+  $('logViewBody').innerHTML = `<p class="font-mono text-xs text-slate-400">${esc(m.id)}</p><div class="flex gap-2 mb-2">${badge(m.tipe, TYPE_CLS)}${badge(m.status, LOGST_CLS)}</div>`
+    + row('Asset', `<button class="text-right" data-act="view" data-id="${esc(m.kode)}"><span class="font-mono text-blue-600">${esc(m.kode)}</span><br><span class="text-xs text-slate-500">${esc(m.nama)}</span></button>`)
+    + row('Date', fmtDate(m.tgl)) + row(lab[0], esc(m.asal) || '-') + row(lab[1], esc(m.tujuan) || '-')
+    + (permOK('view_price') && !isTr && m.tipe !== 'Disposed / Written Off' ? row('Cost', fmtIDR(m.biaya)) : '')
+    + (permOK('view_price') && m.tipe === 'Disposed / Written Off' && a ? row('Asset value', fmtIDR(a.harga)) : '')
+    + `<div class="pt-3"><p class="text-xs font-semibold text-slate-500 uppercase mb-1">Notes</p><p class="text-sm text-slate-700" style="white-space:pre-wrap">${esc(m.ket) || '-'}</p></div>`;
+  $('logViewFooter').innerHTML = `<button class="btn btn-danger admin-only" data-act="delLog" data-id="${esc(m.id)}" ${!isSuperAdmin() ? 'disabled' : ''}><i data-lucide="trash-2"></i>Delete</button><button class="btn btn-ghost" data-act="editLog" data-id="${esc(m.id)}" ${!canLogs() ? 'disabled' : ''}><i data-lucide="pencil"></i>Edit</button><button class="btn btn-primary" data-act="closeModal" data-id="modalLogView">Close</button>`;
+  openModal('modalLogView'); icons();
 }
 
 function updateBulkBar() { const bar = $('bulkBar'); if (sel.size) { $('bulkCount').textContent = `${sel.size} selected`; bar.classList.remove('hidden'); bar.classList.add('flex'); } else { bar.classList.add('hidden'); bar.classList.remove('flex'); } }
-function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'opname', 'depr', 'data', 'bast', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Mutation & Service Logs', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Handovers (BAST)', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
+function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Service History', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Handovers (BAST)', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
 
 function genCode() {
   if ($('editOrig').value) return;
@@ -2501,7 +2545,7 @@ async function bulkDelete() {
 }
 function bulkSetStatus(st) { if (!st || !sel.size || !canAssets()) return; assetData.forEach(a => { if (sel.has(a.kode)) a.status = st; }); saveAll(); $('bulkStatus').value = ''; refreshAll(); toast(`Status updated to ${st}.`, 'success'); }
 function viewAsset(kode) {
-  const a = assetData.find(x => x.kode === kode); if (!a) return;
+  const a = assetData.find(x => x.kode === kode); if (!a) return; closeModal('modalLogView');
   const logs = mutasiData.filter(m => m.kode === kode).sort((x, y) => String(y.tgl).localeCompare(String(x.tgl)));
   const row = (l, v) => `<div class="flex justify-between gap-4 py-1.5 border-b border-slate-100"><span class="text-slate-500">${l}</span><span class="font-medium text-right">${v}</span></div>`;
   $('detailBody').innerHTML = `<div><p class="font-mono font-bold text-blue-600">${esc(a.kode)}</p><h4 class="text-lg font-bold text-slate-900">${esc(a.nama)}</h4><div class="flex gap-2 mt-2">${badge(a.status, STATUS_CLS)}${badge(a.kondisi, COND_CLS)}</div></div><div>${row('Category', esc(a.kategori))}${row('Branch', esc(a.cabang))}${row('Location', esc(a.lokasi) || '-')}${row('Acquisition date', fmtDate(a.tgl))}${permOK('view_price') ? row('Asset value', fmtIDR(a.harga)) + (deprFor(a).usable ? row('Book value', fmtIDR(deprFor(a).book)) : '') : ''}${row('PIC', esc(a.pic) || '-')}${row('S/N', esc(a.sn) || '-')}${row('Warranty until', a.garansi ? fmtDate(a.garansi) : '-')}${row('Next maintenance', dueHtml(a.servis, 'service', a.rm ? a.rmRemind : 30))}</div>${a.specs ? `<div><p class="text-xs font-semibold text-slate-500 uppercase mb-1">Specifications / Notes</p><p class="text-sm text-slate-700" style="white-space:pre-wrap">${esc(a.specs)}</p></div>` : ''}<div><p class="text-xs font-semibold text-slate-500 uppercase mb-2">History (${logs.length})</p>${logs.length ? logs.map(m => `<div class="py-1 border-b border-slate-100 text-xs">${fmtDate(m.tgl)} • <b>${esc(m.tipe)}</b> (${esc(m.status)}) — ${esc(m.tujuan) || '-'}</div>`).join('') : '<p class="text-slate-400 text-xs">No history yet.</p>'}</div>`;
@@ -2513,18 +2557,33 @@ function viewAsset(kode) {
 }
 
 function nextLogId() { let max = 0; mutasiData.forEach(m => { const r = /^LOG-(\d+)$/.exec(m.id); if (r) max = Math.max(max, +r[1]); }); return `LOG-${String(max + 1).padStart(3, '0')}`; }
-function openLogForm(id, kode) {
+function openLogForm(id, kode, ctx) {
   if (!canLogs()) return toast('Read-only role.', 'warn');
-  const m = id ? mutasiData.find(x => x.id === id) : null; $('formLog').reset(); populateSelects(); $('editLogId').value = m ? m.id : ''; $('logTitle').textContent = m ? 'Edit Log Entry' : 'Add Mutation / Service Log';
+  buildLogSections();
+  const m = id ? mutasiData.find(x => x.id === id) : null;
+  logTypeList = m ? LOG_VIEWS[viewOfType(m.tipe)].types : (ctx ? LOG_VIEWS[ctx].types : LOG_TYPES);
+  $('formLog').reset(); populateSelects(); $('editLogId').value = m ? m.id : ''; $('logTitle').textContent = m ? 'Edit Log Entry' : 'Add Mutation / Service Log';
   if (m) { $('logKode').value = m.kode; $('logNama').value = m.nama; $('logTgl').value = m.tgl; $('logTipe').value = m.tipe; $('logAsal').value = m.asal; $('logTujuan').value = m.tujuan; $('logBiaya').value = m.biaya || ''; $('logStat').value = m.status; $('logKet').value = m.ket; $('logApply').checked = false; }
-  else { $('logTgl').value = todayStr(); $('logApply').checked = true; if (kode) { $('logKode').value = kode; fillLogAsset(kode); } }
-  closeModal('modalDetail'); openModal('modalLog');
+  else { $('logTgl').value = todayStr(); $('logApply').checked = true; if (ctx) $('logTipe').value = LOG_VIEWS[ctx].def; if (kode) { $('logKode').value = kode; fillLogAsset(kode); } }
+  onLogTipe();
+  closeModal('modalDetail'); closeModal('modalLogView'); openModal('modalLog');
 }
-function fillLogAsset(v) { const a = assetData.find(x => x.kode.toLowerCase() === String(v).trim().toLowerCase()); $('logNama').value = a ? a.nama : ''; if (a && !$('editLogId').value) $('logAsal').value = a.cabang; }
+function onLogTipe() {
+  const t = $('logTipe').value, L = { 'Branch Transfer':['Origin branch','Destination branch'], 'Room Transfer':['Origin room / location','Destination room / location'], 'PIC Transfer':['Previous PIC','New PIC'], 'Disposed / Written Off':['Origin / Current Branch','Reason / Buyer'] }[t] || ['Origin / Current Branch', 'Destination / Service Vendor'];
+  $('lblAsal').textContent = L[0]; $('lblTujuan').textContent = L[1];
+  if (t === 'Branch Transfer') $('logTujuan').setAttribute('list', 'branchNames'); else $('logTujuan').removeAttribute('list');
+  if (!$('editLogId').value) {
+    const a = assetData.find(x => x.kode.toLowerCase() === $('logKode').value.trim().toLowerCase());
+    if (a) $('logAsal').value = t === 'Room Transfer' ? (a.lokasi || '') : t === 'PIC Transfer' ? (a.pic || '') : a.cabang;
+  }
+}
+function fillLogAsset(v) { const a = assetData.find(x => x.kode.toLowerCase() === String(v).trim().toLowerCase()); $('logNama').value = a ? a.nama : ''; onLogTipe(); }
 function applyLogEffect(log, a) {
   const branch = cabangData.find(c => c.nama.toLowerCase() === String(log.tujuan).trim().toLowerCase());
   if (log.tipe === 'Service / Repair') { if (log.status === 'In Progress') a.status = 'Under Repair'; else if (log.status === 'Completed' && a.status === 'Under Repair') a.status = 'Active'; }
   else if (log.tipe === 'Branch Transfer') { if (log.status === 'In Progress') a.status = 'In Transit'; else if (log.status === 'Completed') { if (branch) a.cabang = branch.nama; if (a.status === 'In Transit') a.status = 'Active'; } else if (log.status === 'Cancelled' && a.status === 'In Transit') a.status = 'Active'; }
+  else if (log.tipe === 'Room Transfer') { if (log.status === 'Completed' && log.tujuan) a.lokasi = log.tujuan; }
+  else if (log.tipe === 'PIC Transfer') { if (log.status === 'Completed' && log.tujuan) a.pic = log.tujuan; }
   else if (log.tipe === 'Disposed / Written Off' && log.status === 'Completed') a.status = 'Disposed';
 }
 function recalcRM(a, keepManual) {
@@ -2555,7 +2614,7 @@ async function deleteLog(id) {
   if (!(await confirmDialog(`Archive & delete log ${id}?`, { title:'Delete log', ok:'Delete' }))) return;
   const ok = await archiveDeleted('asset_logs', id, old);
   if (!ok) return;
-  mutasiData = mutasiData.filter(m => m.id !== id);
+  mutasiData = mutasiData.filter(m => m.id !== id); closeModal('modalLogView');
   if (old.tipe === 'Routine Maintenance' && old.status === 'Completed') { const a = assetData.find(x => x.kode === old.kode); if (a && a.rm) recalcRM(a, false); }
   saveAll(); refreshAll(); toast('Log archived & deleted.', 'success');
 }
@@ -3096,6 +3155,7 @@ Object.assign(I18N,{"Limits follow the selected package. You can still adjust th
 Object.assign(I18N,{"View all schedules":"Lihat semua jadwal","Service today":"Servis hari ini","Service in {}d":"Servis dalam {} hari","Due in {}d":"Servis dalam {} hari","Due today":"Servis hari ini","Overdue {}d":"Terlambat {} hari","Showing {} of {}":"Menampilkan {} dari {}","Nothing needs servicing soon ({} routine units tracked).":"Belum ada yang perlu diservis dalam waktu dekat ({} unit rutin dipantau).","Routine: due / overdue":"Rutin: perlu diservis / terlambat","Due / overdue":"Perlu diservis / terlambat","Trial limits: 30 assets and 3 users, whatever the package. After activation the limits follow the package.":"Batas trial: 30 aset dan 3 pengguna, apa pun paketnya. Setelah diaktifkan, batas mengikuti paket."});
 Object.assign(I18N,{"Maintenance Due":"Perlu Diservis","Maintenance due":"Perlu diservis","Maintenance due in 6 days":"Servis dalam 6 hari","Next Maintenance Due":"Jadwal Perawatan Berikutnya","{} [{}] — due in {}d":"{} [{}] — servis {} hari lagi","Service due":"Perlu servis","Nothing due in the next 60 days ({} routine units tracked).":"Belum ada yang perlu diservis dalam waktu dekat ({} unit rutin dipantau).","View all due":"Lihat semua jadwal"});
 Object.assign(I18N,{"Not routine":"Tidak rutin","Show less":"Ringkas","View all":"Lihat semua"});
+Object.assign(I18N,{"Transfers":"Transfer & Mutasi","Service History":"Riwayat Servis","Disposals":"Penghapusan","All Activity":"Semua Aktivitas","Room Transfer":"Transfer Ruangan","PIC Transfer":"Transfer PIC","Add Transfer":"Tambah Transfer","Add Service Record":"Tambah Riwayat Servis","Add Disposal":"Tambah Penghapusan","Search code, name, destination...":"Cari kode, nama, tujuan...","Search code, name, reason...":"Cari kode, nama, alasan...","No transfers yet":"Belum ada transfer","No service records yet":"Belum ada riwayat servis","No disposals yet":"Belum ada penghapusan","Origin":"Asal","Destination":"Tujuan","Service Vendor":"Vendor servis","Reason / Buyer":"Alasan / Pembeli","Asset Value":"Nilai Aset","View details":"Lihat detail","Log Details":"Detail Log","From branch":"Dari cabang","To branch":"Ke cabang","From room / location":"Dari ruangan / lokasi","To room / location":"Ke ruangan / lokasi","Previous PIC":"PIC sebelumnya","New PIC":"PIC baru","Origin branch":"Cabang asal","Destination branch":"Cabang tujuan","Origin room / location":"Ruangan / lokasi asal","Destination room / location":"Ruangan / lokasi tujuan","Origin / Current Branch":"Asal / Cabang saat ini","Destination / Service Vendor":"Tujuan / Vendor servis","Branch":"Cabang","Asset value":"Nilai aset","Notes":"Catatan"});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -4339,7 +4399,7 @@ const ACTIONS = {
   openImport, openExport: id => { exportKind = id; $('exportTitle').textContent = id === 'excel' ? 'Export to Excel' : 'Export to PDF'; openModal('modalExport'); },
   doExport, template: downloadTemplate, backup: backupData, restore: () => $('restoreFile').click(), loadSample, clearAll, commitImport,
   addAsset: () => openAssetForm(), editAsset: id => { closeModal('modalDetail'); openAssetForm(id); }, delAsset: deleteAsset, view: viewAsset,
-  addLog: () => openLogForm(), addLogFor: id => openLogForm(null, id), editLog: id => openLogForm(id), delLog: deleteLog, delSetting: id => delSetting(+id),
+  addLog: () => openLogForm(), addLogIn: id => openLogForm(null, null, id), viewLog, addLogFor: id => openLogForm(null, id), editLog: id => openLogForm(id), delLog: deleteLog, delSetting: id => delSetting(+id),
   bulkDelete, bulkClear: () => { sel.clear(); renderMaster(); updateBulkBar(); }, confirmYes: () => resolveConfirm(true), confirmNo: () => resolveConfirm(false),
   sort: id => { if (F.sortK === id) F.sortDir *= -1; else { F.sortK = id; F.sortDir = 1; } renderMaster(); },
   page: id => { F.page = Math.max(1, +id); renderMaster(); window.scrollTo({ top:0 }); },
@@ -4347,7 +4407,7 @@ const ACTIONS = {
   filterBranch: id => { F.cab = id; F.page = 1; populateSelects(); renderMaster(); switchTab('master'); },
   attAll: () => { attAll = !attAll; renderDashboard(); icons(); },
   filterDue: () => { F.rm = 'due'; F.page = 1; populateSelects(); renderMaster(); switchTab('master'); },
-  doneRM: id => { openLogForm(null, id); $('logTipe').value = 'Routine Maintenance'; $('logStat').value = 'Completed'; }
+  doneRM: id => { openLogForm(null, id, 'servis'); $('logTipe').value = 'Routine Maintenance'; $('logStat').value = 'Completed'; onLogTipe(); }
 };
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
@@ -4421,9 +4481,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('inpQty').addEventListener('input', updateUnitNotice);
   ['inpRmEvery','inpRmUnit','inpRmLast'].forEach(id => { $(id).addEventListener('change', rmAutoCalc); $(id).addEventListener('input', rmAutoCalc); });
   ['auditQ','auditAct','auditTbl'].forEach(id => $(id).addEventListener('input', renderAudit));
-  $('lSearch').addEventListener('input', debounce(e => { LF.q = e.target.value; renderLogs(); }, 150));
-  $('lType').addEventListener('change', e => { LF.tipe = e.target.value; renderLogs(); });
-  $('lSt').addEventListener('change', e => { LF.st = e.target.value; renderLogs(); });
   $('inpCab').addEventListener('change', () => { genCode(); updateUnitNotice(); });
   $('inpKat').addEventListener('change', () => { genCode(); updateUnitNotice(); });
   $('formAsset').addEventListener('submit', saveAsset); $('formLog').addEventListener('submit', saveLog); $('formSettings').addEventListener('submit', addSetting);

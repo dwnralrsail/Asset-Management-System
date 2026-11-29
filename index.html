@@ -2544,6 +2544,7 @@ function saveLog(e) {
   if (log.tipe === 'Routine Maintenance' && log.status === 'Completed') {
     if (a.rm) recalcRM(a, true);
   }
+  if (log.status === 'Completed' && !a.rm && a.servis && (log.tipe === 'Service / Repair' || log.tipe === 'Routine Maintenance') && daysUntil(a.servis) <= 30) a.servis = '';
   if (log.status === 'Completed' && log.tipe !== 'Disposed / Written Off') mutasiData.forEach(m => { if (m.id !== log.id && m.kode === a.kode && m.tipe === log.tipe && m.status === 'In Progress') m.status = 'Completed'; });
   saveAll(); closeModal('modalLog'); refreshAll(); toast('Log saved.', 'success');
 }

@@ -1238,7 +1238,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
     <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold" id="modalCompanyTitle">New company</h3>
       <button data-act="closeModal" data-id="modalCompany" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
-    <div class="p-5 overflow-y-auto grow space-y-3"><div><label class="lbl">Company name *</label><input id="coName" class="input" placeholder="PT Maju Jaya"></div><div id="coAdminBox" class="space-y-3"><div><label class="lbl">Admin email *</label><input id="coEmail" type="email" class="input" placeholder="admin@company.com"></div><div><label class="lbl">Temporary password * (min. 8 characters)</label><div class="flex gap-2"><input id="coPass" class="input" style="font-family:monospace"><button type="button" class="btn btn-ghost" data-act="genPw" data-id="coPass">Generate</button></div></div></div><div><label class="lbl">Package</label><select id="coTier" class="input"><option value="basic">Basic</option><option value="business">Business</option><option value="enterprise">Enterprise</option></select><p class="text-xs text-slate-400 mt-1">During a trial, all features are open whatever the package.</p></div><details class="rounded-lg border border-slate-200 p-3"><summary class="text-sm font-semibold cursor-pointer">Feature exceptions for this company</summary><div id="coFeatList" class="mt-2 space-y-1.5"></div></details><div><label class="lbl">Plan</label><select id="coPlan" class="input"><option value="trial">Trial</option><option value="active">Active (paid)</option><option value="suspended">Suspended</option></select></div><div id="coTrialBox"><div><label class="lbl">Trial days (from today)</label><input id="coTrialDays" type="number" min="1" class="input" value="14"></div></div><div id="coTrialEditBox" class="hidden"><div><label class="lbl">Trial ends on</label><input id="coTrialEnd" type="date" class="input"></div></div><div id="coActiveBox" class="hidden"><div><label class="lbl">Active until (empty = no end date)</label><div class="flex gap-2"><input id="coActiveUntil" type="date" class="input"><button type="button" class="btn btn-ghost" data-act="extendDate" data-id="30">+30 d</button><button type="button" class="btn btn-ghost" data-act="extendDate" data-id="365">+1 y</button></div></div></div><div class="grid grid-cols-2 gap-3"><div><label class="lbl">Max assets (empty = unlimited)</label><input id="coMaxAssets" type="number" min="1" class="input" value="30"></div><div><label class="lbl">Max users (empty = unlimited)</label><input id="coMaxUsers" type="number" min="1" class="input"></div></div><div id="coResult" class="hidden"></div></div>
+    <div class="p-5 overflow-y-auto grow space-y-3"><div><label class="lbl">Company name *</label><input id="coName" class="input" placeholder="PT Maju Jaya"></div><div id="coAdminBox" class="space-y-3"><div><label class="lbl">Admin email *</label><input id="coEmail" type="email" class="input" placeholder="admin@company.com"></div><div><label class="lbl">Temporary password * (min. 8 characters)</label><div class="flex gap-2"><input id="coPass" class="input" style="font-family:monospace"><button type="button" class="btn btn-ghost" data-act="genPw" data-id="coPass">Generate</button></div></div></div><div><label class="lbl">Package</label><select id="coTier" class="input"><option value="basic">Basic</option><option value="business">Business</option><option value="enterprise">Enterprise</option></select><p class="text-xs text-slate-400 mt-1">During a trial, all features are open whatever the package.</p></div><details class="rounded-lg border border-slate-200 p-3"><summary class="text-sm font-semibold cursor-pointer">Feature exceptions for this company</summary><div id="coFeatList" class="mt-2 space-y-1.5"></div></details><div><label class="lbl">Plan</label><select id="coPlan" class="input"><option value="trial">Trial</option><option value="active">Active (paid)</option><option value="suspended">Suspended</option></select></div><div id="coTrialBox"><div><label class="lbl">Trial days (from today)</label><input id="coTrialDays" type="number" min="1" class="input" value="14"></div></div><div id="coTrialEditBox" class="hidden"><div><label class="lbl">Trial ends on</label><input id="coTrialEnd" type="date" class="input"></div></div><div id="coActiveBox" class="hidden"><div><label class="lbl">Active until (empty = no end date)</label><div class="flex gap-2"><input id="coActiveUntil" type="date" class="input"><button type="button" class="btn btn-ghost" data-act="extendDate" data-id="30">+30 d</button><button type="button" class="btn btn-ghost" data-act="extendDate" data-id="365">+1 y</button></div></div></div><div class="grid grid-cols-2 gap-3"><div><label class="lbl">Max assets (empty = unlimited)</label><input id="coMaxAssets" type="number" min="1" class="input" value="100"></div><div><label class="lbl">Max users (empty = unlimited)</label><input id="coMaxUsers" type="number" min="1" class="input"></div></div><p id="coLimHint" class="text-xs text-slate-400"></p><div id="coResult" class="hidden"></div></div>
     <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0"><button class="btn btn-ghost" data-act="closeModal" data-id="modalCompany">Close</button><button class="btn btn-primary" id="coSave" data-act="saveCompany">Save</button></div>
   </div>
 </div>
@@ -3085,6 +3085,7 @@ Object.assign(I18N,{"Create your trial account. We will email you a link to veri
 Object.assign(I18N,{"Delete company":"Hapus perusahaan","Company deleted.":"Perusahaan dihapus.","Passwords do not match.":"Kata sandi tidak sama.","The owner's company cannot be deleted.":"Perusahaan milik pemilik tidak bisa dihapus."});
 Object.assign(I18N,{"Delete the company \"{}\" permanently? This removes ALL its assets, logs, photos, settings and its {} user account(s). This cannot be undone.":"Hapus perusahaan \"{}\" secara permanen? Ini menghapus SEMUA aset, log, foto, pengaturan, dan {} akun penggunanya. Tidak bisa dibatalkan."});
 Object.assign(I18N,{"Up to 300 assets and 10 users":"Sampai 300 aset dan 10 pengguna","Up to 1,000 assets and unlimited users":"Sampai 1.000 aset dan pengguna tanpa batas","Up to 2,000 assets and unlimited users":"Sampai 2.000 aset dan pengguna tanpa batas"});
+Object.assign(I18N,{"Limits follow the selected package. You can still adjust them.":"Batas mengikuti paket yang dipilih. Anda masih bisa menyesuaikannya.","Trial limits: 100 assets and 3 users, whatever the package. After activation the limits follow the package.":"Batas trial: 100 aset dan 3 pengguna, apa pun paketnya. Setelah diaktifkan, batas mengikuti paket."});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -4160,9 +4161,17 @@ function coFeatRender(ov) {
 function coReadOv() {
   const o = {}; document.querySelectorAll('#coFeatList [data-ov]').forEach(el => { if (el.value === 'on') o[el.dataset.ov] = true; else if (el.value === 'off') o[el.dataset.ov] = false; }); return o;
 }
+const TRIAL_LIM = { assets:100, users:3 };
+function coLimHint() {
+  const p = $('coPlan').value, h = $('coLimHint'); if (!h) return;
+  h.textContent = p === 'active' ? tr('Limits follow the selected package. You can still adjust them.') : (p === 'trial' ? tr('Trial limits: 100 assets and 3 users, whatever the package. After activation the limits follow the package.') : '');
+}
+// Isi batas otomatis: Trial = batas trial tetap; Aktif = mengikuti paket yang dipilih.
 function coTierLimits() {
-  const t = planTiers.find(x => x.tier === $('coTier').value); if (!t || $('coPlan').value !== 'active') return;
-  $('coMaxAssets').value = t.max_assets ?? ''; $('coMaxUsers').value = t.max_users ?? '';
+  const p = $('coPlan').value;
+  if (p === 'trial') { $('coMaxAssets').value = TRIAL_LIM.assets; $('coMaxUsers').value = TRIAL_LIM.users; }
+  else if (p === 'active') { const t = planTiers.find(x => x.tier === $('coTier').value); if (t) { $('coMaxAssets').value = t.max_assets ?? ''; $('coMaxUsers').value = t.max_users ?? ''; } }
+  coLimHint();
 }
 function openPlans() {
   $('plansBody').innerHTML = planTiers.map(t => `<div class="rounded-lg border border-slate-200 p-3 space-y-2" data-tier="${t.tier}"><div class="font-bold">${esc(TIER_LABEL[t.tier] || t.tier)}</div>`
@@ -4184,12 +4193,12 @@ function coPlanUI() {
   const p = $('coPlan').value, isNew = !coEditId;
   $('coTrialBox').classList.toggle('hidden', !(p === 'trial' && isNew));
   $('coTrialEditBox').classList.toggle('hidden', !(p === 'trial' && !isNew));
-  $('coActiveBox').classList.toggle('hidden', p !== 'active');
+  $('coActiveBox').classList.toggle('hidden', p !== 'active'); coLimHint();
 }
 function newCompany() {
   coEditId = null; pendingTrialId = null; $('modalCompanyTitle').textContent = 'New company';
-  ['coName', 'coEmail', 'coMaxUsers', 'coActiveUntil', 'coTrialEnd'].forEach(i => $(i).value = '');
-  $('coPass').value = genPw(); $('coPlan').value = 'trial'; $('coTier').value = 'basic'; coFeatRender({}); $('coTrialDays').value = 14; $('coMaxAssets').value = 30;
+  ['coName', 'coEmail', 'coActiveUntil', 'coTrialEnd'].forEach(i => $(i).value = '');
+  $('coPass').value = genPw(); $('coPlan').value = 'trial'; $('coTier').value = 'basic'; coFeatRender({}); $('coTrialDays').value = 14; $('coMaxAssets').value = TRIAL_LIM.assets; $('coMaxUsers').value = TRIAL_LIM.users;
   $('coAdminBox').classList.remove('hidden'); $('coResult').classList.add('hidden'); $('coSave').classList.remove('hidden');
   coPlanUI(); openModal('modalCompany');
 }
@@ -4377,7 +4386,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initI18n();
   $('formLogin').addEventListener('submit', handleLogin);
   $('formRecover').addEventListener('submit', handleRecover);
-  $('coPlan').addEventListener('change', coPlanUI);
+  $('coPlan').addEventListener('change', () => { coPlanUI(); coTierLimits(); });
   $('coTier').addEventListener('change', coTierLimits);
   $('photoFile').addEventListener('change', e => onPhotoPicked(e.target.files[0]));
   $('trShowAll').addEventListener('change', renderTrials);

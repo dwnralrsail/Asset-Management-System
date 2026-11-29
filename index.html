@@ -664,7 +664,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <button class="nav-item" id="tab-servis" data-act="tab" data-id="servis"><i data-lucide="wrench"></i>Service History<span id="cntSrv" class="nav-count">0</span></button>
       <button class="nav-item" id="tab-hapus" data-act="tab" data-id="hapus"><i data-lucide="archive-x"></i>Disposals<span id="cntHps" class="nav-count">0</span></button>
       <button class="nav-item" id="tab-opname" data-feat="opname" data-act="tab" data-id="opname"><i data-lucide="clipboard-check"></i>Stock Opname</button>
-      <button class="nav-item" id="tab-bast" data-feat="bast" data-act="tab" data-id="bast"><i data-lucide="file-signature"></i>Handovers (BAST)</button>
+      <button class="nav-item" id="tab-bast" data-feat="bast" data-act="tab" data-id="bast"><i data-lucide="file-signature"></i>Admin Forms</button>
       <button class="nav-item" id="tab-depr" data-feat="depr" data-perm="view_price" data-act="tab" data-id="depr"><i data-lucide="trending-down"></i>Depreciation</button>
     </div>
     <div class="nav-grp">
@@ -850,8 +850,8 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
 
   <section id="sec-bast" class="hidden space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="seg" id="bastTabs"><button class="on" data-act="bastTab" data-id="list">Handovers</button><button class="admin-only" data-act="bastTab" data-id="tpl">Letter template</button></div>
-      <button class="btn btn-primary" data-act="bastNew"><i data-lucide="plus"></i>New handover</button>
+      <div class="seg" id="bastTabs"><button class="on" data-act="bastTab" data-id="list">Handovers (BAST)</button><button data-act="bastTab" data-id="sj">Delivery notes</button><button data-act="bastTab" data-id="bap">Disposal reports</button><button class="admin-only" data-act="bastTab" data-id="tpl">Templates</button></div>
+      <button class="btn btn-primary" id="bastNewBtn" data-act="bastNew"><i data-lucide="plus"></i>New handover</button>
     </div>
     <div id="bastPaneList" class="space-y-3">
       <div class="card p-4 flex flex-wrap gap-2"><input id="bastQ" class="input" style="max-width:280px" placeholder="Search holder, code, BAST no...">
@@ -861,6 +861,18 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
         <thead class="bg-slate-100 text-slate-600 uppercase"><tr><th class="p-2.5">BAST No.</th><th class="p-2.5">Asset</th><th class="p-2.5">Holder</th><th class="p-2.5">Handed over</th><th class="p-2.5">Expected return</th><th class="p-2.5">Status</th><th class="p-2.5 text-center">Actions</th></tr></thead>
         <tbody id="bastBody" class="divide-y divide-slate-100"></tbody></table></div>
       <p id="bastNote" class="text-xs text-slate-400"></p>
+    </div>
+    <div id="bastPaneSj" class="hidden space-y-3">
+      <div class="card p-4 flex flex-wrap items-center gap-3"><input id="sjQ" class="input" style="max-width:280px" placeholder="Search code, asset, destination..."><p class="text-xs text-slate-500">Delivery notes are made from branch-transfer and service logs. Record the log first, then print the note here.</p></div>
+      <div class="card overflow-x-auto"><table class="data-table w-full text-left text-xs min-w-max">
+        <thead class="bg-slate-100 text-slate-600 uppercase tracking-wide"><tr><th class="p-2.5">Document no.</th><th class="p-2.5">Date</th><th class="p-2.5">Asset</th><th class="p-2.5">Route</th><th class="p-2.5">Status</th><th class="p-2.5 text-center">Actions</th></tr></thead>
+        <tbody id="sjBody" class="divide-y divide-slate-100"></tbody></table></div>
+    </div>
+    <div id="bastPaneBap" class="hidden space-y-3">
+      <div class="card p-4 flex flex-wrap items-center gap-3"><input id="bapQ" class="input" style="max-width:280px" placeholder="Search code, asset, destination..."><p class="text-xs text-slate-500">Disposal reports are made from disposal logs. Record the disposal first, then print the report here.</p></div>
+      <div class="card overflow-x-auto"><table class="data-table w-full text-left text-xs min-w-max">
+        <thead class="bg-slate-100 text-slate-600 uppercase tracking-wide"><tr><th class="p-2.5">Document no.</th><th class="p-2.5">Date</th><th class="p-2.5">Asset</th><th class="p-2.5">Reason / Buyer</th><th class="p-2.5">Status</th><th class="p-2.5 text-center">Actions</th></tr></thead>
+        <tbody id="bapBody" class="divide-y divide-slate-100"></tbody></table></div>
     </div>
     <div id="bastPaneTpl" class="hidden space-y-4">
       <div class="card p-5 space-y-4">
@@ -890,6 +902,23 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
         </div>
         <div><label class="lbl">Terms (one per line)</label><textarea id="btTerms" class="input" rows="3" placeholder=""></textarea></div>
         <div><label class="lbl">Closing sentence, return letter</label><textarea id="btRetClose" class="input" rows="3" placeholder=""></textarea></div>
+      </div>
+      <div class="card p-5 space-y-4">
+        <div><h3 class="font-bold text-sm">Delivery note</h3><p class="text-xs text-slate-500 mt-0.5">Empty fields use the standard text.</p></div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div><label class="lbl">Title</label><input id="btSjTitle" class="input" autocomplete="off"></div>
+          <div><label class="lbl">Number format</label><input id="btSjNumFmt" class="input" placeholder="SJ-{YYYY}-{NNNN}" autocomplete="off"></div>
+          <div class="sm:col-span-2"><label class="lbl">Opening sentence</label><textarea id="btSjIntro" class="input" rows="2"></textarea></div>
+          <div class="sm:col-span-2"><label class="lbl">Notes (one per line)</label><textarea id="btSjTerms" class="input" rows="3"></textarea></div>
+        </div>
+        <div><h3 class="font-bold text-sm">Disposal report</h3></div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div><label class="lbl">Title</label><input id="btBapTitle" class="input" autocomplete="off"></div>
+          <div><label class="lbl">Number format</label><input id="btBapNumFmt" class="input" placeholder="BAP-{YYYY}-{NNNN}" autocomplete="off"></div>
+          <div class="sm:col-span-2"><label class="lbl">Opening sentence (use {d} for the date)</label><textarea id="btBapIntro" class="input" rows="2"></textarea></div>
+          <div class="sm:col-span-2"><label class="lbl">Closing sentence</label><textarea id="btBapClose" class="input" rows="2"></textarea></div>
+        </div>
+        <div class="flex flex-wrap gap-2"><button class="btn btn-ghost" data-act="btPreviewForm" data-id="sj"><i data-lucide="eye"></i>Preview delivery note</button><button class="btn btn-ghost" data-act="btPreviewForm" data-id="bap"><i data-lucide="eye"></i>Preview disposal report</button></div>
       </div>
       <div class="card p-5 space-y-4">
         <h3 class="font-bold text-sm">Signatures</h3>
@@ -1564,7 +1593,7 @@ let codeFmt = { ...CODE_FMT_DEFAULT };
 // Packages: which features this company's plan includes. null = not known yet (everything stays available).
 let planFeat = null, myTier = null;
 const TIER_LABEL = { basic:'Basic', business:'Business', enterprise:'Enterprise' };
-const FEAT = { labels:['QR labels & scan', 'Business'], opname:['Stock opname', 'Business'], depr:['Depreciation', 'Business'], role_perms:['Role permissions', 'Basic'], code_format:['Custom asset code format', 'Basic'], audit:['Audit trail', 'Business'], bast:['Asset handover (BAST)', 'Enterprise'], attachments:['Photos & attachments', 'Enterprise'], reminders:['Email / WhatsApp reminders', 'Enterprise'] };
+const FEAT = { labels:['QR labels & scan', 'Business'], opname:['Stock opname', 'Business'], depr:['Depreciation', 'Business'], role_perms:['Role permissions', 'Basic'], code_format:['Custom asset code format', 'Basic'], audit:['Audit trail', 'Business'], bast:['Administrative forms (handover, delivery note, disposal report)', 'Enterprise'], attachments:['Photos & attachments', 'Enterprise'], reminders:['Email / WhatsApp reminders', 'Enterprise'] };
 function featOK(f) { return planFeat === null || planFeat.includes(f); }
 function needFeat(f) { if (featOK(f)) return true; const m = FEAT[f] || [f, 'higher']; toast(`${m[0]} is available in the ${m[1]} package. Contact the owner to upgrade.`, 'warn'); return false; }
 function normFmt(f) {
@@ -2448,6 +2477,7 @@ function buildLogSections() {
     $('lSt-' + v).addEventListener('change', e => { LFV[v].st = e.target.value; renderLogs(); });
   });
   $('logTipe').addEventListener('change', onLogTipe);
+  ['sj', 'bap'].forEach(k => $(k + 'Q').addEventListener('input', debounce(() => renderForms(k), 150)));
 }
 function renderLogs() {
   buildLogSections();
@@ -2470,12 +2500,13 @@ function viewLog(id) {
     + (permOK('view_price') && !isTr && m.tipe !== 'Disposed / Written Off' ? row('Cost', fmtIDR(m.biaya)) : '')
     + (permOK('view_price') && m.tipe === 'Disposed / Written Off' && a ? row('Asset value', fmtIDR(a.harga)) : '')
     + `<div class="pt-3"><p class="text-xs font-semibold text-slate-500 uppercase mb-1">Notes</p><p class="text-sm text-slate-700" style="white-space:pre-wrap">${esc(m.ket) || '-'}</p></div>`;
-  $('logViewFooter').innerHTML = `<button class="btn btn-danger admin-only" data-act="delLog" data-id="${esc(m.id)}" ${!isSuperAdmin() ? 'disabled' : ''}><i data-lucide="trash-2"></i>Delete</button><button class="btn btn-ghost" data-act="editLog" data-id="${esc(m.id)}" ${!canLogs() ? 'disabled' : ''}><i data-lucide="pencil"></i>Edit</button><button class="btn btn-primary" data-act="closeModal" data-id="modalLogView">Close</button>`;
+  const fk = FORM_KINDS.sj.types.includes(m.tipe) ? 'sj' : FORM_KINDS.bap.types.includes(m.tipe) ? 'bap' : '';
+  $('logViewFooter').innerHTML = (fk && m.status !== 'Cancelled' && featOK('bast') ? `<button class="btn btn-ghost" data-act="formPrint" data-id="${fk}|${esc(m.id)}"><i data-lucide="file-down"></i>${fk === 'sj' ? 'Delivery note' : 'Disposal report'} (PDF)</button>` : '') + `<button class="btn btn-danger admin-only" data-act="delLog" data-id="${esc(m.id)}" ${!isSuperAdmin() ? 'disabled' : ''}><i data-lucide="trash-2"></i>Delete</button><button class="btn btn-ghost" data-act="editLog" data-id="${esc(m.id)}" ${!canLogs() ? 'disabled' : ''}><i data-lucide="pencil"></i>Edit</button><button class="btn btn-primary" data-act="closeModal" data-id="modalLogView">Close</button>`;
   openModal('modalLogView'); icons();
 }
 
 function updateBulkBar() { const bar = $('bulkBar'); if (sel.size) { $('bulkCount').textContent = `${sel.size} selected`; bar.classList.remove('hidden'); bar.classList.add('flex'); } else { bar.classList.add('hidden'); bar.classList.remove('flex'); } }
-function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Service History', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Handovers (BAST)', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
+function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Service History', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Administrative Forms', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
 
 function genCode() {
   if ($('editOrig').value) return;
@@ -3156,6 +3187,7 @@ Object.assign(I18N,{"View all schedules":"Lihat semua jadwal","Service today":"S
 Object.assign(I18N,{"Maintenance Due":"Perlu Diservis","Maintenance due":"Perlu diservis","Maintenance due in 6 days":"Servis dalam 6 hari","Next Maintenance Due":"Jadwal Perawatan Berikutnya","{} [{}] — due in {}d":"{} [{}] — servis {} hari lagi","Service due":"Perlu servis","Nothing due in the next 60 days ({} routine units tracked).":"Belum ada yang perlu diservis dalam waktu dekat ({} unit rutin dipantau).","View all due":"Lihat semua jadwal"});
 Object.assign(I18N,{"Not routine":"Tidak rutin","Show less":"Ringkas","View all":"Lihat semua"});
 Object.assign(I18N,{"Transfers":"Transfer & Mutasi","Service History":"Riwayat Servis","Disposals":"Penghapusan","All Activity":"Semua Aktivitas","Room Transfer":"Transfer Ruangan","PIC Transfer":"Transfer PIC","Add Transfer":"Tambah Transfer","Add Service Record":"Tambah Riwayat Servis","Add Disposal":"Tambah Penghapusan","Search code, name, destination...":"Cari kode, nama, tujuan...","Search code, name, reason...":"Cari kode, nama, alasan...","No transfers yet":"Belum ada transfer","No service records yet":"Belum ada riwayat servis","No disposals yet":"Belum ada penghapusan","Origin":"Asal","Destination":"Tujuan","Service Vendor":"Vendor servis","Reason / Buyer":"Alasan / Pembeli","Asset Value":"Nilai Aset","View details":"Lihat detail","Log Details":"Detail Log","From branch":"Dari cabang","To branch":"Ke cabang","From room / location":"Dari ruangan / lokasi","To room / location":"Ke ruangan / lokasi","Previous PIC":"PIC sebelumnya","New PIC":"PIC baru","Origin branch":"Cabang asal","Destination branch":"Cabang tujuan","Origin room / location":"Ruangan / lokasi asal","Destination room / location":"Ruangan / lokasi tujuan","Origin / Current Branch":"Asal / Cabang saat ini","Destination / Service Vendor":"Tujuan / Vendor servis","Branch":"Cabang","Asset value":"Nilai aset","Notes":"Catatan"});
+Object.assign(I18N,{"Admin Forms":"Form Administrasi","Administrative Forms":"Form Administrasi","Handovers (BAST)":"Serah Terima (BAST)","Delivery notes":"Surat Jalan","Disposal reports":"Berita Acara Penghapusan","Templates":"Template","Document no.":"Nomor dokumen","Route":"Rute","Search code, asset, destination...":"Cari kode, aset, tujuan...","Delivery notes are made from branch-transfer and service logs. Record the log first, then print the note here.":"Surat jalan dibuat dari log mutasi cabang dan servis. Catat lognya dulu, lalu cetak suratnya di sini.","Disposal reports are made from disposal logs. Record the disposal first, then print the report here.":"Berita acara penghapusan dibuat dari log penghapusan. Catat penghapusannya dulu, lalu cetak beritanya di sini.","No transfer or service logs yet.":"Belum ada log mutasi atau servis.","No disposal logs yet.":"Belum ada log penghapusan.","Delivery note":"Surat jalan","Disposal report":"Berita acara penghapusan","Delivery note (PDF)":"Surat jalan (PDF)","Disposal report (PDF)":"Berita acara penghapusan (PDF)","Opening sentence":"Kalimat pembuka","Notes (one per line)":"Catatan (satu per baris)","Opening sentence (use {d} for the date)":"Kalimat pembuka (pakai {d} untuk tanggal)","Closing sentence":"Kalimat penutup","Preview delivery note":"Pratinjau surat jalan","Preview disposal report":"Pratinjau berita acara penghapusan","Title":"Judul","Number format":"Format nomor","Empty fields use the standard text.":"Kolom kosong memakai teks standar.","Administrative forms (handover, delivery note, disposal report)":"Form administrasi (serah terima, surat jalan, berita acara penghapusan)"});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -3888,7 +3920,7 @@ async function loadBast() {
 const bastActive = code => bastRows.find(r => r.asset_code === code && !r.returned_at);
 const bastOverdue = r => !r.returned_at && r.due_at && r.due_at < todayStr();
 const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-const BAST_CFG_DEF = { logo:'', org:'', addr:'', city:'', unit:'GA', numFmt:'BAST-{YYYY}-{NNNN}', titleOut:'', titleRet:'', introOut:'', introRet:'', terms:'', retClose:'', giverTitle:'', recvTitle:'', know:false, knowLabel:'', knowName:'', knowTitle:'', foot:'' };
+const BAST_CFG_DEF = { logo:'', org:'', addr:'', city:'', unit:'GA', numFmt:'BAST-{YYYY}-{NNNN}', titleOut:'', titleRet:'', introOut:'', introRet:'', terms:'', retClose:'', giverTitle:'', recvTitle:'', know:false, knowLabel:'', knowName:'', knowTitle:'', foot:'', sjTitle:'', sjIntro:'', sjTerms:'', sjNumFmt:'', bapTitle:'', bapIntro:'', bapClose:'', bapNumFmt:'' };
 let bastCfg = { ...BAST_CFG_DEF }, bastCfgLoaded = false;
 async function loadBastCfg(force) {
   if (bastCfgLoaded && !force) return;
@@ -3940,8 +3972,10 @@ function bastTab(id) {
   if (id === 'tpl' && !isSuperAdmin()) id = 'list';
   curBastTab = id;
   document.querySelectorAll('#bastTabs button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
-  $('bastPaneList').classList.toggle('hidden', id !== 'list'); $('bastPaneTpl').classList.toggle('hidden', id !== 'tpl');
+  ['List', 'Sj', 'Bap', 'Tpl'].forEach(n => $('bastPane' + n).classList.toggle('hidden', id !== n.toLowerCase()));
+  $('bastNewBtn').classList.toggle('hidden', id !== 'list');
   if (id === 'tpl') { loadBastCfg().then(fillBt); }
+  if (id === 'sj' || id === 'bap') { loadBastCfg().then(() => renderForms(id)); renderForms(id); }
 }
 async function bastNew() {
   if (!needFeat('bast')) return;
@@ -3957,7 +3991,7 @@ function bastPickGo() {
   if (!a) return toast('Choose an asset from the list.', 'warn');
   closeModal('modalBastPick'); bastHand(a.kode);
 }
-const BT_IDS = { org:'btOrg', addr:'btAddr', city:'btCity', unit:'btUnit', numFmt:'btNumFmt', titleOut:'btTitleOut', titleRet:'btTitleRet', introOut:'btIntroOut', introRet:'btIntroRet', terms:'btTerms', retClose:'btRetClose', giverTitle:'btGiverTitle', recvTitle:'btRecvTitle', knowLabel:'btKnowLabel', knowName:'btKnowName', knowTitle:'btKnowTitle', foot:'btFoot' };
+const BT_IDS = { org:'btOrg', addr:'btAddr', city:'btCity', unit:'btUnit', numFmt:'btNumFmt', titleOut:'btTitleOut', titleRet:'btTitleRet', introOut:'btIntroOut', introRet:'btIntroRet', terms:'btTerms', retClose:'btRetClose', giverTitle:'btGiverTitle', recvTitle:'btRecvTitle', knowLabel:'btKnowLabel', knowName:'btKnowName', knowTitle:'btKnowTitle', foot:'btFoot', sjTitle:'btSjTitle', sjIntro:'btSjIntro', sjTerms:'btSjTerms', sjNumFmt:'btSjNumFmt', bapTitle:'btBapTitle', bapIntro:'btBapIntro', bapClose:'btBapClose', bapNumFmt:'btBapNumFmt' };
 let btLogo = '';
 function fillBt() {
   Object.entries(BT_IDS).forEach(([k, id]) => { $(id).value = bastCfg[k] || ''; });
@@ -3970,6 +4004,7 @@ function readBt() {
   const c = { ...BAST_CFG_DEF, logo: btLogo };
   Object.entries(BT_IDS).forEach(([k, id]) => { c[k] = $(id).value.trim(); });
   c.know = $('btKnow').checked; if (!c.unit) c.unit = 'GA'; if (!/\{N+\}/.test(c.numFmt)) c.numFmt = BAST_CFG_DEF.numFmt;
+  if (c.sjNumFmt && !/\{N+\}/.test(c.sjNumFmt)) c.sjNumFmt = ''; if (c.bapNumFmt && !/\{N+\}/.test(c.bapNumFmt)) c.bapNumFmt = '';
   return c;
 }
 async function btSave() {
@@ -4079,6 +4114,84 @@ async function bastDelete(id) {
 function printBast(id, kind) {
   const r = bastRows.find(x => x.id === id); if (!r) return;
   const doc = buildBastDoc(r, kind, bastCfg); if (doc) doc.save(`${r.bast_no.replace(/[\\/]/g, '-')}${kind === 'ret' ? '-RETURN' : ''}.pdf`);
+}
+// ---- Delivery note (Surat Jalan) & disposal report (Berita Acara Penghapusan): made from logs ----
+const FORM_KINDS = { sj:{ types:['Branch Transfer','Service / Repair'], q:'sjQ', body:'sjBody' }, bap:{ types:['Disposed / Written Off'], q:'bapQ', body:'bapBody' } };
+const FORM_T = {
+  id: { sj:{ title:'SURAT JALAN', intro:'Mohon diterima aset perusahaan berikut ini:', from:'Dari', to:'Tujuan', purpose:'Keterangan', termsTitle:'Catatan:', terms:['Aset dikirim dalam kondisi sebagaimana tertulis di atas.','Penerima wajib memeriksa aset saat diterima, lalu menandatangani surat jalan ini.'], sender:'Pengirim', carrier:'Pembawa / Kurir', receiver:'Penerima' },
+    bap:{ title:'BERITA ACARA PENGHAPUSAN ASET', intro:'Pada tanggal {d}, telah dilakukan penghapusan aset perusahaan dengan rincian sebagai berikut:', close:'Dengan ini aset tersebut dinyatakan dihapus dari daftar aset perusahaan.', acq:'Tanggal perolehan', cost:'Nilai perolehan', book:'Nilai buku', reason:'Alasan / pembeli', branch:'Cabang', madeBy:'Dibuat oleh', approvedBy:'Disetujui oleh' },
+    no:'Nomor', code:'Kode', asset:'Nama Aset', cat:'Kategori', sn:'S/N', cond:'Kondisi', notes:'Catatan', place:'Tempat / tanggal' },
+  en: { sj:{ title:'DELIVERY NOTE', intro:'Please receive the following company asset:', from:'From', to:'To', purpose:'Remarks', termsTitle:'Notes:', terms:['The asset is sent in the condition stated above.','The receiver must check the asset on arrival and sign this delivery note.'], sender:'Sender', carrier:'Carrier / Courier', receiver:'Receiver' },
+    bap:{ title:'ASSET DISPOSAL REPORT', intro:'On {d}, the following company asset was disposed of:', close:'The asset above is hereby removed from the company asset register.', acq:'Acquisition date', cost:'Acquisition value', book:'Book value', reason:'Reason / buyer', branch:'Branch', madeBy:'Prepared by', approvedBy:'Approved by' },
+    no:'No.', code:'Code', asset:'Asset name', cat:'Category', sn:'S/N', cond:'Condition', notes:'Notes', place:'Place / date' }
+};
+function formNo(kind, m, cfg) {
+  const fmt = (kind === 'sj' ? cfg.sjNumFmt : cfg.bapNumFmt) || (kind === 'sj' ? 'SJ-{YYYY}-{NNNN}' : 'BAP-{YYYY}-{NNNN}');
+  const seq = +((/(\d+)$/.exec(String(m.id || '')) || [0, 0])[1]) || 0, d = m.tgl ? new Date(m.tgl + 'T00:00:00') : new Date();
+  const y = d.getFullYear(), mo = d.getMonth() + 1;
+  return fmt.replace(/\{(N+)\}/, (_, n) => String(seq).padStart(n.length, '0')).replace('{YYYY}', y).replace('{YY}', String(y).slice(2)).replace('{MM}', String(mo).padStart(2, '0')).replace('{ROM}', ROMAN[mo - 1]).replace('{UNIT}', cfg.unit || 'GA');
+}
+function renderForms(kind) {
+  const K = FORM_KINDS[kind], q = ($(K.q).value || '').toLowerCase();
+  const rows = mutasiData.filter(m => K.types.includes(m.tipe) && m.status !== 'Cancelled' && (!q || [m.kode, m.nama, m.tujuan, m.asal, m.id].some(x => String(x || '').toLowerCase().includes(q)))).sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || b.id.localeCompare(a.id));
+  $(K.body).innerHTML = rows.length ? rows.map(m => `<tr class="hover:bg-slate-50"><td class="p-2.5 font-mono">${esc(formNo(kind, m, bastCfg))}</td><td class="p-2.5">${fmtDate(m.tgl)}</td><td class="p-2.5"><span class="font-mono text-blue-600">${esc(m.kode)}</span><div class="text-slate-500">${esc(m.nama)}</div></td><td class="p-2.5">${kind === 'sj' ? `${esc(m.asal) || '-'} → ${esc(m.tujuan) || '-'}<div class="text-slate-400">${esc(m.tipe)}</div>` : esc(m.tujuan) || '-'}</td><td class="p-2.5">${badge(m.status, LOGST_CLS)}</td><td class="p-2.5 text-center"><button class="btn btn-primary" style="padding:.2rem .6rem" data-act="formPrint" data-id="${kind}|${esc(m.id)}"><i data-lucide="file-down"></i>PDF</button></td></tr>`).join('')
+    : `<tr><td colspan="6" class="p-6 text-center text-slate-400">${kind === 'sj' ? 'No transfer or service logs yet.' : 'No disposal logs yet.'}</td></tr>`;
+  icons();
+}
+function printForm(kind, id) {
+  if (!needFeat('bast')) return;
+  const m = mutasiData.find(x => x.id === id); if (!m) return;
+  const doc = buildFormDoc(kind, m, assetData.find(a => a.kode === m.kode), bastCfg); if (doc) doc.save(`${formNo(kind, m, bastCfg).replace(/[\\/]/g, '-')}.pdf`);
+}
+function btPreviewForm(kind) {
+  const c = readBt(), a = { kode:'AST-JKT-IT-001', nama:'Laptop Lenovo ThinkPad', kategori:'IT & Office Equipment', sn:'SN-123456', kondisi:'Good', tgl:'2024-03-01', harga:15000000, cabang:'Jakarta' };
+  const m = { id:'LOG-001', kode:a.kode, nama:a.nama, tgl:todayStr(), tipe: kind === 'sj' ? 'Branch Transfer' : 'Disposed / Written Off', asal:'Jakarta', tujuan: kind === 'sj' ? 'Bandung' : 'Sold to PT Contoh', ket:'Sample' };
+  const doc = buildFormDoc(kind, m, a, c); if (!doc) return;
+  try { const w = window.open(doc.output('bloburl'), '_blank'); if (!w) doc.save('preview.pdf'); } catch (e) { doc.save('preview.pdf'); }
+}
+function buildFormDoc(kind, m, a, cfg) {
+  if (!(window.jspdf && window.jspdf.jsPDF)) { toast('PDF library is still loading or blocked. Please try again.', 'error'); return null; }
+  const TT = FORM_T[LANG === 'en' ? 'en' : 'id'], T = TT[kind], sj = kind === 'sj';
+  const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' }), W = 210, M = 20, CW = W - 2 * M; let y = 22;
+  const co = cfg.org || (currentCompany && currentCompany.name) || '';
+  const room = h => { if (y + h > 280) { doc.addPage(); y = 20; } };
+  const para = (txt, x = M, w = CW, lh = 5) => { const ls = doc.splitTextToSize(String(txt), w); room(ls.length * lh); ls.forEach(l => { doc.text(l, x, y); y += lh; }); };
+  if (cfg.logo) { try { const fm = /^data:image\/png/.test(cfg.logo) ? 'PNG' : 'JPEG', pr = doc.getImageProperties(cfg.logo), h = 16, w = Math.min(40, h * pr.width / pr.height); doc.addImage(cfg.logo, fm, M, y - 6, w, h); } catch (e) {} }
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(co.toUpperCase(), W / 2, y, { align:'center' }); y += 6;
+  if (cfg.addr) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(cfg.addr, W / 2, y, { align:'center' }); y += 5; }
+  y += 1; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text((sj ? cfg.sjTitle : cfg.bapTitle) || T.title, W / 2, y, { align:'center' }); y += 4;
+  doc.setLineWidth(0.5); doc.line(M, y, W - M, y); y += 7;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+  doc.text(`${TT.no}: ${formNo(kind, m, cfg)}`, M, y); y += 6;
+  para(((sj ? cfg.sjIntro : cfg.bapIntro) || T.intro).replace('{d}', fmtDate(m.tgl))); y += 3;
+  if (sj) { doc.text(T.from, M + 4, y); doc.text(': ' + (m.asal || '-'), M + 30, y); y += 5; doc.text(T.to, M + 4, y); doc.text(': ' + (m.tujuan || '-'), M + 30, y); y += 5; doc.text(TT.sj.purpose, M + 4, y); doc.text(': ' + (m.tipe === 'Service / Repair' ? (LANG === 'en' ? 'Service / repair' : 'Servis / perbaikan') : (LANG === 'en' ? 'Branch transfer' : 'Mutasi cabang')), M + 30, y); y += 8; }
+  const A = a || { kode:m.kode, nama:m.nama, kategori:'', sn:'', kondisi:'' };
+  const cols = [[TT.code, 32], [TT.asset, 56], [TT.cat, 34], [TT.sn, 28], [TT.cond, 20]];
+  const cells = [A.kode, A.nama, A.kategori, A.sn, tr(A.kondisi || '-')];
+  const wrapped = cells.map((c, i) => doc.splitTextToSize(String(c || '-'), cols[i][1] - 3)), rh = Math.max(...wrapped.map(w => w.length)) * 4.6 + 3;
+  room(rh + 14); doc.setFillColor(226, 232, 240); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+  let x = M; cols.forEach(c => { doc.text(c[0], x + 1.5, y + 4.8); x += c[1]; }); y += 7;
+  doc.setFont('helvetica', 'normal'); x = M; wrapped.forEach((w, i) => { w.forEach((l, j) => doc.text(l, x + 1.5, y + 4.5 + j * 4.6)); x += cols[i][1]; });
+  doc.setDrawColor(148, 163, 184); doc.rect(M, y - 7, CW, rh + 7); y += rh + 5; doc.setFontSize(10);
+  const extra = (k, v) => { if (v) { room(12); doc.setFont('helvetica', 'bold'); doc.text(k + ':', M, y); doc.setFont('helvetica', 'normal'); y += 5; para(v, M + 4, CW - 4); y += 1; } };
+  if (!sj) {
+    const d = a && a.tgl ? deprFor(a) : null;
+    extra(T.branch, A.cabang || m.asal); extra(T.acq, a && a.tgl ? fmtDate(a.tgl) : '');
+    if (permOK('view_price')) { if (a && +a.harga) extra(T.cost, fmtIDR(a.harga)); if (d && d.usable) extra(T.book, fmtIDR(d.book)); }
+    extra(T.reason, m.tujuan);
+  }
+  extra(TT.notes, m.ket); y += 2;
+  if (sj) { const terms = cfg.sjTerms ? cfg.sjTerms.split(/\r?\n/).map(t => t.trim()).filter(Boolean) : T.terms; room(24); doc.setFont('helvetica', 'bold'); doc.text(T.termsTitle, M, y); y += 5; doc.setFont('helvetica', 'normal'); terms.forEach((t, i) => para(`${i + 1}. ${t}`, M + 2, CW - 2)); }
+  else para(cfg.bapClose || T.close);
+  y += 8; room(54);
+  doc.text(cfg.city ? `${cfg.city}, ${fmtDate(m.tgl)}` : `${TT.place}: ........................, ${fmtDate(m.tgl)}`, M, y); y += 8;
+  const sig = sj ? [[T.sender, cfg.giverTitle], [T.carrier, ''], [T.receiver, cfg.recvTitle]] : [[T.madeBy, cfg.giverTitle], [T.approvedBy, cfg.knowTitle || cfg.recvTitle]];
+  const n = sig.length, colW = CW / n;
+  sig.forEach(([lab, ttl], i) => { const cx = M + colW * i + colW / 2; doc.text(lab, cx, y, { align:'center' }); doc.line(cx - 24, y + 26, cx + 24, y + 26); doc.text('(                    )', cx, y + 31, { align:'center' }); if (ttl) { doc.setFontSize(9); doc.text(ttl, cx, y + 36, { align:'center' }); doc.setFontSize(10); } });
+  y += 38;
+  if (!sj && cfg.know) { y += 6; room(40); doc.text(cfg.knowLabel || (LANG === 'en' ? 'Acknowledged by' : 'Mengetahui'), W / 2, y, { align:'center' }); y += 24; doc.line(W / 2 - 30, y, W / 2 + 30, y); doc.text(cfg.knowName ? `( ${cfg.knowName} )` : '(                    )', W / 2, y + 5, { align:'center' }); }
+  if (cfg.foot) { doc.setFontSize(8); doc.setTextColor(120); doc.text(cfg.foot, W / 2, 289, { align:'center' }); doc.setTextColor(0); }
+  return doc;
 }
 function buildBastDoc(r, kind, cfg) {
   if (!(window.jspdf && window.jspdf.jsPDF)) { toast('PDF library is still loading or blocked. Please try again.', 'error'); return null; }
@@ -4399,7 +4512,7 @@ const ACTIONS = {
   openImport, openExport: id => { exportKind = id; $('exportTitle').textContent = id === 'excel' ? 'Export to Excel' : 'Export to PDF'; openModal('modalExport'); },
   doExport, template: downloadTemplate, backup: backupData, restore: () => $('restoreFile').click(), loadSample, clearAll, commitImport,
   addAsset: () => openAssetForm(), editAsset: id => { closeModal('modalDetail'); openAssetForm(id); }, delAsset: deleteAsset, view: viewAsset,
-  addLog: () => openLogForm(), addLogIn: id => openLogForm(null, null, id), viewLog, addLogFor: id => openLogForm(null, id), editLog: id => openLogForm(id), delLog: deleteLog, delSetting: id => delSetting(+id),
+  addLog: () => openLogForm(), addLogIn: id => openLogForm(null, null, id), viewLog, formPrint: v => { const [k, i] = String(v).split('|'); printForm(k, i); }, btPreviewForm, addLogFor: id => openLogForm(null, id), editLog: id => openLogForm(id), delLog: deleteLog, delSetting: id => delSetting(+id),
   bulkDelete, bulkClear: () => { sel.clear(); renderMaster(); updateBulkBar(); }, confirmYes: () => resolveConfirm(true), confirmNo: () => resolveConfirm(false),
   sort: id => { if (F.sortK === id) F.sortDir *= -1; else { F.sortK = id; F.sortDir = 1; } renderMaster(); },
   page: id => { F.page = Math.max(1, +id); renderMaster(); window.scrollTo({ top:0 }); },

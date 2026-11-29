@@ -850,8 +850,8 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
 
   <section id="sec-bast" class="hidden space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="seg" id="bastTabs"><button class="on" data-act="bastTab" data-id="list">Handovers (BAST)</button><button data-act="bastTab" data-id="sj">Delivery notes</button><button data-act="bastTab" data-id="bap">Disposal reports</button><button class="admin-only" data-act="bastTab" data-id="tpl">Templates</button></div>
-      <button class="btn btn-primary" id="bastNewBtn" data-act="bastNew"><i data-lucide="plus"></i>New handover</button>
+      <div class="seg" id="bastTabs"><button class="on" data-act="bastTab" data-id="list">Handovers (BAST)</button><button data-act="bastTab" data-id="sj">Delivery notes</button><button data-act="bastTab" data-id="loan">Asset loans</button><button class="admin-only" data-act="bastTab" data-id="tpl">Templates</button></div>
+      <button class="btn btn-primary" id="bastNewBtn" data-act="bastNew"><i data-lucide="plus"></i><span id="bastNewLbl">New handover</span></button>
     </div>
     <div id="bastPaneList" class="space-y-3">
       <div class="card p-4 flex flex-wrap gap-2"><input id="bastQ" class="input" style="max-width:280px" placeholder="Search holder, code, BAST no...">
@@ -863,16 +863,19 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <p id="bastNote" class="text-xs text-slate-400"></p>
     </div>
     <div id="bastPaneSj" class="hidden space-y-3">
-      <div class="card p-4 flex flex-wrap items-center gap-3"><input id="sjQ" class="input" style="max-width:280px" placeholder="Search code, asset, destination..."><p class="text-xs text-slate-500">Delivery notes are made from branch-transfer and service logs. Record the log first, then print the note here.</p></div>
+      <div class="card p-4 flex flex-wrap gap-2"><input id="sjQ" class="input" style="max-width:280px" placeholder="Search no., destination, asset..."></div>
+      <div id="sjErr" class="text-sm text-rose-600"></div>
       <div class="card overflow-x-auto"><table class="data-table w-full text-left text-xs min-w-max">
-        <thead class="bg-slate-100 text-slate-600 uppercase tracking-wide"><tr><th class="p-2.5">Document no.</th><th class="p-2.5">Date</th><th class="p-2.5">Asset</th><th class="p-2.5">Route</th><th class="p-2.5">Status</th><th class="p-2.5 text-center">Actions</th></tr></thead>
+        <thead class="bg-slate-100 text-slate-600 uppercase tracking-wide"><tr><th class="p-2.5">Document no.</th><th class="p-2.5">Date</th><th class="p-2.5">Route</th><th class="p-2.5">Items</th><th class="p-2.5">Carrier</th><th class="p-2.5 text-center">Actions</th></tr></thead>
         <tbody id="sjBody" class="divide-y divide-slate-100"></tbody></table></div>
     </div>
-    <div id="bastPaneBap" class="hidden space-y-3">
-      <div class="card p-4 flex flex-wrap items-center gap-3"><input id="bapQ" class="input" style="max-width:280px" placeholder="Search code, asset, destination..."><p class="text-xs text-slate-500">Disposal reports are made from disposal logs. Record the disposal first, then print the report here.</p></div>
+    <div id="bastPaneLoan" class="hidden space-y-3">
+      <div class="card p-4 flex flex-wrap gap-2"><input id="loanQ" class="input" style="max-width:280px" placeholder="Search no., borrower, asset...">
+        <select id="loanFilter" class="input" style="max-width:200px"><option value="active">Currently borrowed</option><option value="overdue">Overdue</option><option value="returned">Returned</option><option value="all">All</option></select></div>
+      <div id="loanErr" class="text-sm text-rose-600"></div>
       <div class="card overflow-x-auto"><table class="data-table w-full text-left text-xs min-w-max">
-        <thead class="bg-slate-100 text-slate-600 uppercase tracking-wide"><tr><th class="p-2.5">Document no.</th><th class="p-2.5">Date</th><th class="p-2.5">Asset</th><th class="p-2.5">Reason / Buyer</th><th class="p-2.5">Status</th><th class="p-2.5 text-center">Actions</th></tr></thead>
-        <tbody id="bapBody" class="divide-y divide-slate-100"></tbody></table></div>
+        <thead class="bg-slate-100 text-slate-600 uppercase tracking-wide"><tr><th class="p-2.5">Document no.</th><th class="p-2.5">Date</th><th class="p-2.5">Borrower</th><th class="p-2.5">Items</th><th class="p-2.5">Expected return</th><th class="p-2.5">Status</th><th class="p-2.5 text-center">Actions</th></tr></thead>
+        <tbody id="loanBody" class="divide-y divide-slate-100"></tbody></table></div>
     </div>
     <div id="bastPaneTpl" class="hidden space-y-4">
       <div class="card p-5 space-y-4">
@@ -911,14 +914,14 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
           <div class="sm:col-span-2"><label class="lbl">Opening sentence</label><textarea id="btSjIntro" class="input" rows="2"></textarea></div>
           <div class="sm:col-span-2"><label class="lbl">Notes (one per line)</label><textarea id="btSjTerms" class="input" rows="3"></textarea></div>
         </div>
-        <div><h3 class="font-bold text-sm">Disposal report</h3></div>
+        <div><h3 class="font-bold text-sm">Loan form</h3></div>
         <div class="grid gap-3 sm:grid-cols-2">
-          <div><label class="lbl">Title</label><input id="btBapTitle" class="input" autocomplete="off"></div>
-          <div><label class="lbl">Number format</label><input id="btBapNumFmt" class="input" placeholder="BAP-{YYYY}-{NNNN}" autocomplete="off"></div>
-          <div class="sm:col-span-2"><label class="lbl">Opening sentence (use {d} for the date)</label><textarea id="btBapIntro" class="input" rows="2"></textarea></div>
-          <div class="sm:col-span-2"><label class="lbl">Closing sentence</label><textarea id="btBapClose" class="input" rows="2"></textarea></div>
+          <div><label class="lbl">Title</label><input id="btLoanTitle" class="input" autocomplete="off"></div>
+          <div><label class="lbl">Number format</label><input id="btLoanNumFmt" class="input" placeholder="PJM-{YYYY}-{NNNN}" autocomplete="off"></div>
+          <div class="sm:col-span-2"><label class="lbl">Opening sentence (use {d} for the date)</label><textarea id="btLoanIntro" class="input" rows="2"></textarea></div>
+          <div class="sm:col-span-2"><label class="lbl">Terms (one per line)</label><textarea id="btLoanTerms" class="input" rows="3"></textarea></div>
         </div>
-        <div class="flex flex-wrap gap-2"><button class="btn btn-ghost" data-act="btPreviewForm" data-id="sj"><i data-lucide="eye"></i>Preview delivery note</button><button class="btn btn-ghost" data-act="btPreviewForm" data-id="bap"><i data-lucide="eye"></i>Preview disposal report</button></div>
+        <div class="flex flex-wrap gap-2"><button class="btn btn-ghost" data-act="btPreviewForm" data-id="sj"><i data-lucide="eye"></i>Preview delivery note</button><button class="btn btn-ghost" data-act="btPreviewForm" data-id="loan"><i data-lucide="eye"></i>Preview loan form</button></div>
       </div>
       <div class="card p-5 space-y-4">
         <h3 class="font-bold text-sm">Signatures</h3>
@@ -1228,6 +1231,45 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <div><label class="lbl">Notes / accessories</label><textarea id="bfNotes" class="input" rows="2" placeholder="e.g. with charger and bag"></textarea></div>
     </div>
     <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0"><button class="btn btn-ghost" data-act="closeModal" data-id="modalBastForm">Cancel</button><button class="btn btn-primary" id="bfSave" data-act="saveBast"><i data-lucide="file-down"></i>Save and print letter</button></div>
+  </div>
+</div>
+
+<div id="modalForm" class="modal fixed inset-0 bg-slate-900/50 flex items-center justify-center hidden z-[60] p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold" id="fmTitle">New delivery note</h3>
+      <button data-act="closeModal" data-id="modalForm" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div class="p-5 overflow-y-auto grow space-y-3 text-sm">
+      <div class="grid grid-cols-2 gap-3 fm-sj"><div><label class="lbl">From</label><input id="fmFrom" class="input" list="branchNames" placeholder="Origin branch / place" autocomplete="off"></div><div><label class="lbl">To *</label><input id="fmTo" class="input" list="branchNames" placeholder="Destination branch / vendor" autocomplete="off"></div></div>
+      <div class="grid grid-cols-2 gap-3 fm-sj"><div><label class="lbl">Purpose</label><input id="fmPurpose" class="input" placeholder="e.g. Branch transfer, service" autocomplete="off"></div><div><label class="lbl">Date</label><input id="fmDate" type="date" class="input"></div></div>
+      <div class="grid grid-cols-2 gap-3 fm-sj"><div><label class="lbl">Carrier / courier</label><input id="fmCarrier" class="input" autocomplete="off"></div><div><label class="lbl">Vehicle no.</label><input id="fmPlate" class="input" autocomplete="off"></div></div>
+      <div class="grid grid-cols-2 gap-3 fm-sj"><div><label class="lbl">Sender name</label><input id="fmSender" class="input" placeholder="Your name" autocomplete="off"></div><div><label class="lbl">Receiver name</label><input id="fmReceiver" class="input" autocomplete="off"></div></div>
+      <div class="grid grid-cols-2 gap-3 fm-loan hidden"><div><label class="lbl">Borrower name *</label><input id="fmBorrower" class="input" placeholder="Full name" autocomplete="off"></div><div><label class="lbl">Employee ID</label><input id="fmEmpId" class="input" autocomplete="off"></div></div>
+      <div class="grid grid-cols-2 gap-3 fm-loan hidden"><div><label class="lbl">Department</label><input id="fmDept" class="input" autocomplete="off"></div><div><label class="lbl">Phone</label><input id="fmPhone" class="input" autocomplete="off"></div></div>
+      <div class="grid grid-cols-2 gap-3 fm-loan hidden"><div><label class="lbl">Purpose</label><input id="fmLPurpose" class="input" placeholder="e.g. Client presentation" autocomplete="off"></div><div><label class="lbl">Lent by</label><input id="fmGiver" class="input" placeholder="Your name" autocomplete="off"></div></div>
+      <div class="grid grid-cols-2 gap-3 fm-loan hidden"><div><label class="lbl">Loan date</label><input id="fmDateL" type="date" class="input"></div><div><label class="lbl">Expected return</label><input id="fmDue" type="date" class="input"></div></div>
+      <div>
+        <div class="flex items-center justify-between"><label class="lbl" style="margin:0">Items *</label><button type="button" class="btn btn-ghost" style="padding:.2rem .6rem" data-act="fmAddRow"><i data-lucide="plus"></i>Add item</button></div>
+        <div class="grid grid-cols-12 gap-2 text-xs text-slate-400 mt-2 px-0.5"><span class="col-span-6">Asset code or item name</span><span class="col-span-2">Qty</span><span class="col-span-3">Note</span></div>
+        <div id="fmItems" class="space-y-1.5 mt-1"></div>
+        <datalist id="fmAssets"></datalist>
+        <div class="mt-3 rounded-lg bg-slate-50 border border-slate-200 p-3"><label class="lbl">Add many at once: paste asset codes (one per line, or separated by commas)</label><textarea id="fmBulk" class="input" rows="2" placeholder="AST-JKT-IT-001, AST-JKT-IT-002"></textarea><button type="button" class="btn btn-ghost mt-2" style="padding:.2rem .6rem" data-act="fmBulkAdd">Add these codes</button></div>
+      </div>
+      <div><label class="lbl">Notes</label><textarea id="fmNotes" class="input" rows="2"></textarea></div>
+    </div>
+    <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0"><button class="btn btn-ghost" data-act="closeModal" data-id="modalForm">Cancel</button><button class="btn btn-primary" id="fmSaveBtn" data-act="fmSave"><i data-lucide="file-down"></i>Save and print</button></div>
+  </div>
+</div>
+
+<div id="modalFormReturn" class="modal fixed inset-0 bg-slate-900/50 flex items-center justify-center hidden z-[60] p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold">Return loan</h3>
+      <button data-act="closeModal" data-id="modalFormReturn" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div class="p-5 overflow-y-auto grow space-y-3">
+      <div class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-sm" id="frInfo"></div>
+      <div><label class="lbl">Return date</label><input id="frDate" type="date" class="input"></div>
+      <div><label class="lbl">Notes (condition on return)</label><textarea id="frNotes" class="input" rows="2"></textarea></div>
+    </div>
+    <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0"><button class="btn btn-ghost" data-act="closeModal" data-id="modalFormReturn">Cancel</button><button class="btn btn-primary" data-act="saveFormReturn">Mark as returned</button></div>
   </div>
 </div>
 
@@ -2477,7 +2519,9 @@ function buildLogSections() {
     $('lSt-' + v).addEventListener('change', e => { LFV[v].st = e.target.value; renderLogs(); });
   });
   $('logTipe').addEventListener('change', onLogTipe);
-  ['sj', 'bap'].forEach(k => $(k + 'Q').addEventListener('input', debounce(() => renderForms(k), 150)));
+  ['sj', 'loan'].forEach(k => $(k + 'Q').addEventListener('input', debounce(() => renderForms(k), 150)));
+  $('loanFilter').addEventListener('change', () => renderForms('loan'));
+  $('fmItems').addEventListener('input', e => { const r = e.target.closest('.fm-row'); if (r) fmHint(r); });
 }
 function renderLogs() {
   buildLogSections();
@@ -2500,8 +2544,7 @@ function viewLog(id) {
     + (permOK('view_price') && !isTr && m.tipe !== 'Disposed / Written Off' ? row('Cost', fmtIDR(m.biaya)) : '')
     + (permOK('view_price') && m.tipe === 'Disposed / Written Off' && a ? row('Asset value', fmtIDR(a.harga)) : '')
     + `<div class="pt-3"><p class="text-xs font-semibold text-slate-500 uppercase mb-1">Notes</p><p class="text-sm text-slate-700" style="white-space:pre-wrap">${esc(m.ket) || '-'}</p></div>`;
-  const fk = FORM_KINDS.sj.types.includes(m.tipe) ? 'sj' : FORM_KINDS.bap.types.includes(m.tipe) ? 'bap' : '';
-  $('logViewFooter').innerHTML = (fk && m.status !== 'Cancelled' && featOK('bast') ? `<button class="btn btn-ghost" data-act="formPrint" data-id="${fk}|${esc(m.id)}"><i data-lucide="file-down"></i>${fk === 'sj' ? 'Delivery note' : 'Disposal report'} (PDF)</button>` : '') + `<button class="btn btn-danger admin-only" data-act="delLog" data-id="${esc(m.id)}" ${!isSuperAdmin() ? 'disabled' : ''}><i data-lucide="trash-2"></i>Delete</button><button class="btn btn-ghost" data-act="editLog" data-id="${esc(m.id)}" ${!canLogs() ? 'disabled' : ''}><i data-lucide="pencil"></i>Edit</button><button class="btn btn-primary" data-act="closeModal" data-id="modalLogView">Close</button>`;
+  $('logViewFooter').innerHTML = `<button class="btn btn-danger admin-only" data-act="delLog" data-id="${esc(m.id)}" ${!isSuperAdmin() ? 'disabled' : ''}><i data-lucide="trash-2"></i>Delete</button><button class="btn btn-ghost" data-act="editLog" data-id="${esc(m.id)}" ${!canLogs() ? 'disabled' : ''}><i data-lucide="pencil"></i>Edit</button><button class="btn btn-primary" data-act="closeModal" data-id="modalLogView">Close</button>`;
   openModal('modalLogView'); icons();
 }
 
@@ -3188,6 +3231,7 @@ Object.assign(I18N,{"Maintenance Due":"Perlu Diservis","Maintenance due":"Perlu 
 Object.assign(I18N,{"Not routine":"Tidak rutin","Show less":"Ringkas","View all":"Lihat semua"});
 Object.assign(I18N,{"Transfers":"Transfer & Mutasi","Service History":"Riwayat Servis","Disposals":"Penghapusan","All Activity":"Semua Aktivitas","Room Transfer":"Transfer Ruangan","PIC Transfer":"Transfer PIC","Add Transfer":"Tambah Transfer","Add Service Record":"Tambah Riwayat Servis","Add Disposal":"Tambah Penghapusan","Search code, name, destination...":"Cari kode, nama, tujuan...","Search code, name, reason...":"Cari kode, nama, alasan...","No transfers yet":"Belum ada transfer","No service records yet":"Belum ada riwayat servis","No disposals yet":"Belum ada penghapusan","Origin":"Asal","Destination":"Tujuan","Service Vendor":"Vendor servis","Reason / Buyer":"Alasan / Pembeli","Asset Value":"Nilai Aset","View details":"Lihat detail","Log Details":"Detail Log","From branch":"Dari cabang","To branch":"Ke cabang","From room / location":"Dari ruangan / lokasi","To room / location":"Ke ruangan / lokasi","Previous PIC":"PIC sebelumnya","New PIC":"PIC baru","Origin branch":"Cabang asal","Destination branch":"Cabang tujuan","Origin room / location":"Ruangan / lokasi asal","Destination room / location":"Ruangan / lokasi tujuan","Origin / Current Branch":"Asal / Cabang saat ini","Destination / Service Vendor":"Tujuan / Vendor servis","Branch":"Cabang","Asset value":"Nilai aset","Notes":"Catatan"});
 Object.assign(I18N,{"Admin Forms":"Form Administrasi","Administrative Forms":"Form Administrasi","Handovers (BAST)":"Serah Terima (BAST)","Delivery notes":"Surat Jalan","Disposal reports":"Berita Acara Penghapusan","Templates":"Template","Document no.":"Nomor dokumen","Route":"Rute","Search code, asset, destination...":"Cari kode, aset, tujuan...","Delivery notes are made from branch-transfer and service logs. Record the log first, then print the note here.":"Surat jalan dibuat dari log mutasi cabang dan servis. Catat lognya dulu, lalu cetak suratnya di sini.","Disposal reports are made from disposal logs. Record the disposal first, then print the report here.":"Berita acara penghapusan dibuat dari log penghapusan. Catat penghapusannya dulu, lalu cetak beritanya di sini.","No transfer or service logs yet.":"Belum ada log mutasi atau servis.","No disposal logs yet.":"Belum ada log penghapusan.","Delivery note":"Surat jalan","Disposal report":"Berita acara penghapusan","Delivery note (PDF)":"Surat jalan (PDF)","Disposal report (PDF)":"Berita acara penghapusan (PDF)","Opening sentence":"Kalimat pembuka","Notes (one per line)":"Catatan (satu per baris)","Opening sentence (use {d} for the date)":"Kalimat pembuka (pakai {d} untuk tanggal)","Closing sentence":"Kalimat penutup","Preview delivery note":"Pratinjau surat jalan","Preview disposal report":"Pratinjau berita acara penghapusan","Title":"Judul","Number format":"Format nomor","Empty fields use the standard text.":"Kolom kosong memakai teks standar.","Administrative forms (handover, delivery note, disposal report)":"Form administrasi (serah terima, surat jalan, berita acara penghapusan)"});
+Object.assign(I18N,{"Asset loans":"Peminjaman Aset","New delivery note":"Surat jalan baru","New loan form":"Form peminjaman baru","New handover":"Serah terima baru","Search no., destination, asset...":"Cari nomor, tujuan, aset...","Search no., borrower, asset...":"Cari nomor, peminjam, aset...","Currently borrowed":"Sedang dipinjam","Borrowed":"Dipinjam","Borrower":"Peminjam","Items":"Barang","Carrier":"Pembawa","Expected return":"Rencana pengembalian","Return loan":"Pengembalian pinjaman","Mark as returned":"Tandai dikembalikan","Return date":"Tanggal kembali","Notes (condition on return)":"Catatan (kondisi saat kembali)","No delivery notes yet.":"Belum ada surat jalan.","No loan forms yet.":"Belum ada form peminjaman.","Save and print":"Simpan dan cetak","Add item":"Tambah barang","Add these codes":"Tambahkan kode ini","Add many at once: paste asset codes (one per line, or separated by commas)":"Tambah banyak sekaligus: tempel kode aset (satu per baris, atau dipisah koma)","Asset code or item name":"Kode aset atau nama barang","Asset code, or type an item name":"Kode aset, atau ketik nama barang","Qty":"Jml","Note":"Catatan","Origin branch / place":"Cabang / tempat asal","Destination branch / vendor":"Cabang / vendor tujuan","Carrier / courier":"Pembawa / kurir","Vehicle no.":"No. kendaraan","Sender name":"Nama pengirim","Receiver name":"Nama penerima","Borrower name *":"Nama peminjam *","Lent by":"Dipinjamkan oleh","Loan date":"Tanggal pinjam","Loan form":"Form peminjaman","Preview loan form":"Pratinjau form peminjaman","Terms (one per line)":"Ketentuan (satu per baris)","Not an asset code: it will be written as a free item.":"Bukan kode aset: akan ditulis sebagai barang bebas.","Add at least one item.":"Tambahkan minimal satu barang.","Enter the destination.":"Isi tujuan.","Enter the borrower name.":"Isi nama peminjam.","Saved.":"Tersimpan.","Marked as returned.":"Ditandai dikembalikan.","Forms are not set up yet. Run form_admin.sql in Supabase first.":"Fitur ini belum disiapkan. Jalankan form_admin.sql di Supabase dulu.","Forms need an online account (Supabase).":"Form ini butuh akun online (Supabase)."});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -3920,7 +3964,7 @@ async function loadBast() {
 const bastActive = code => bastRows.find(r => r.asset_code === code && !r.returned_at);
 const bastOverdue = r => !r.returned_at && r.due_at && r.due_at < todayStr();
 const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-const BAST_CFG_DEF = { logo:'', org:'', addr:'', city:'', unit:'GA', numFmt:'BAST-{YYYY}-{NNNN}', titleOut:'', titleRet:'', introOut:'', introRet:'', terms:'', retClose:'', giverTitle:'', recvTitle:'', know:false, knowLabel:'', knowName:'', knowTitle:'', foot:'', sjTitle:'', sjIntro:'', sjTerms:'', sjNumFmt:'', bapTitle:'', bapIntro:'', bapClose:'', bapNumFmt:'' };
+const BAST_CFG_DEF = { logo:'', org:'', addr:'', city:'', unit:'GA', numFmt:'BAST-{YYYY}-{NNNN}', titleOut:'', titleRet:'', introOut:'', introRet:'', terms:'', retClose:'', giverTitle:'', recvTitle:'', know:false, knowLabel:'', knowName:'', knowTitle:'', foot:'', sjTitle:'', sjIntro:'', sjTerms:'', sjNumFmt:'', loanTitle:'', loanIntro:'', loanTerms:'', loanNumFmt:'' };
 let bastCfg = { ...BAST_CFG_DEF }, bastCfgLoaded = false;
 async function loadBastCfg(force) {
   if (bastCfgLoaded && !force) return;
@@ -3972,10 +4016,12 @@ function bastTab(id) {
   if (id === 'tpl' && !isSuperAdmin()) id = 'list';
   curBastTab = id;
   document.querySelectorAll('#bastTabs button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
-  ['List', 'Sj', 'Bap', 'Tpl'].forEach(n => $('bastPane' + n).classList.toggle('hidden', id !== n.toLowerCase()));
-  $('bastNewBtn').classList.toggle('hidden', id !== 'list');
+  ['List', 'Sj', 'Loan', 'Tpl'].forEach(n => $('bastPane' + n).classList.toggle('hidden', id !== n.toLowerCase()));
+  const nb = $('bastNewBtn'); nb.classList.toggle('hidden', id === 'tpl');
+  nb.dataset.act = id === 'list' ? 'bastNew' : 'fmNew'; nb.dataset.id = id;
+  $('bastNewLbl').textContent = { list:'New handover', sj:'New delivery note', loan:'New loan form' }[id] || '';
   if (id === 'tpl') { loadBastCfg().then(fillBt); }
-  if (id === 'sj' || id === 'bap') { loadBastCfg().then(() => renderForms(id)); renderForms(id); }
+  if (id === 'sj' || id === 'loan') { renderForms(id); loadForms().then(() => renderForms(id)); }
 }
 async function bastNew() {
   if (!needFeat('bast')) return;
@@ -3991,7 +4037,7 @@ function bastPickGo() {
   if (!a) return toast('Choose an asset from the list.', 'warn');
   closeModal('modalBastPick'); bastHand(a.kode);
 }
-const BT_IDS = { org:'btOrg', addr:'btAddr', city:'btCity', unit:'btUnit', numFmt:'btNumFmt', titleOut:'btTitleOut', titleRet:'btTitleRet', introOut:'btIntroOut', introRet:'btIntroRet', terms:'btTerms', retClose:'btRetClose', giverTitle:'btGiverTitle', recvTitle:'btRecvTitle', knowLabel:'btKnowLabel', knowName:'btKnowName', knowTitle:'btKnowTitle', foot:'btFoot', sjTitle:'btSjTitle', sjIntro:'btSjIntro', sjTerms:'btSjTerms', sjNumFmt:'btSjNumFmt', bapTitle:'btBapTitle', bapIntro:'btBapIntro', bapClose:'btBapClose', bapNumFmt:'btBapNumFmt' };
+const BT_IDS = { org:'btOrg', addr:'btAddr', city:'btCity', unit:'btUnit', numFmt:'btNumFmt', titleOut:'btTitleOut', titleRet:'btTitleRet', introOut:'btIntroOut', introRet:'btIntroRet', terms:'btTerms', retClose:'btRetClose', giverTitle:'btGiverTitle', recvTitle:'btRecvTitle', knowLabel:'btKnowLabel', knowName:'btKnowName', knowTitle:'btKnowTitle', foot:'btFoot', sjTitle:'btSjTitle', sjIntro:'btSjIntro', sjTerms:'btSjTerms', sjNumFmt:'btSjNumFmt', loanTitle:'btLoanTitle', loanIntro:'btLoanIntro', loanTerms:'btLoanTerms', loanNumFmt:'btLoanNumFmt' };
 let btLogo = '';
 function fillBt() {
   Object.entries(BT_IDS).forEach(([k, id]) => { $(id).value = bastCfg[k] || ''; });
@@ -4004,7 +4050,7 @@ function readBt() {
   const c = { ...BAST_CFG_DEF, logo: btLogo };
   Object.entries(BT_IDS).forEach(([k, id]) => { c[k] = $(id).value.trim(); });
   c.know = $('btKnow').checked; if (!c.unit) c.unit = 'GA'; if (!/\{N+\}/.test(c.numFmt)) c.numFmt = BAST_CFG_DEF.numFmt;
-  if (c.sjNumFmt && !/\{N+\}/.test(c.sjNumFmt)) c.sjNumFmt = ''; if (c.bapNumFmt && !/\{N+\}/.test(c.bapNumFmt)) c.bapNumFmt = '';
+  if (c.sjNumFmt && !/\{N+\}/.test(c.sjNumFmt)) c.sjNumFmt = ''; if (c.loanNumFmt && !/\{N+\}/.test(c.loanNumFmt)) c.loanNumFmt = '';
   return c;
 }
 async function btSave() {
@@ -4115,43 +4161,153 @@ function printBast(id, kind) {
   const r = bastRows.find(x => x.id === id); if (!r) return;
   const doc = buildBastDoc(r, kind, bastCfg); if (doc) doc.save(`${r.bast_no.replace(/[\\/]/g, '-')}${kind === 'ret' ? '-RETURN' : ''}.pdf`);
 }
-// ---- Delivery note (Surat Jalan) & disposal report (Berita Acara Penghapusan): made from logs ----
-const FORM_KINDS = { sj:{ types:['Branch Transfer','Service / Repair'], q:'sjQ', body:'sjBody' }, bap:{ types:['Disposed / Written Off'], q:'bapQ', body:'bapBody' } };
-const FORM_T = {
-  id: { sj:{ title:'SURAT JALAN', intro:'Mohon diterima aset perusahaan berikut ini:', from:'Dari', to:'Tujuan', purpose:'Keterangan', termsTitle:'Catatan:', terms:['Aset dikirim dalam kondisi sebagaimana tertulis di atas.','Penerima wajib memeriksa aset saat diterima, lalu menandatangani surat jalan ini.'], sender:'Pengirim', carrier:'Pembawa / Kurir', receiver:'Penerima' },
-    bap:{ title:'BERITA ACARA PENGHAPUSAN ASET', intro:'Pada tanggal {d}, telah dilakukan penghapusan aset perusahaan dengan rincian sebagai berikut:', close:'Dengan ini aset tersebut dinyatakan dihapus dari daftar aset perusahaan.', acq:'Tanggal perolehan', cost:'Nilai perolehan', book:'Nilai buku', reason:'Alasan / pembeli', branch:'Cabang', madeBy:'Dibuat oleh', approvedBy:'Disetujui oleh' },
-    no:'Nomor', code:'Kode', asset:'Nama Aset', cat:'Kategori', sn:'S/N', cond:'Kondisi', notes:'Catatan', place:'Tempat / tanggal' },
-  en: { sj:{ title:'DELIVERY NOTE', intro:'Please receive the following company asset:', from:'From', to:'To', purpose:'Remarks', termsTitle:'Notes:', terms:['The asset is sent in the condition stated above.','The receiver must check the asset on arrival and sign this delivery note.'], sender:'Sender', carrier:'Carrier / Courier', receiver:'Receiver' },
-    bap:{ title:'ASSET DISPOSAL REPORT', intro:'On {d}, the following company asset was disposed of:', close:'The asset above is hereby removed from the company asset register.', acq:'Acquisition date', cost:'Acquisition value', book:'Book value', reason:'Reason / buyer', branch:'Branch', madeBy:'Prepared by', approvedBy:'Approved by' },
-    no:'No.', code:'Code', asset:'Asset name', cat:'Category', sn:'S/N', cond:'Condition', notes:'Notes', place:'Place / date' }
-};
-function formNo(kind, m, cfg) {
-  const fmt = (kind === 'sj' ? cfg.sjNumFmt : cfg.bapNumFmt) || (kind === 'sj' ? 'SJ-{YYYY}-{NNNN}' : 'BAP-{YYYY}-{NNNN}');
-  const seq = +((/(\d+)$/.exec(String(m.id || '')) || [0, 0])[1]) || 0, d = m.tgl ? new Date(m.tgl + 'T00:00:00') : new Date();
-  const y = d.getFullYear(), mo = d.getMonth() + 1;
-  return fmt.replace(/\{(N+)\}/, (_, n) => String(seq).padStart(n.length, '0')).replace('{YYYY}', y).replace('{YY}', String(y).slice(2)).replace('{MM}', String(mo).padStart(2, '0')).replace('{ROM}', ROMAN[mo - 1]).replace('{UNIT}', cfg.unit || 'GA');
+// ---- Delivery notes (Surat Jalan) and loan forms (Peminjaman): saved documents with several items ----
+let formRows = [], formErr = '', fmKind = 'sj', fmRetId = null;
+const FORM_DEF = { sj:{ fmt:'SJ-{YYYY}-{NNNN}', numKey:'sjNumFmt' }, loan:{ fmt:'PJM-{YYYY}-{NNNN}', numKey:'loanNumFmt' } };
+const formsOf = k => formRows.filter(r => r.kind === k);
+async function loadForms() {
+  if (!sb || !currentUser) { formRows = []; formErr = 'Forms need an online account (Supabase).'; return false; }
+  await loadBastCfg();
+  const { data, error } = await sb.from('admin_forms').select('*').order('doc_date', { ascending:false }).order('created_at', { ascending:false }).limit(2000);
+  if (error) { formRows = []; formErr = (error.code === '42P01' || /does not exist|schema cache/i.test(error.message || '')) ? 'Forms are not set up yet. Run form_admin.sql in Supabase first.' : error.message; return false; }
+  formErr = ''; formRows = data || []; return true;
+}
+function nextFormNo(kind) {
+  const f0 = String(bastCfg[FORM_DEF[kind].numKey] || '').trim(), fmt = /\{N+\}/.test(f0) ? f0 : FORM_DEF[kind].fmt;
+  const y = String(new Date().getFullYear()), unit = (bastCfg.unit || 'GA');
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+  const re = new RegExp('^' + esc(fmt).replace(/\\\{N+\\\}/, '(\\d+)').replace('\\{YYYY\\}', y).replace('\\{YY\\}', y.slice(2)).replace('\\{MM\\}', '\\d{2}').replace('\\{ROM\\}', '[IVX]+').replace('\\{UNIT\\}', esc(unit)) + '$');
+  let max = 0;
+  formsOf(kind).forEach(r => { const m = re.exec(r.doc_no || ''); if (m) max = Math.max(max, +m[1]); });
+  return bastNoFmt({ ...bastCfg, numFmt: fmt }, max + 1);
+}
+const itemsLabel = r => { const it = r.items || []; return it.length ? `${esc(it[0].name)}${it.length > 1 ? ` <span class="text-slate-400">+${it.length - 1}</span>` : ''}<div class="text-slate-400">${it.length} ${it.length === 1 ? 'item' : 'items'}</div>` : '-'; };
+const loanOverdue = r => !r.returned_at && r.data && r.data.due && r.data.due < todayStr();
+function loanStatus(r) {
+  if (r.returned_at) return `<span class="badge bg-slate-100 text-slate-600">Returned</span>`;
+  return loanOverdue(r) ? `<span class="badge bg-rose-100 text-rose-700">Overdue</span>` : `<span class="badge bg-emerald-100 text-emerald-700">Borrowed</span>`;
 }
 function renderForms(kind) {
-  const K = FORM_KINDS[kind], q = ($(K.q).value || '').toLowerCase();
-  const rows = mutasiData.filter(m => K.types.includes(m.tipe) && m.status !== 'Cancelled' && (!q || [m.kode, m.nama, m.tujuan, m.asal, m.id].some(x => String(x || '').toLowerCase().includes(q)))).sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || b.id.localeCompare(a.id));
-  $(K.body).innerHTML = rows.length ? rows.map(m => `<tr class="hover:bg-slate-50"><td class="p-2.5 font-mono">${esc(formNo(kind, m, bastCfg))}</td><td class="p-2.5">${fmtDate(m.tgl)}</td><td class="p-2.5"><span class="font-mono text-blue-600">${esc(m.kode)}</span><div class="text-slate-500">${esc(m.nama)}</div></td><td class="p-2.5">${kind === 'sj' ? `${esc(m.asal) || '-'} → ${esc(m.tujuan) || '-'}<div class="text-slate-400">${esc(m.tipe)}</div>` : esc(m.tujuan) || '-'}</td><td class="p-2.5">${badge(m.status, LOGST_CLS)}</td><td class="p-2.5 text-center"><button class="btn btn-primary" style="padding:.2rem .6rem" data-act="formPrint" data-id="${kind}|${esc(m.id)}"><i data-lucide="file-down"></i>PDF</button></td></tr>`).join('')
-    : `<tr><td colspan="6" class="p-6 text-center text-slate-400">${kind === 'sj' ? 'No transfer or service logs yet.' : 'No disposal logs yet.'}</td></tr>`;
+  const q = ($(kind + 'Q').value || '').toLowerCase();
+  $(kind + 'Err').textContent = formErr;
+  const hay = r => [r.doc_no, (r.data || {}).from, (r.data || {}).to, (r.data || {}).borrower, (r.data || {}).dept, ...(r.items || []).map(i => (i.code || '') + ' ' + (i.name || ''))].join(' ').toLowerCase();
+  let rows = formsOf(kind).filter(r => !q || hay(r).includes(q));
+  if (kind === 'loan') { const f = $('loanFilter').value; rows = rows.filter(r => f === 'all' || (f === 'active' && !r.returned_at) || (f === 'returned' && r.returned_at) || (f === 'overdue' && loanOverdue(r))); }
+  const del = r => isSuperAdmin() ? `<button class="btn btn-ghost" style="padding:.2rem .5rem;color:#be123c" data-act="formDelete" data-id="${esc(r.id)}">Delete</button>` : '';
+  const pdf = r => `<button class="btn btn-ghost" style="padding:.2rem .5rem" data-act="formPrint" data-id="${esc(r.id)}"><i data-lucide="file-down"></i>PDF</button>`;
+  $(kind + 'Body').innerHTML = rows.length ? rows.map(r => { const d = r.data || {}; return kind === 'sj'
+    ? `<tr class="hover:bg-slate-50"><td class="p-2.5 font-mono">${esc(r.doc_no)}</td><td class="p-2.5">${fmtDate(r.doc_date)}</td><td class="p-2.5">${esc(d.from) || '-'} → <b>${esc(d.to) || '-'}</b></td><td class="p-2.5">${itemsLabel(r)}</td><td class="p-2.5">${esc(d.carrier) || '-'}${d.plate ? `<div class="text-slate-400">${esc(d.plate)}</div>` : ''}</td><td class="p-2.5 text-center whitespace-nowrap">${pdf(r)} ${del(r)}</td></tr>`
+    : `<tr class="hover:bg-slate-50"><td class="p-2.5 font-mono">${esc(r.doc_no)}</td><td class="p-2.5">${fmtDate(r.doc_date)}</td><td class="p-2.5"><div class="font-medium">${esc(d.borrower) || '-'}</div><div class="text-slate-500">${esc(d.dept) || '-'}</div></td><td class="p-2.5">${itemsLabel(r)}</td><td class="p-2.5">${d.due ? fmtDate(d.due) : '-'}</td><td class="p-2.5">${loanStatus(r)}</td><td class="p-2.5 text-center whitespace-nowrap">${pdf(r)} ${r.returned_at ? '' : `<button class="btn btn-primary" style="padding:.2rem .5rem" data-act="formReturn" data-id="${esc(r.id)}" ${canLogs() ? '' : 'disabled'}>Return</button>`} ${del(r)}</td></tr>`; }).join('')
+    : `<tr><td colspan="7" class="p-6 text-center text-slate-400">${kind === 'sj' ? 'No delivery notes yet.' : 'No loan forms yet.'}</td></tr>`;
   icons();
 }
-function printForm(kind, id) {
+function fmAddRow(code, qty, note) {
+  const row = document.createElement('div'); row.className = 'fm-row';
+  row.innerHTML = `<div class="grid grid-cols-12 gap-2 items-start"><input class="input col-span-6 fm-code" list="fmAssets" placeholder="Asset code, or type an item name" autocomplete="off" value="${esc(code || '')}"><input class="input col-span-2 fm-qty" type="number" min="1" step="1" value="${esc(qty || 1)}"><input class="input col-span-3 fm-note" placeholder="Note" value="${esc(note || '')}"><button type="button" class="col-span-1 p-2 rounded hover:bg-rose-50 text-rose-600" title="Remove" data-act="fmDelRow"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><p class="fm-hint text-xs text-slate-500 mt-0.5 min-h-[1rem]"></p>`;
+  $('fmItems').appendChild(row); fmHint(row); icons();
+}
+const fmFind = raw => { const c = String(raw || '').split(' — ')[0].trim().toLowerCase(); return c ? assetData.find(a => a.kode.toLowerCase() === c) : null; };
+function fmHint(row) { const a = fmFind(row.querySelector('.fm-code').value), v = row.querySelector('.fm-code').value.trim(); row.querySelector('.fm-hint').textContent = a ? `${a.nama} • ${a.kategori || '-'} • ${a.sn || '-'}` : (v ? 'Not an asset code: it will be written as a free item.' : ''); }
+function fmBulkAdd() {
+  const codes = ($('fmBulk').value || '').split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+  if (!codes.length) return;
+  const have = new Set([...document.querySelectorAll('#fmItems .fm-code')].map(i => (fmFind(i.value) || {}).kode).filter(Boolean)), miss = [];
+  [...document.querySelectorAll('#fmItems .fm-row')].forEach(r => { if (!r.querySelector('.fm-code').value.trim()) r.remove(); });
+  codes.forEach(c => { const a = assetData.find(x => x.kode.toLowerCase() === c.toLowerCase()); if (!a) miss.push(c); else if (!have.has(a.kode)) { have.add(a.kode); fmAddRow(a.kode); } });
+  $('fmBulk').value = ''; if (miss.length) toast(`Not found: ${miss.slice(0, 5).join(', ')}${miss.length > 5 ? '…' : ''}`, 'warn');
+}
+function fmReadItems() {
+  return [...document.querySelectorAll('#fmItems .fm-row')].map(r => {
+    const raw = r.querySelector('.fm-code').value.trim(); if (!raw) return null;
+    const a = fmFind(raw), qty = Math.max(1, Math.round(+r.querySelector('.fm-qty').value || 1)), note = r.querySelector('.fm-note').value.trim();
+    return a ? { code:a.kode, name:a.nama, cat:a.kategori || '', sn:a.sn || '', cond:a.kondisi || '', qty, note } : { code:'', name:raw, cat:'', sn:'', cond:'', qty, note };
+  }).filter(Boolean);
+}
+async function fmOpen(kind) {
   if (!needFeat('bast')) return;
-  const m = mutasiData.find(x => x.id === id); if (!m) return;
-  const doc = buildFormDoc(kind, m, assetData.find(a => a.kode === m.kode), bastCfg); if (doc) doc.save(`${formNo(kind, m, bastCfg).replace(/[\\/]/g, '-')}.pdf`);
+  if (!canLogs()) return toast('Read-only role.', 'warn');
+  if (!sb || !currentUser) return toast('Forms need an online account (Supabase).', 'warn');
+  await loadForms(); if (formErr) return toast(formErr, 'error');
+  fmKind = kind; const sj = kind === 'sj';
+  $('fmTitle').textContent = sj ? 'New delivery note' : 'New loan form';
+  document.querySelectorAll('#modalForm .fm-sj').forEach(e => e.classList.toggle('hidden', !sj));
+  document.querySelectorAll('#modalForm .fm-loan').forEach(e => e.classList.toggle('hidden', sj));
+  ['fmFrom', 'fmTo', 'fmPurpose', 'fmCarrier', 'fmPlate', 'fmReceiver', 'fmBorrower', 'fmEmpId', 'fmDept', 'fmPhone', 'fmLPurpose', 'fmDue', 'fmNotes', 'fmBulk'].forEach(i => $(i).value = '');
+  $('fmFrom').value = lastName('sjfrom'); $('fmSender').value = lastName('giver'); $('fmGiver').value = lastName('giver'); $('fmDate').value = todayStr(); $('fmDateL').value = todayStr();
+  $('fmAssets').innerHTML = assetData.filter(a => a.status !== 'Disposed').map(a => `<option value="${esc(a.kode)} — ${esc(a.nama)}"></option>`).join('');
+  $('fmItems').innerHTML = ''; fmAddRow();
+  openModal('modalForm');
+}
+async function fmSave() {
+  const sj = fmKind === 'sj', items = fmReadItems(), date = (sj ? $('fmDate').value : $('fmDateL').value) || todayStr();
+  if (!items.length) return toast('Add at least one item.', 'warn');
+  const data = sj ? { from:$('fmFrom').value.trim(), to:$('fmTo').value.trim(), purpose:$('fmPurpose').value.trim(), carrier:$('fmCarrier').value.trim(), plate:$('fmPlate').value.trim(), sender:$('fmSender').value.trim(), receiver:$('fmReceiver').value.trim(), notes:$('fmNotes').value.trim() }
+    : { borrower:$('fmBorrower').value.trim(), empId:$('fmEmpId').value.trim(), dept:$('fmDept').value.trim(), phone:$('fmPhone').value.trim(), purpose:$('fmLPurpose').value.trim(), giver:$('fmGiver').value.trim(), due:$('fmDue').value || '', notes:$('fmNotes').value.trim() };
+  if (sj && !data.to) return toast('Enter the destination.', 'warn');
+  if (!sj && !data.borrower) return toast('Enter the borrower name.', 'warn');
+  if (!sj && data.due && data.due < date) return toast('Expected return cannot be before the loan date.', 'warn');
+  const btn = $('fmSaveBtn'); btn.disabled = true;
+  try {
+    let saved = null;
+    for (let i = 0; i < 4 && !saved; i++) {
+      const { data: row, error } = await sb.from('admin_forms').insert({ kind:fmKind, doc_no:nextFormNo(fmKind), doc_date:date, data, items }).select().single();
+      if (!error) { saved = row; break; }
+      if (error.code === '23505') { await loadForms(); continue; }
+      throw new Error(/row-level security/i.test(error.message || '') ? 'This change is not allowed (plan, package or role). It was not saved.' : error.message);
+    }
+    if (!saved) throw new Error('Could not create a document number. Please try again.');
+    if (sj) rememberName('sjfrom', data.from); rememberName('giver', sj ? data.sender : data.giver);
+    closeModal('modalForm'); await loadForms(); renderForms(fmKind); toast('Saved.', 'success'); printForm(saved.id);
+  } catch (e) { toast(e.message || String(e), 'error'); }
+  btn.disabled = false;
+}
+function formReturn(id) {
+  if (!canLogs()) return toast('Read-only role.', 'warn');
+  const r = formRows.find(x => x.id === id); if (!r) return;
+  fmRetId = id; const d = r.data || {};
+  $('frInfo').innerHTML = `<span class="font-mono font-bold text-blue-600">${esc(r.doc_no)}</span> ${esc(d.borrower)}<div class="text-xs text-slate-500 mt-1">${(r.items || []).length} ${(r.items || []).length === 1 ? 'item' : 'items'}</div>`;
+  $('frDate').value = todayStr(); $('frNotes').value = ''; openModal('modalFormReturn');
+}
+async function saveFormReturn() {
+  const r = formRows.find(x => x.id === fmRetId); if (!r) return;
+  const date = $('frDate').value || todayStr();
+  if (date < r.doc_date) return toast('Return date cannot be before the loan date.', 'warn');
+  const { error } = await sb.from('admin_forms').update({ returned_at:date, data:{ ...(r.data || {}), return_notes:$('frNotes').value.trim() } }).eq('id', r.id);
+  if (error) return toast(/row-level security/i.test(error.message || '') ? 'This change is not allowed (plan, package or role). It was not saved.' : error.message, 'error');
+  closeModal('modalFormReturn'); await loadForms(); renderForms('loan'); toast('Marked as returned.', 'success');
+}
+async function formDelete(id) {
+  if (!isSuperAdmin()) return toast('Only Super Admin can delete.', 'warn');
+  const r = formRows.find(x => x.id === id); if (!r) return;
+  if (!(await confirmDialog(`Delete ${r.doc_no}? This cannot be undone.`, { title:'Delete document', ok:'Delete' }))) return;
+  const { error } = await sb.from('admin_forms').delete().eq('id', id);
+  if (error) return toast(error.message, 'error');
+  await loadForms(); renderForms(r.kind); toast('Deleted.', 'success');
+}
+function printForm(id) {
+  if (!needFeat('bast')) return;
+  const r = formRows.find(x => x.id === id); if (!r) return;
+  const doc = buildFormDoc(r, bastCfg); if (doc) doc.save(`${r.doc_no.replace(/[\\/]/g, '-')}.pdf`);
 }
 function btPreviewForm(kind) {
-  const c = readBt(), a = { kode:'AST-JKT-IT-001', nama:'Laptop Lenovo ThinkPad', kategori:'IT & Office Equipment', sn:'SN-123456', kondisi:'Good', tgl:'2024-03-01', harga:15000000, cabang:'Jakarta' };
-  const m = { id:'LOG-001', kode:a.kode, nama:a.nama, tgl:todayStr(), tipe: kind === 'sj' ? 'Branch Transfer' : 'Disposed / Written Off', asal:'Jakarta', tujuan: kind === 'sj' ? 'Bandung' : 'Sold to PT Contoh', ket:'Sample' };
-  const doc = buildFormDoc(kind, m, a, c); if (!doc) return;
+  const c = readBt(), items = [['AST-JKT-IT-001', 'Laptop Lenovo ThinkPad', 'SN-123456', 'Good'], ['AST-JKT-IT-002', 'Monitor Dell 24"', 'SN-234567', 'Good'], ['', 'Charger & tas laptop', '', '']].map(([code, name, sn, cond]) => ({ code, name, cat:'', sn, cond, qty:1, note:'' }));
+  const r = { kind, doc_no: formNoPreview(kind, c), doc_date: todayStr(), returned_at:null, items,
+    data: kind === 'sj' ? { from:'Jakarta', to:'Bandung', purpose:'Transfer between branches', carrier:'Pak Joko', plate:'B 1234 XYZ', sender:'Admin GA', receiver:'Staf Cabang Bandung', notes:'' } : { borrower:'Budi Santoso', empId:'EMP-0123', dept:'Finance', phone:'0812-0000-0000', purpose:'Presentasi klien', giver:'Admin GA', due: todayStr(), notes:'' } };
+  const doc = buildFormDoc(r, c); if (!doc) return;
   try { const w = window.open(doc.output('bloburl'), '_blank'); if (!w) doc.save('preview.pdf'); } catch (e) { doc.save('preview.pdf'); }
 }
-function buildFormDoc(kind, m, a, cfg) {
+function formNoPreview(kind, c) { const f = String(c[FORM_DEF[kind].numKey] || '').trim(); return bastNoFmt({ ...c, numFmt: /\{N+\}/.test(f) ? f : FORM_DEF[kind].fmt }, 1); }
+const FORM_T = {
+  id: { no:'Nomor', code:'Kode', item:'Nama Barang / Aset', sn:'S/N', qty:'Jml', note:'Kondisi / Catatan', place:'Tempat / tanggal', notes:'Catatan', ack:'Mengetahui',
+    sj:{ title:'SURAT JALAN', intro:'Mohon diterima aset / barang perusahaan berikut ini:', from:'Dari', to:'Tujuan', purpose:'Keperluan', carrier:'Pembawa', plate:'No. kendaraan', termsTitle:'Catatan:', terms:['Aset dikirim dalam kondisi sebagaimana tertulis di atas.','Penerima wajib memeriksa aset saat diterima, lalu menandatangani surat jalan ini.'], sender:'Pengirim', carrierSig:'Pembawa / Kurir', receiver:'Penerima' },
+    loan:{ title:'FORM PEMINJAMAN ASET', intro:'Pada tanggal {d}, perusahaan meminjamkan aset berikut kepada peminjam:', lender:'Pihak yang meminjamkan', borrower:'Peminjam', name:'Nama', empId:'No. Karyawan', dept:'Departemen', phone:'Telepon', purpose:'Keperluan', due:'Rencana pengembalian', termsTitle:'Ketentuan:', terms:['Aset hanya digunakan untuk keperluan yang disebutkan di atas.','Peminjam bertanggung jawab atas kehilangan atau kerusakan selama masa pinjam.','Aset wajib dikembalikan paling lambat pada tanggal yang ditentukan.'] } },
+  en: { no:'No.', code:'Code', item:'Item / asset name', sn:'S/N', qty:'Qty', note:'Condition / note', place:'Place / date', notes:'Notes', ack:'Acknowledged by',
+    sj:{ title:'DELIVERY NOTE', intro:'Please receive the following company assets / items:', from:'From', to:'To', purpose:'Purpose', carrier:'Carrier', plate:'Vehicle no.', termsTitle:'Notes:', terms:['The assets are sent in the condition stated above.','The receiver must check the assets on arrival and sign this delivery note.'], sender:'Sender', carrierSig:'Carrier / Courier', receiver:'Receiver' },
+    loan:{ title:'ASSET LOAN FORM', intro:'On {d}, the company lends the following assets to the borrower:', lender:'Lender', borrower:'Borrower', name:'Name', empId:'Employee ID', dept:'Department', phone:'Phone', purpose:'Purpose', due:'Expected return', termsTitle:'Terms:', terms:['The assets are used only for the purpose stated above.','The borrower is responsible for loss or damage during the loan.','The assets must be returned by the date stated.'] } }
+};
+function buildFormDoc(r, cfg) {
   if (!(window.jspdf && window.jspdf.jsPDF)) { toast('PDF library is still loading or blocked. Please try again.', 'error'); return null; }
-  const TT = FORM_T[LANG === 'en' ? 'en' : 'id'], T = TT[kind], sj = kind === 'sj';
+  const kind = r.kind, sj = kind === 'sj', TT = FORM_T[LANG === 'en' ? 'en' : 'id'], T = TT[kind], d = r.data || {}, items = r.items || [];
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' }), W = 210, M = 20, CW = W - 2 * M; let y = 22;
   const co = cfg.org || (currentCompany && currentCompany.name) || '';
   const room = h => { if (y + h > 280) { doc.addPage(); y = 20; } };
@@ -4159,37 +4315,36 @@ function buildFormDoc(kind, m, a, cfg) {
   if (cfg.logo) { try { const fm = /^data:image\/png/.test(cfg.logo) ? 'PNG' : 'JPEG', pr = doc.getImageProperties(cfg.logo), h = 16, w = Math.min(40, h * pr.width / pr.height); doc.addImage(cfg.logo, fm, M, y - 6, w, h); } catch (e) {} }
   doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(co.toUpperCase(), W / 2, y, { align:'center' }); y += 6;
   if (cfg.addr) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(cfg.addr, W / 2, y, { align:'center' }); y += 5; }
-  y += 1; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text((sj ? cfg.sjTitle : cfg.bapTitle) || T.title, W / 2, y, { align:'center' }); y += 4;
+  y += 1; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text((sj ? cfg.sjTitle : cfg.loanTitle) || T.title, W / 2, y, { align:'center' }); y += 4;
   doc.setLineWidth(0.5); doc.line(M, y, W - M, y); y += 7;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.text(`${TT.no}: ${formNo(kind, m, cfg)}`, M, y); y += 6;
-  para(((sj ? cfg.sjIntro : cfg.bapIntro) || T.intro).replace('{d}', fmtDate(m.tgl))); y += 3;
-  if (sj) { doc.text(T.from, M + 4, y); doc.text(': ' + (m.asal || '-'), M + 30, y); y += 5; doc.text(T.to, M + 4, y); doc.text(': ' + (m.tujuan || '-'), M + 30, y); y += 5; doc.text(TT.sj.purpose, M + 4, y); doc.text(': ' + (m.tipe === 'Service / Repair' ? (LANG === 'en' ? 'Service / repair' : 'Servis / perbaikan') : (LANG === 'en' ? 'Branch transfer' : 'Mutasi cabang')), M + 30, y); y += 8; }
-  const A = a || { kode:m.kode, nama:m.nama, kategori:'', sn:'', kondisi:'' };
-  const cols = [[TT.code, 32], [TT.asset, 56], [TT.cat, 34], [TT.sn, 28], [TT.cond, 20]];
-  const cells = [A.kode, A.nama, A.kategori, A.sn, tr(A.kondisi || '-')];
-  const wrapped = cells.map((c, i) => doc.splitTextToSize(String(c || '-'), cols[i][1] - 3)), rh = Math.max(...wrapped.map(w => w.length)) * 4.6 + 3;
-  room(rh + 14); doc.setFillColor(226, 232, 240); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-  let x = M; cols.forEach(c => { doc.text(c[0], x + 1.5, y + 4.8); x += c[1]; }); y += 7;
-  doc.setFont('helvetica', 'normal'); x = M; wrapped.forEach((w, i) => { w.forEach((l, j) => doc.text(l, x + 1.5, y + 4.5 + j * 4.6)); x += cols[i][1]; });
-  doc.setDrawColor(148, 163, 184); doc.rect(M, y - 7, CW, rh + 7); y += rh + 5; doc.setFontSize(10);
-  const extra = (k, v) => { if (v) { room(12); doc.setFont('helvetica', 'bold'); doc.text(k + ':', M, y); doc.setFont('helvetica', 'normal'); y += 5; para(v, M + 4, CW - 4); y += 1; } };
-  if (!sj) {
-    const d = a && a.tgl ? deprFor(a) : null;
-    extra(T.branch, A.cabang || m.asal); extra(T.acq, a && a.tgl ? fmtDate(a.tgl) : '');
-    if (permOK('view_price')) { if (a && +a.harga) extra(T.cost, fmtIDR(a.harga)); if (d && d.usable) extra(T.book, fmtIDR(d.book)); }
-    extra(T.reason, m.tujuan);
-  }
-  extra(TT.notes, m.ket); y += 2;
-  if (sj) { const terms = cfg.sjTerms ? cfg.sjTerms.split(/\r?\n/).map(t => t.trim()).filter(Boolean) : T.terms; room(24); doc.setFont('helvetica', 'bold'); doc.text(T.termsTitle, M, y); y += 5; doc.setFont('helvetica', 'normal'); terms.forEach((t, i) => para(`${i + 1}. ${t}`, M + 2, CW - 2)); }
-  else para(cfg.bapClose || T.close);
-  y += 8; room(54);
-  doc.text(cfg.city ? `${cfg.city}, ${fmtDate(m.tgl)}` : `${TT.place}: ........................, ${fmtDate(m.tgl)}`, M, y); y += 8;
-  const sig = sj ? [[T.sender, cfg.giverTitle], [T.carrier, ''], [T.receiver, cfg.recvTitle]] : [[T.madeBy, cfg.giverTitle], [T.approvedBy, cfg.knowTitle || cfg.recvTitle]];
-  const n = sig.length, colW = CW / n;
-  sig.forEach(([lab, ttl], i) => { const cx = M + colW * i + colW / 2; doc.text(lab, cx, y, { align:'center' }); doc.line(cx - 24, y + 26, cx + 24, y + 26); doc.text('(                    )', cx, y + 31, { align:'center' }); if (ttl) { doc.setFontSize(9); doc.text(ttl, cx, y + 36, { align:'center' }); doc.setFontSize(10); } });
+  doc.text(`${TT.no}: ${r.doc_no}`, M, y); y += 6;
+  para(((sj ? cfg.sjIntro : cfg.loanIntro) || T.intro).replace('{d}', fmtDate(r.doc_date))); y += 3;
+  const kv = (k, v, w = 38) => { if (!v) return; room(6); doc.setFont('helvetica', 'normal'); doc.text(k, M + 4, y); const ls = doc.splitTextToSize(': ' + v, CW - w - 4); ls.forEach((l, i) => doc.text(l, M + w, y + i * 5)); y += Math.max(1, ls.length) * 5; };
+  if (sj) { kv(T.from, d.from); kv(T.to, d.to); kv(T.purpose, d.purpose); kv(T.carrier, d.carrier); kv(T.plate, d.plate); }
+  else { doc.setFont('helvetica', 'bold'); doc.text(T.borrower, M, y); y += 5.5; kv(T.name, d.borrower); kv(T.empId, d.empId); kv(T.dept, d.dept); kv(T.phone, d.phone); kv(T.purpose, d.purpose); kv(T.due, d.due ? fmtDate(d.due) : ''); }
+  y += 4;
+  const cols = [[TT.no, 10], [TT.code, 32], [TT.item, 56], [TT.sn, 28], [TT.qty, 12], [TT.note, 32]];
+  const head = () => { room(14); doc.setFillColor(226, 232, 240); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); let x = M; cols.forEach(c => { doc.text(c[0], x + 1.5, y + 4.8); x += c[1]; }); y += 7; doc.setFont('helvetica', 'normal'); };
+  head();
+  items.forEach((it, i) => {
+    const cells = [String(i + 1), it.code || '-', it.name || '-', it.sn || '-', String(it.qty || 1), [it.cond ? tr(it.cond) : '', it.note].filter(Boolean).join(' / ') || '-'];
+    const wr = cells.map((c, k) => doc.splitTextToSize(String(c), cols[k][1] - 3)), rh = Math.max(...wr.map(w => w.length)) * 4.6 + 3;
+    if (y + rh > 275) { doc.addPage(); y = 20; head(); }
+    let x = M; wr.forEach((w, k) => { w.forEach((l, j) => doc.text(l, x + 1.5, y + 4.5 + j * 4.6)); x += cols[k][1]; });
+    doc.setDrawColor(148, 163, 184); doc.rect(M, y, CW, rh); y += rh;
+  });
+  y += 5; doc.setFontSize(10);
+  if (d.notes) { room(12); doc.setFont('helvetica', 'bold'); doc.text(TT.notes + ':', M, y); doc.setFont('helvetica', 'normal'); y += 5; para(d.notes, M + 4, CW - 4); y += 2; }
+  const raw = sj ? cfg.sjTerms : cfg.loanTerms, terms = raw ? raw.split(/\r?\n/).map(t => t.trim()).filter(Boolean) : T.terms;
+  room(24); doc.setFont('helvetica', 'bold'); doc.text(T.termsTitle, M, y); y += 5; doc.setFont('helvetica', 'normal'); terms.forEach((t, i) => para(`${i + 1}. ${t}`, M + 2, CW - 2));
+  y += 8; room(56);
+  doc.text(cfg.city ? `${cfg.city}, ${fmtDate(r.doc_date)}` : `${TT.place}: ........................, ${fmtDate(r.doc_date)}`, M, y); y += 8;
+  const sig = sj ? [[T.sender, d.sender, cfg.giverTitle], [T.carrierSig, d.carrier, ''], [T.receiver, d.receiver, cfg.recvTitle]] : [[T.lender, d.giver, cfg.giverTitle], [T.borrower, d.borrower, cfg.recvTitle]];
+  const colW = CW / sig.length;
+  sig.forEach(([lab, nm, ttl], i) => { const cx = M + colW * i + colW / 2; doc.text(lab, cx, y, { align:'center' }); doc.line(cx - 24, y + 26, cx + 24, y + 26); doc.text(nm ? `( ${nm} )` : '(                    )', cx, y + 31, { align:'center' }); if (ttl) { doc.setFontSize(9); doc.text(ttl, cx, y + 36, { align:'center' }); doc.setFontSize(10); } });
   y += 38;
-  if (!sj && cfg.know) { y += 6; room(40); doc.text(cfg.knowLabel || (LANG === 'en' ? 'Acknowledged by' : 'Mengetahui'), W / 2, y, { align:'center' }); y += 24; doc.line(W / 2 - 30, y, W / 2 + 30, y); doc.text(cfg.knowName ? `( ${cfg.knowName} )` : '(                    )', W / 2, y + 5, { align:'center' }); }
+  if (cfg.know) { y += 6; room(40); doc.text(cfg.knowLabel || TT.ack, W / 2, y, { align:'center' }); y += 24; doc.line(W / 2 - 30, y, W / 2 + 30, y); doc.text(cfg.knowName ? `( ${cfg.knowName} )` : '(                    )', W / 2, y + 5, { align:'center' }); if (cfg.knowTitle) { doc.setFontSize(9); doc.text(cfg.knowTitle, W / 2, y + 10, { align:'center' }); doc.setFontSize(10); } }
   if (cfg.foot) { doc.setFontSize(8); doc.setTextColor(120); doc.text(cfg.foot, W / 2, 289, { align:'center' }); doc.setTextColor(0); }
   return doc;
 }
@@ -4512,7 +4667,7 @@ const ACTIONS = {
   openImport, openExport: id => { exportKind = id; $('exportTitle').textContent = id === 'excel' ? 'Export to Excel' : 'Export to PDF'; openModal('modalExport'); },
   doExport, template: downloadTemplate, backup: backupData, restore: () => $('restoreFile').click(), loadSample, clearAll, commitImport,
   addAsset: () => openAssetForm(), editAsset: id => { closeModal('modalDetail'); openAssetForm(id); }, delAsset: deleteAsset, view: viewAsset,
-  addLog: () => openLogForm(), addLogIn: id => openLogForm(null, null, id), viewLog, formPrint: v => { const [k, i] = String(v).split('|'); printForm(k, i); }, btPreviewForm, addLogFor: id => openLogForm(null, id), editLog: id => openLogForm(id), delLog: deleteLog, delSetting: id => delSetting(+id),
+  addLog: () => openLogForm(), addLogIn: id => openLogForm(null, null, id), viewLog, formPrint: id => printForm(id), btPreviewForm, fmNew: k => fmOpen(k), fmSave, fmAddRow: () => fmAddRow(), fmDelRow: (id, el) => { const r = el.closest('.fm-row'); if (r) r.remove(); }, fmBulkAdd, formReturn, saveFormReturn, formDelete, addLogFor: id => openLogForm(null, id), editLog: id => openLogForm(id), delLog: deleteLog, delSetting: id => delSetting(+id),
   bulkDelete, bulkClear: () => { sel.clear(); renderMaster(); updateBulkBar(); }, confirmYes: () => resolveConfirm(true), confirmNo: () => resolveConfirm(false),
   sort: id => { if (F.sortK === id) F.sortDir *= -1; else { F.sortK = id; F.sortDir = 1; } renderMaster(); },
   page: id => { F.page = Math.max(1, +id); renderMaster(); window.scrollTo({ top:0 }); },

@@ -2308,7 +2308,7 @@ const visibleCols = () => COLS.filter(c => colVis[c.k] !== false && (c.k !== 'ha
 const sortVal = (a, k) => typeof a[k] === 'number' ? a[k] : String(a[k] || '').toLowerCase();
 function filteredAssets() {
   const q = F.q.trim().toLowerCase();
-  const list = assetData.filter(a => (!q || [a.nama, a.kode, a.sn, a.pic, a.lokasi].some(x => String(x || '').toLowerCase().includes(q))) && (!F.cab || a.cabang === F.cab) && (!F.kat || a.kategori === F.kat) && (!F.st || a.status === F.st) && (!F.rm || (F.rm === 'routine' ? a.rm : F.rm === 'rdue' ? (a.rm && dueNow(a)) : dueNow(a))));
+  const list = assetData.filter(a => (!q || [a.nama, a.kode, a.sn, a.pic, a.lokasi].some(x => String(x || '').toLowerCase().includes(q))) && (!F.cab || a.cabang === F.cab) && (!F.kat || a.kategori === F.kat) && (!F.st || a.status === F.st) && (!F.rm || (F.rm === 'routine' ? a.rm : dueNow(a))));
   const k = F.sortK, d = F.sortDir;
   return list.sort((x, y) => { const a = sortVal(x, k), b = sortVal(y, k); if ((k === 'servis' || k === 'garansi') && (!a || !b)) return (a ? -1 : 0) - (b ? -1 : 0) || 0; return (a < b ? -1 : a > b ? 1 : 0) * d; });
 }
@@ -2323,7 +2323,7 @@ function populateSelects() {
   const cn = cabangData.map(c => c.nama), kn = kategoriData.map(k => k.nama);
   $('fCab').innerHTML = opt(cn, F.cab, 'All Branches'); $('fKat').innerHTML = opt(kn, F.kat, 'All Categories');
   $('fSt').innerHTML = opt(STATUSES, F.st, 'All Statuses');
-  $('fRm').innerHTML = [['', 'All Maintenance'], ['routine', 'Routine only'], ['rdue', 'Routine: due / overdue'], ['due', 'Due / overdue']].map(([v, l]) => `<option value="${v}" ${v === F.rm ? 'selected' : ''}>${l}</option>`).join('');
+  $('fRm').innerHTML = [['', 'All Maintenance'], ['routine', 'Routine only'], ['due', 'Due / overdue']].map(([v, l]) => `<option value="${v}" ${v === F.rm ? 'selected' : ''}>${l}</option>`).join('');
   $('lType').innerHTML = opt(LOG_TYPES, LF.tipe, 'All Types'); $('lSt').innerHTML = opt(LOG_STATUSES, LF.st, 'All Statuses');
   const keepC = $('inpCab').value, keepK = $('inpKat').value;
   $('inpCab').innerHTML = opt(cn, keepC); $('inpKat').innerHTML = opt(kn, keepK);
@@ -2335,6 +2335,7 @@ function populateSelects() {
   $('colMenu').innerHTML = '<p class="px-2 py-1 text-xs font-bold text-slate-500">Display columns</p>' + COLS.map(c => `<label class="flex items-center gap-2 px-2 py-1.5 text-sm rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" data-col="${c.k}" ${colVis[c.k] !== false ? 'checked' : ''}>${c.l}</label>`).join('');
 }
 
+let attAll = false;
 function renderDashboard() {
   const s = computeStats();
   const kpi = (label, value, sub, tone, icon) => `<div class="kpi"><div class="kpi-ic t-${tone}"><i data-lucide="${icon}"></i></div><div style="min-width:0"><div class="kpi-l">${label}</div><div class="kpi-v">${value}</div><div class="kpi-s">${sub}</div></div></div>`;
@@ -2357,10 +2358,11 @@ function renderDashboard() {
     if (a.garansi) { const d = daysUntil(a.garansi); if (d >= 0 && d <= 30) items.push({ p:4, tag:'Warranty ending', c:'bg-sky-100 text-sky-700', txt:`${a.nama} [${a.kode}] — ends in ${d}d`, k:a.kode }); }
     if (a.kondisi === 'Major Damage' && a.status === 'Active') items.push({ p:2, tag:'Major damage', c:'bg-rose-100 text-rose-700', txt:`${a.nama} [${a.kode}] marked Active`, k:a.kode });
   });
-  mutasiData.filter(m => m.status === 'In Progress').forEach(m => items.push({ p:2, tag:'Open log', c:'bg-violet-100 text-violet-700', txt:`${m.tipe}: ${m.nama} [${m.kode}]`, k:m.kode }));
+  mutasiData.filter(m => m.status === 'In Progress').forEach(m => items.push({ p:2, tag:'Open log', c:'bg-violet-100 text-violet-700', txt:`${m.tipe}: ${m.nama} [${m.kode}]`, k:m.kode, act:'editLog', id:m.id }));
   items.sort((a, b) => a.p - b.p);
-  $('attentionList').innerHTML = items.length ? items.slice(0, 8).map(i => `<button class="hrow" style="display:flex;gap:8px;align-items:flex-start" data-act="view" data-id="${esc(i.k)}"><span class="badge ${i.c}" style="flex-shrink:0">${i.tag}</span><span style="font-size:12px;color:var(--ink2)">${esc(i.txt)}</span></button>`).join('') : '<div class="empty"><i data-lucide="circle-check"></i>All clear.</div>';
-  if (items.length > 8) $('attentionList').insertAdjacentHTML('beforeend', `<p class="text-xs text-slate-400 text-center pt-2">${esc(tr('Showing {} of {}').replace('{}', 8).replace('{}', items.length))}</p>`);
+  const ATT_MAX = 12, shown = attAll ? items : items.slice(0, ATT_MAX);
+  $('attentionList').innerHTML = items.length ? shown.map(i => `<button class="hrow" style="display:flex;gap:8px;align-items:flex-start" data-act="${i.act || 'view'}" data-id="${esc(i.id || i.k)}"><span class="badge ${i.c}" style="flex-shrink:0">${i.tag}</span><span style="font-size:12px;color:var(--ink2)">${esc(i.txt)}</span></button>`).join('') : '<div class="empty"><i data-lucide="circle-check"></i>All clear.</div>';
+  if (items.length > ATT_MAX) $('attentionList').insertAdjacentHTML('beforeend', `<div class="text-center pt-2"><button class="btn btn-ghost" style="padding:.3rem .8rem" data-act="attAll">${attAll ? esc(tr('Show less')) : esc(tr('Showing {} of {}').replace('{}', ATT_MAX).replace('{}', items.length)) + ' • ' + esc(tr('View all'))}</button></div>`);
   const recent = [...mutasiData].sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || String(b.id).localeCompare(String(a.id), undefined, { numeric:true })).slice(0, 8);
   $('recentLogs').innerHTML = recent.length ? recent.map(m => `<button class="hrow" style="display:flex;gap:10px" data-act="view" data-id="${esc(m.kode)}"><div style="width:3px;border-radius:3px;background:#2a78d6;flex-shrink:0"></div><div class="min-w-0"><p class="text-sm font-medium text-slate-800 truncate">${esc(m.nama)} <span class="font-mono text-xs text-blue-600">(${esc(m.kode)})</span></p><p class="text-xs text-slate-500">${esc(m.tipe)} • ${fmtDate(m.tgl)}</p><div class="mt-1">${badge(m.status, LOGST_CLS)}</div></div></button>`).join('') : '<div class="empty"><i data-lucide="clipboard-list"></i>No logs yet.</div>';
 }
@@ -2383,11 +2385,11 @@ function renderCostChart(year) {
 
 function renderSchedule() {
   const routine = assetData.filter(a => a.rm && a.status !== 'Disposed');
-  const rows = routine.filter(a => a.servis).map(a => ({ a, i:maintInfo(a) })).filter(x => x.i && x.i.state !== 'ok').sort((x, y) => x.i.d - y.i.d);
-  if (!routine.length) { $('scheduleList').innerHTML = `<div class="text-center py-8 text-sm text-slate-400">No routine maintenance set up yet.</div>`; return icons(); }
+  const rows = assetData.filter(a => a.servis).map(a => ({ a, i:maintInfo(a) })).filter(x => x.i && x.i.state !== 'ok').sort((x, y) => x.i.d - y.i.d);
+  if (!routine.length && !assetData.some(a => a.servis && a.status !== 'Disposed')) { $('scheduleList').innerHTML = `<div class="text-center py-8 text-sm text-slate-400">No routine maintenance set up yet.</div>`; return icons(); }
   if (!rows.length) { $('scheduleList').innerHTML = `<div class="text-center py-8 text-sm text-slate-400">Nothing needs servicing soon (${routine.length} routine units tracked).</div>`; return icons(); }
   const tag = i => i.state === 'overdue' ? [`Overdue ${-i.d}d`, 'bg-rose-100 text-rose-700'] : i.state === 'soon' ? [i.d === 0 ? 'Service today' : `Service in ${i.d}d`, 'bg-amber-100 text-amber-700'] : [`In ${i.d}d`, 'bg-slate-100 text-slate-600'];
-  $('scheduleList').innerHTML = rows.slice(0, 8).map(({ a, i }) => { const [t, c] = tag(i); return `<div class="flex flex-wrap items-center justify-between gap-2 py-2.5" style="border-bottom:1px solid #edf1f8"><div class="flex items-center gap-3 min-w-0"><span class="badge ${c} text-center shrink-0" style="min-width:8.2rem">${t}</span><button class="text-left min-w-0" data-act="view" data-id="${esc(a.kode)}"><p class="text-sm font-medium text-slate-900 truncate"><span class="font-mono text-blue-600 mr-1.5">${esc(a.kode)}</span>${esc(a.nama)}</p><p class="text-xs text-slate-500 truncate">${esc(a.cabang)}${a.lokasi ? ' • ' + esc(a.lokasi) : ''} • ${esc(rmText(a))}</p></button></div><div class="flex items-center gap-3"><span class="text-xs text-slate-500">${fmtDate(a.servis)}</span><button class="btn btn-ghost" style="padding:.3rem .7rem" data-act="doneRM" data-id="${esc(a.kode)}" ${!(canAssets() && canLogs()) ? 'disabled' : ''}><i data-lucide="check-check"></i>Log done</button></div></div>`; }).join('') + (rows.length > 8 ? `<div class="text-center pt-3"><button class="btn btn-ghost" style="padding:.3rem .8rem" data-act="filterDue">${esc(tr('Showing {} of {}').replace('{}', 8).replace('{}', rows.length))} • ${esc(tr('View all schedules'))}</button></div>` : '');
+  $('scheduleList').innerHTML = rows.slice(0, 8).map(({ a, i }) => { const [t, c] = tag(i); return `<div class="flex flex-wrap items-center justify-between gap-2 py-2.5" style="border-bottom:1px solid #edf1f8"><div class="flex items-center gap-3 min-w-0"><span class="badge ${c} text-center shrink-0" style="min-width:8.2rem">${t}</span><button class="text-left min-w-0" data-act="view" data-id="${esc(a.kode)}"><p class="text-sm font-medium text-slate-900 truncate"><span class="font-mono text-blue-600 mr-1.5">${esc(a.kode)}</span>${esc(a.nama)}</p><p class="text-xs text-slate-500 truncate">${esc(a.cabang)}${a.lokasi ? ' • ' + esc(a.lokasi) : ''} • ${a.rm ? esc(rmText(a)) : esc(tr('Not routine'))}</p></button></div><div class="flex items-center gap-3"><span class="text-xs text-slate-500">${fmtDate(a.servis)}</span><button class="btn btn-ghost" style="padding:.3rem .7rem" data-act="${a.rm ? 'doneRM' : 'addLogFor'}" data-id="${esc(a.kode)}" ${!(canAssets() && canLogs()) ? 'disabled' : ''}><i data-lucide="${a.rm ? 'check-check' : 'plus'}"></i>${a.rm ? 'Log done' : 'Add log'}</button></div></div>`; }).join('') + (rows.length > 8 ? `<div class="text-center pt-3"><button class="btn btn-ghost" style="padding:.3rem .8rem" data-act="filterDue">${esc(tr('Showing {} of {}').replace('{}', 8).replace('{}', rows.length))} • ${esc(tr('View all schedules'))}</button></div>` : '');
   icons();
 }
 
@@ -2540,9 +2542,9 @@ function saveLog(e) {
   if (editId) { const i = mutasiData.findIndex(m => m.id === editId); if (i > -1) mutasiData[i] = log; } else mutasiData.push(log);
   if ($('logApply').checked) applyLogEffect(log, a);
   if (log.tipe === 'Routine Maintenance' && log.status === 'Completed') {
-    mutasiData.forEach(m => { if (m.id !== log.id && m.kode === a.kode && m.tipe === 'Routine Maintenance' && m.status === 'In Progress') m.status = 'Completed'; });
     if (a.rm) recalcRM(a, true);
   }
+  if (log.status === 'Completed' && log.tipe !== 'Disposed / Written Off') mutasiData.forEach(m => { if (m.id !== log.id && m.kode === a.kode && m.tipe === log.tipe && m.status === 'In Progress') m.status = 'Completed'; });
   saveAll(); closeModal('modalLog'); refreshAll(); toast('Log saved.', 'success');
 }
 async function deleteLog(id) {
@@ -3092,6 +3094,7 @@ Object.assign(I18N,{"Up to 300 assets and 10 users":"Sampai 300 aset dan 10 peng
 Object.assign(I18N,{"Limits follow the selected package. You can still adjust them.":"Batas mengikuti paket yang dipilih. Anda masih bisa menyesuaikannya.","Trial limits: 100 assets and 3 users, whatever the package. After activation the limits follow the package.":"Batas trial: 100 aset dan 3 pengguna, apa pun paketnya. Setelah diaktifkan, batas mengikuti paket."});
 Object.assign(I18N,{"View all schedules":"Lihat semua jadwal","Service today":"Servis hari ini","Service in {}d":"Servis dalam {} hari","Due in {}d":"Servis dalam {} hari","Due today":"Servis hari ini","Overdue {}d":"Terlambat {} hari","Showing {} of {}":"Menampilkan {} dari {}","Nothing needs servicing soon ({} routine units tracked).":"Belum ada yang perlu diservis dalam waktu dekat ({} unit rutin dipantau).","Routine: due / overdue":"Rutin: perlu diservis / terlambat","Due / overdue":"Perlu diservis / terlambat","Trial limits: 30 assets and 3 users, whatever the package. After activation the limits follow the package.":"Batas trial: 30 aset dan 3 pengguna, apa pun paketnya. Setelah diaktifkan, batas mengikuti paket."});
 Object.assign(I18N,{"Maintenance Due":"Perlu Diservis","Maintenance due":"Perlu diservis","Maintenance due in 6 days":"Servis dalam 6 hari","Next Maintenance Due":"Jadwal Perawatan Berikutnya","{} [{}] — due in {}d":"{} [{}] — servis {} hari lagi","Service due":"Perlu servis","Nothing due in the next 60 days ({} routine units tracked).":"Belum ada yang perlu diservis dalam waktu dekat ({} unit rutin dipantau).","View all due":"Lihat semua jadwal"});
+Object.assign(I18N,{"Not routine":"Tidak rutin","Show less":"Ringkas","View all":"Lihat semua"});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -4341,7 +4344,8 @@ const ACTIONS = {
   page: id => { F.page = Math.max(1, +id); renderMaster(); window.scrollTo({ top:0 }); },
   clearFilters: () => { F.q = F.cab = F.kat = F.st = F.rm = ''; F.page = 1; $('fSearch').value = ''; populateSelects(); renderMaster(); },
   filterBranch: id => { F.cab = id; F.page = 1; populateSelects(); renderMaster(); switchTab('master'); },
-  filterDue: () => { F.rm = 'rdue'; F.page = 1; populateSelects(); renderMaster(); switchTab('master'); },
+  attAll: () => { attAll = !attAll; renderDashboard(); icons(); },
+  filterDue: () => { F.rm = 'due'; F.page = 1; populateSelects(); renderMaster(); switchTab('master'); },
   doneRM: id => { openLogForm(null, id); $('logTipe').value = 'Routine Maintenance'; $('logStat').value = 'Completed'; }
 };
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };

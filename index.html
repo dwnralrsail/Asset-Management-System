@@ -661,9 +661,10 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
     <div class="nav-grp">
       <div class="nav-title">Transactions</div>
       <button class="nav-item" id="tab-mutasi" data-act="tab" data-id="mutasi"><i data-lucide="arrow-left-right"></i>Transfers<span id="cntMut" class="nav-count">0</span></button>
-      <button class="nav-item" id="tab-servis" data-act="tab" data-id="servis"><i data-lucide="wrench"></i>Service History<span id="cntSrv" class="nav-count">0</span></button>
+      <button class="nav-item" id="tab-servis" data-act="tab" data-id="servis"><i data-lucide="wrench"></i>Maintenance<span id="cntSrv" class="nav-count">0</span></button>
       <button class="nav-item" id="tab-hapus" data-act="tab" data-id="hapus"><i data-lucide="archive-x"></i>Disposals<span id="cntHps" class="nav-count">0</span></button>
       <button class="nav-item" id="tab-opname" data-feat="opname" data-act="tab" data-id="opname"><i data-lucide="clipboard-check"></i>Stock Opname</button>
+      <button class="nav-item" id="tab-subs" data-act="tab" data-id="subs"><i data-lucide="calendar-clock"></i>Subscriptions<span id="cntSub" class="nav-count hidden">0</span></button>
       <button class="nav-item" id="tab-bast" data-feat="bast" data-act="tab" data-id="bast"><i data-lucide="file-signature"></i>Admin Forms</button>
       <button class="nav-item" id="tab-depr" data-feat="depr" data-perm="view_price" data-act="tab" data-id="depr"><i data-lucide="trending-down"></i>Depreciation</button>
     </div>
@@ -716,6 +717,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
         <div id="attentionList" class="panel-b" style="padding:8px"></div>
       </div>
     </div>
+    <div class="panel"><div class="panel-h"><h3><i data-lucide="calendar-clock"></i>Subscriptions &amp; Legal</h3><button class="btn btn-ghost" style="padding:.3rem .7rem" data-act="tab" data-id="subs">View all</button></div><div id="subsList" class="panel-b" style="padding:8px"></div></div>
     <div class="g g3">
       <div class="panel"><div class="panel-h"><h3><i data-lucide="activity"></i>Status Breakdown</h3></div><div id="statusBars" class="panel-b"></div></div>
       <div class="panel"><div class="panel-h"><h3><i data-lucide="map-pin"></i>Units by Branch</h3></div><div id="branchCards" class="panel-b" style="padding:8px"></div></div>
@@ -760,6 +762,11 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   <section id="sec-servis" class="hidden space-y-4"></section>
   <section id="sec-hapus" class="hidden space-y-4"></section>
   <section id="sec-logall" class="hidden space-y-4"></section>
+  <section id="sec-subs" class="hidden space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-slate-500" id="subSum"></p><button class="btn btn-primary" data-perm="logs_write" data-act="subNew"><i data-lucide="plus"></i>Add subscription</button></div>
+    <div class="card p-3 flex flex-wrap gap-2"><input id="subQ" class="input" style="max-width:260px" placeholder="Search name, vendor, reference..."><select id="subCat" class="input" style="max-width:200px"><option value="">All categories</option><option value="System / Software">System / Software</option><option value="Legal Document">Legal Document</option><option value="License / Permit">License / Permit</option><option value="Insurance">Insurance</option><option value="Tax">Tax</option><option value="Other">Other</option></select><select id="subSt" class="input" style="max-width:200px"><option value="">All</option><option value="due">Needs attention</option><option value="Active">Active</option><option value="Cancelled">Cancelled</option></select></div>
+    <div class="card overflow-x-auto"><table class="data-table w-full text-left text-sm border-collapse min-w-max"><thead class="bg-slate-100 text-slate-600"><tr><th class="p-3 text-center">No.</th><th class="p-3">Name</th><th class="p-3">Category</th><th class="p-3">Vendor / Issuer</th><th class="p-3">Cycle</th><th class="p-3 text-right" id="subCostTh">Cost (IDR)</th><th class="p-3">Due / Expiry</th><th class="p-3">Status</th><th class="p-3">Actions</th></tr></thead><tbody id="subBody"></tbody></table></div>
+  </section>
   <section id="sec-depr" class="hidden space-y-4">
     <div class="card p-4 flex flex-col lg:flex-row justify-between gap-3">
       <div class="flex flex-wrap items-end gap-2">
@@ -1040,7 +1047,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   <section id="sec-owner" class="hidden space-y-4">
     <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-slate-500">All companies (customers) using this system. Only you (the owner) can see this page.</p>
-      <div class="flex gap-2"><button class="btn btn-ghost" data-act="openPlans"><i data-lucide="layers"></i>Edit packages</button>
+      <div class="flex gap-2"><button class="btn btn-ghost" data-act="migratePhotos"><i data-lucide="image"></i>Move photos to R2</button><button class="btn btn-ghost" data-act="openPlans"><i data-lucide="layers"></i>Edit packages</button>
       <button class="btn btn-primary" data-act="newCompany"><i data-lucide="building-2"></i>New company</button></div>
     </div>
     <div class="card overflow-x-auto">
@@ -1106,6 +1113,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
         <div><label class="lbl">Condition</label><select id="inpKond" class="input"></select></div>
         <div><label class="lbl">Status</label><select id="inpStat" class="input"></select></div>
         <div><label class="lbl">PIC (Person in Charge)</label><input id="inpPIC" class="input" placeholder="e.g. John Doe"></div>
+        <div><label class="lbl">Division</label><input id="inpDiv" class="input" placeholder="e.g. Finance, IT, Operations"></div>
         <div><label class="lbl">Serial Number (S/N)</label><input id="inpSN" class="input" placeholder="SN-XXXX-XXXX"></div>
         <div><label class="lbl">Warranty Until</label><input id="inpGar" type="date" class="input"></div>
         <div><label class="lbl">Next Maintenance Due</label><input id="inpServ" type="date" class="input"></div>
@@ -1219,15 +1227,17 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
 
 <div id="modalBastForm" class="modal fixed inset-0 bg-slate-900/50 flex items-center justify-center hidden z-[60] p-4">
   <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
-    <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold">Hand over asset</h3>
+    <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold">Hand over assets</h3>
       <button data-act="closeModal" data-id="modalBastForm" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
     <div class="p-5 overflow-y-auto grow space-y-3">
-      <div class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-sm"><span class="font-mono font-bold text-blue-600" id="bfCode"></span> <span id="bfName" class="font-medium"></span></div>
+      <div><label class="lbl">Assets *</label>
+        <div class="flex gap-2"><input id="bfAsset" class="input" list="bfList" autocomplete="off" placeholder="Type code or name, or paste several codes, then Add"><button type="button" class="btn btn-ghost" data-act="bfAddItem">Add</button></div>
+        <datalist id="bfList"></datalist>
+        <div id="bfItems" class="mt-2 space-y-1.5"></div></div>
       <div><label class="lbl">Receiver name *</label><input id="bfHolder" class="input" placeholder="Full name"></div>
       <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Employee ID</label><input id="bfHolderId" class="input"></div><div><label class="lbl">Department</label><input id="bfDept" class="input"></div></div>
       <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Phone</label><input id="bfPhone" class="input"></div><div><label class="lbl">Handed over by</label><input id="bfGiver" class="input" placeholder="Your name"></div></div>
       <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Handover date</label><input id="bfDate" type="date" class="input"></div><div><label class="lbl">Expected return (optional)</label><input id="bfDue" type="date" class="input"></div></div>
-      <div><label class="lbl">Condition</label><select id="bfCond" class="input"><option value="Excellent">Excellent</option><option value="Good">Good</option><option value="Minor Damage">Minor Damage</option><option value="Major Damage">Major Damage</option></select></div>
       <div><label class="lbl">Notes / accessories</label><textarea id="bfNotes" class="input" rows="2" placeholder="e.g. with charger and bag"></textarea></div>
     </div>
     <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0"><button class="btn btn-ghost" data-act="closeModal" data-id="modalBastForm">Cancel</button><button class="btn btn-primary" id="bfSave" data-act="saveBast"><i data-lucide="file-down"></i>Save and print letter</button></div>
@@ -1280,10 +1290,27 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
     <div class="p-5 overflow-y-auto grow space-y-3">
       <div class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-sm" id="brInfo"></div>
       <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Return date</label><input id="brDate" type="date" class="input"></div><div><label class="lbl">Received by</label><input id="brReceiver" class="input" placeholder="Your name"></div></div>
-      <div><label class="lbl">Condition on return</label><select id="brCond" class="input"><option value="Excellent">Excellent</option><option value="Good">Good</option><option value="Minor Damage">Minor Damage</option><option value="Major Damage">Major Damage</option></select></div>
+      <div><label class="lbl">Assets being returned</label><div id="brItems" class="space-y-1.5"></div></div>
+      <div class="hidden"><select id="brCond" class="input"><option value="Excellent">Excellent</option><option value="Good">Good</option><option value="Minor Damage">Minor Damage</option><option value="Major Damage">Major Damage</option></select></div>
       <div><label class="lbl">Notes</label><textarea id="brNotes" class="input" rows="2"></textarea></div>
     </div>
     <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0"><button class="btn btn-ghost" data-act="closeModal" data-id="modalBastReturn">Cancel</button><button class="btn btn-primary" id="brSave" data-act="saveReturn"><i data-lucide="file-down"></i>Save and print letter</button></div>
+  </div>
+</div>
+
+<div id="modalSub" class="modal fixed inset-0 bg-slate-900/50 flex items-center justify-center hidden z-50 p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold" id="subTitle">Add subscription</h3>
+      <button data-act="closeModal" data-id="modalSub" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <form id="formSub" class="p-5 overflow-y-auto grow space-y-3" onsubmit="return false"><input type="hidden" id="subId">
+      <div><label class="lbl">Name *</label><input id="sbName" class="input" placeholder="e.g. Domain amasys.web.id, NIB, SIUP, Office insurance"></div>
+      <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Category</label><select id="sbCat" class="input"><option value="System / Software">System / Software</option><option value="Legal Document">Legal Document</option><option value="License / Permit">License / Permit</option><option value="Insurance">Insurance</option><option value="Tax">Tax</option><option value="Other">Other</option></select></div><div><label class="lbl">Billing cycle</label><select id="sbCycle" class="input"><option value="Monthly">Monthly</option><option value="Quarterly">Quarterly</option><option value="Yearly">Yearly</option><option value="One-time">One-time</option></select></div></div>
+      <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Vendor / Issuer</label><input id="sbVendor" class="input"></div><div><label class="lbl">Reference / Document no.</label><input id="sbRef" class="input"></div></div>
+      <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Start date</label><input id="sbStart" type="date" class="input"></div><div><label class="lbl">Due / Expiry date</label><input id="sbDue" type="date" class="input"></div></div>
+      <div class="grid grid-cols-3 gap-3"><div><label class="lbl">Cost (IDR)</label><input id="sbCost" type="number" min="0" class="input"></div><div><label class="lbl">Remind (days before)</label><input id="sbRemind" type="number" min="0" class="input" value="30"></div><div><label class="lbl">Status</label><select id="sbStatus" class="input"><option value="Active">Active</option><option value="Cancelled">Cancelled</option></select></div></div>
+      <div><label class="lbl">Notes</label><textarea id="sbNotes" class="input" rows="2"></textarea></div>
+    </form>
+    <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0"><button class="btn btn-ghost" data-act="closeModal" data-id="modalSub">Cancel</button><button class="btn btn-primary" id="sbSave" data-act="subSave">Save</button></div>
   </div>
 </div>
 
@@ -1507,9 +1534,9 @@ function normLogType(v) {
   if (k.includes('room') || k.includes('ruang') || k.includes('lokasi')) return 'Room Transfer';
   if (k.includes('pic') || k.includes('pemegang')) return 'PIC Transfer';
   if (k.includes('transfer') || k.includes('mutasi')) return 'Branch Transfer';
-  if (k.includes('routine') || k.includes('rutin')) return 'Routine Maintenance';
+  if (k.includes('routine') || k.includes('rutin') || k.includes('preventive') || k.includes('pencegahan')) return 'Preventive Maintenance';
   if (k.includes('dispos') || k.includes('writtenoff') || k.includes('hapus')) return 'Disposed / Written Off';
-  if (k.includes('service') || k.includes('repair') || k.includes('perbaikan')) return 'Service / Repair';
+  if (k.includes('service') || k.includes('repair') || k.includes('perbaikan') || k.includes('corrective') || k.includes('korektif')) return 'Corrective Maintenance';
   return null;
 }
 
@@ -1757,7 +1784,7 @@ const ALIAS_ASSET = {
   kategori: ['category','kategori'], cabang: ['branch','cabang'], lokasi: ['location','lokasi','locationroom','room'],
   qty: ['qty','quantity','jumlah'], harga: ['unitpriceidr','unitprice','hargasatuanrp','hargasatuan','harga','price'],
   tgl: ['acquisitiondate','tanggalperolehan','tanggal','date'], kondisi: ['condition','kondisi'], status: ['status'],
-  pic: ['pic','personincharge','penanggungjawab'], sn: ['sn','serialnumber','serialno','nomorseri'],
+  pic: ['pic','personincharge','penanggungjawab'], divisi: ['division','divisi','department','departemen'], sn: ['sn','serialnumber','serialno','nomorseri'],
   specs: ['specifications','spesifikasi','specs','notes'], garansi: ['warrantyuntil','garansi','warranty','garansisampai'],
   servis: ['nextmaintenancedue','nextmaintenance','nextservice','nextservicedate','servisberikutnya','jadwalservis'],
   rm: ['routinemaintenance','maintenancerutin','rutin'], rmEvery: ['interval','maintenanceinterval','intervalrutin'],
@@ -1814,12 +1841,12 @@ function mapRow(row, aliases) {
 const KEYS = { cab:'ams_cabang', kat:'ams_kategori', ast:'ams_asset', mut:'ams_mutasi', col:'ams_col_vis3' };
 const STATUSES = ['Active','Under Repair','In Transit','Disposed'];
 const CONDITIONS = ['Excellent','Good','Minor Damage','Major Damage'];
-const LOG_TYPES = ['Service / Repair','Branch Transfer','Room Transfer','PIC Transfer','Routine Maintenance','Disposed / Written Off'];
+const LOG_TYPES = ['Corrective Maintenance','Branch Transfer','Room Transfer','PIC Transfer','Preventive Maintenance','Disposed / Written Off'];
 const LOG_VIEWS = {
   mutasi:{ types:['Branch Transfer','Room Transfer','PIC Transfer'], def:'Branch Transfer', add:'Add Transfer', cols:['from','to'], ph:'Search code, name, destination...', empty:'No transfers yet' },
-  servis:{ types:['Service / Repair','Routine Maintenance'], def:'Service / Repair', add:'Add Service Record', cols:['vendor','cost'], ph:'Search code, name, vendor...', empty:'No service records yet' },
+  servis:{ types:['Corrective Maintenance','Preventive Maintenance'], def:'Corrective Maintenance', add:'Add Maintenance Record', cols:['vendor','cost'], ph:'Search code, name, vendor...', empty:'No maintenance records yet' },
   hapus:{ types:['Disposed / Written Off'], def:'Disposed / Written Off', add:'Add Disposal', cols:['reason','value'], ph:'Search code, name, reason...', empty:'No disposals yet' },
-  logall:{ types:LOG_TYPES, def:'Service / Repair', add:'Add Log Entry', cols:['from','to','cost'], ph:'Search code, name, vendor...', empty:'No log entries' }
+  logall:{ types:LOG_TYPES, def:'Corrective Maintenance', add:'Add Log Entry', cols:['from','to','cost'], ph:'Search code, name, vendor...', empty:'No log entries' }
 };
 const viewOfType = t => ['mutasi','servis','hapus'].find(v => LOG_VIEWS[v].types.includes(t)) || 'logall';
 let logTypeList = LOG_TYPES;
@@ -1941,14 +1968,14 @@ function saveLocal() {
 const toDbAsset = a => ({
   code: a.kode, name: a.nama, category: a.kategori, branch: a.cabang, location: a.lokasi || '',
   qty: 1, unit_price: +a.harga || 0, acquired_date: a.tgl || null, condition: a.kondisi, status: a.status,
-  pic: a.pic || '', serial_number: a.sn || '', specs: a.specs || '', warranty_until: a.garansi || null,
+  pic: a.pic || '', division: a.divisi || '', serial_number: a.sn || '', specs: a.specs || '', warranty_until: a.garansi || null,
   next_maintenance: a.servis || null, routine_enabled: !!a.rm, routine_every: +a.rmEvery || 0,
   routine_unit: a.rmUnit || 'months', routine_last: a.rmLast || null, routine_remind_days: a.rmRemind ?? 7
 });
 const fromDbAsset = r => normAsset({
   kode: r.code, nama: r.name, kategori: r.category, cabang: r.branch, lokasi: r.location,
   qty: 1, harga: r.unit_price, tgl: r.acquired_date || '', kondisi: r.condition, status: r.status,
-  pic: r.pic, sn: r.serial_number, specs: r.specs, garansi: r.warranty_until || '', servis: r.next_maintenance || '',
+  pic: r.pic, divisi: r.division || '', sn: r.serial_number, specs: r.specs, garansi: r.warranty_until || '', servis: r.next_maintenance || '',
   rm: r.routine_enabled, rmEvery: r.routine_every, rmUnit: r.routine_unit, rmLast: r.routine_last || '',
   rmRemind: r.routine_remind_days
 });
@@ -2140,7 +2167,7 @@ function normAsset(a) {
     kategori: a.kategori === 'Alat Treatment' ? 'Treatment Tools' : (a.kategori || 'Others'),
     cabang: a.cabang || '', lokasi: a.lokasi || '', qty: 1, harga: Math.max(0, +a.harga || 0),
     tgl: a.tgl || '', kondisi: normCondition(a.kondisi) || 'Good', status: normStatus(a.status) || 'Active',
-    pic: a.pic || '', sn: a.sn || '', specs: a.specs || '', garansi: a.garansi || '', servis: a.servis || '',
+    pic: a.pic || '', divisi: a.divisi || '', sn: a.sn || '', specs: a.specs || '', garansi: a.garansi || '', servis: a.servis || '',
     rm: !!a.rm && Math.round(+a.rmEvery) >= 1, rmEvery: Math.max(0, Math.round(+a.rmEvery || 0)),
     rmUnit: normUnit(a.rmUnit) || 'months', rmLast: a.rmLast || '',
     rmRemind: (a.rmRemind === undefined || a.rmRemind === null || a.rmRemind === '') ? 7 : Math.max(0, Math.round(+a.rmRemind) || 0)
@@ -2150,7 +2177,7 @@ function normAsset(a) {
 function normLog(m) {
   return {
     id: String(m.id || ''), kode: String(m.kode || '').trim(), nama: m.nama || '', tgl: m.tgl || '',
-    tipe: normLogType(m.tipe) || 'Service / Repair', asal: m.asal || '', tujuan: m.tujuan || '',
+    tipe: normLogType(m.tipe) || 'Corrective Maintenance', asal: m.asal || '', tujuan: m.tujuan || '',
     biaya: Math.max(0, +m.biaya || 0), status: normLogStatus(m.status) || 'In Progress', ket: m.ket || ''
   };
 }
@@ -2194,7 +2221,7 @@ function sampleAssets() {
   return expanded;
 }
 function sampleLogs() {
-  return [{ id:'LOG-001', kode:'AST-DPK-IT-001', nama:'MacBook Pro M2 14-inch', tgl:addDays(todayStr(), -6), tipe:'Service / Repair', asal:'Depok', tujuan:'iBox Official Service', biaya:1200000, status:'In Progress', ket:'Logic board replacement' }].map(normLog);
+  return [{ id:'LOG-001', kode:'AST-DPK-IT-001', nama:'MacBook Pro M2 14-inch', tgl:addDays(todayStr(), -6), tipe:'Corrective Maintenance', asal:'Depok', tujuan:'iBox Official Service', biaya:1200000, status:'In Progress', ket:'Logic board replacement' }].map(normLog);
 }
 
 function loadLocalData() {
@@ -2261,7 +2288,7 @@ async function applySession(session) {
   setDbBadge('local', 'Syncing...');
   await pullFromSupabase(true);
   try { if (currentCompany) localStorage.setItem('ams_company', currentCompany.id); } catch (e) {}
-  startPolling();
+  startPolling(); loadSubs();
   try { if (isSuperAdmin() && !assetData.length && !sessionStorage.getItem('ams_fmt_hint')) { sessionStorage.setItem('ams_fmt_hint', '1'); toast('Before adding your first asset, check Administration > Asset code format.', 'info'); } } catch (e) {}
   openPendingAsset();
 }
@@ -2339,7 +2366,7 @@ function computeStats() {
 const STATUS_CLS = { 'Active':'bg-emerald-100 text-emerald-700', 'Under Repair':'bg-amber-100 text-amber-700', 'In Transit':'bg-sky-100 text-sky-700', 'Disposed':'bg-slate-200 text-slate-600' };
 const COND_CLS = { 'Excellent':'bg-emerald-50 text-emerald-700', 'Good':'bg-blue-50 text-blue-700', 'Minor Damage':'bg-amber-50 text-amber-700', 'Major Damage':'bg-rose-50 text-rose-700' };
 const LOGST_CLS = { 'In Progress':'bg-amber-100 text-amber-700', 'Completed':'bg-emerald-100 text-emerald-700', 'Cancelled':'bg-slate-200 text-slate-600' };
-const TYPE_CLS = { 'Service / Repair':'bg-orange-100 text-orange-700', 'Branch Transfer':'bg-sky-100 text-sky-700', 'Room Transfer':'bg-cyan-100 text-cyan-700', 'PIC Transfer':'bg-indigo-100 text-indigo-700', 'Routine Maintenance':'bg-violet-100 text-violet-700', 'Disposed / Written Off':'bg-slate-200 text-slate-600' };
+const TYPE_CLS = { 'Corrective Maintenance':'bg-orange-100 text-orange-700', 'Branch Transfer':'bg-sky-100 text-sky-700', 'Room Transfer':'bg-cyan-100 text-cyan-700', 'PIC Transfer':'bg-indigo-100 text-indigo-700', 'Preventive Maintenance':'bg-violet-100 text-violet-700', 'Disposed / Written Off':'bg-slate-200 text-slate-600' };
 const badge = (txt, map) => `<span class="badge ${map[txt] || 'bg-slate-100 text-slate-600'}">${esc(txt)}</span>`;
 function maintInfo(a) {
   if (a.status === 'Disposed' || !a.servis) return null;
@@ -2372,6 +2399,7 @@ const COLS = [
   { k:'kondisi', l:'Condition', sort:1, html:a => badge(a.kondisi, COND_CLS) },
   { k:'status', l:'Status', sort:1, html:a => badge(a.status, STATUS_CLS) },
   { k:'pic', l:'PIC', sort:1, html:a => esc(a.pic) || '-' },
+  { k:'divisi', l:'Division', sort:1, html:a => esc(a.divisi) || '-' },
   { k:'rm', l:'Routine', html:a => a.rm ? `<span class="badge bg-violet-100 text-violet-700">${esc(rmText(a))}</span>` : '<span class="text-slate-300">-</span>' },
   { k:'servis', l:'Next Maintenance', sort:1, html:a => dueHtml(a.servis, 'service', a.rm ? a.rmRemind : 30) },
   { k:'garansi', l:'Warranty', sort:1, html:a => dueHtml(a.garansi, 'warranty') }
@@ -2380,7 +2408,7 @@ const visibleCols = () => COLS.filter(c => colVis[c.k] !== false && (c.k !== 'ha
 const sortVal = (a, k) => typeof a[k] === 'number' ? a[k] : String(a[k] || '').toLowerCase();
 function filteredAssets() {
   const q = F.q.trim().toLowerCase();
-  const list = assetData.filter(a => (!q || [a.nama, a.kode, a.sn, a.pic, a.lokasi].some(x => String(x || '').toLowerCase().includes(q))) && (!F.cab || a.cabang === F.cab) && (!F.kat || a.kategori === F.kat) && (!F.st || a.status === F.st) && (!F.rm || (F.rm === 'routine' ? a.rm : dueNow(a))));
+  const list = assetData.filter(a => (!q || [a.nama, a.kode, a.sn, a.pic, a.divisi, a.lokasi].some(x => String(x || '').toLowerCase().includes(q))) && (!F.cab || a.cabang === F.cab) && (!F.kat || a.kategori === F.kat) && (!F.st || a.status === F.st) && (!F.rm || (F.rm === 'routine' ? a.rm : dueNow(a))));
   const k = F.sortK, d = F.sortDir;
   return list.sort((x, y) => { const a = sortVal(x, k), b = sortVal(y, k); if ((k === 'servis' || k === 'garansi') && (!a || !b)) return (a ? -1 : 0) - (b ? -1 : 0) || 0; return (a < b ? -1 : a > b ? 1 : 0) * d; });
 }
@@ -2437,6 +2465,7 @@ function renderDashboard() {
   $('attentionList').innerHTML = items.length ? shown.map(i => `<button class="hrow" style="display:flex;gap:8px;align-items:flex-start" data-act="${i.act || 'view'}" data-id="${esc(i.id || i.k)}"><span class="badge ${i.c}" style="flex-shrink:0">${i.tag}</span><span style="font-size:12px;color:var(--ink2)">${esc(i.txt)}</span></button>`).join('') : '<div class="empty"><i data-lucide="circle-check"></i>All clear.</div>';
   if (items.length > ATT_MAX) $('attentionList').insertAdjacentHTML('beforeend', `<div class="text-center pt-2"><button class="btn btn-ghost" style="padding:.3rem .8rem" data-act="attAll">${attAll ? esc(tr('Show less')) : esc(tr('Showing {} of {}').replace('{}', ATT_MAX).replace('{}', items.length)) + ' • ' + esc(tr('View all'))}</button></div>`);
   const recent = [...mutasiData].sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || String(b.id).localeCompare(String(a.id), undefined, { numeric:true })).slice(0, 8);
+  renderSubsPanel();
   $('recentLogs').innerHTML = recent.length ? recent.map(m => `<button class="hrow" style="display:flex;gap:10px" data-act="viewLog" data-id="${esc(m.id)}"><div style="width:3px;border-radius:3px;background:#2a78d6;flex-shrink:0"></div><div class="min-w-0"><p class="text-sm font-medium text-slate-800 truncate">${esc(m.nama)} <span class="font-mono text-xs text-blue-600">(${esc(m.kode)})</span></p><p class="text-xs text-slate-500">${esc(m.tipe)} • ${fmtDate(m.tgl)}</p><div class="mt-1">${badge(m.status, LOGST_CLS)}</div></div></button>`).join('') : '<div class="empty"><i data-lucide="clipboard-list"></i>No logs yet.</div>';
 }
 
@@ -2549,7 +2578,7 @@ function viewLog(id) {
 }
 
 function updateBulkBar() { const bar = $('bulkBar'); if (sel.size) { $('bulkCount').textContent = `${sel.size} selected`; bar.classList.remove('hidden'); bar.classList.add('flex'); } else { bar.classList.add('hidden'); bar.classList.remove('flex'); } }
-function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Service History', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Administrative Forms', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
+function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'subs', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Maintenance', subs:'Subscriptions', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Administrative Forms', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'subs') loadSubs(); if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
 
 function genCode() {
   if ($('editOrig').value) return;
@@ -2572,7 +2601,7 @@ function openAssetForm(kode) {
   if (!canAssets()) return toast('Read-only role: cannot modify assets.', 'warn');
   const a = kode ? assetData.find(x => x.kode === kode) : null;
   $('formAsset').reset(); $('editOrig').value = a ? a.kode : ''; $('assetTitle').textContent = a ? 'Edit Asset Unit' : 'Add New Asset'; populateSelects();
-  if (a) { $('inpCab').value = a.cabang; $('inpKat').value = a.kategori; $('inpKode').value = a.kode; $('inpNama').value = a.nama; $('inpQty').value = 1; $('inpQty').readOnly = true; $('inpLok').value = a.lokasi; $('inpHarga').value = a.harga || ''; $('inpTgl').value = a.tgl; $('inpKond').value = a.kondisi; $('inpStat').value = a.status; $('inpPIC').value = a.pic; $('inpSN').value = a.sn; $('inpGar').value = a.garansi; $('inpServ').value = a.servis; $('inpSpec').value = a.specs; setRmFields(a); }
+  if (a) { $('inpCab').value = a.cabang; $('inpKat').value = a.kategori; $('inpKode').value = a.kode; $('inpNama').value = a.nama; $('inpQty').value = 1; $('inpQty').readOnly = true; $('inpLok').value = a.lokasi; $('inpHarga').value = a.harga || ''; $('inpTgl').value = a.tgl; $('inpKond').value = a.kondisi; $('inpStat').value = a.status; $('inpPIC').value = a.pic; $('inpDiv').value = a.divisi || ''; $('inpSN').value = a.sn; $('inpGar').value = a.garansi; $('inpServ').value = a.servis; $('inpSpec').value = a.specs; setRmFields(a); }
   else { $('inpQty').value = 1; $('inpQty').readOnly = false; $('inpKond').value = 'Good'; $('inpStat').value = 'Active'; genCode(); setRmFields(null); }
   updateUnitNotice(); openModal('modalAsset'); setTimeout(() => $('inpNama').focus(), 50);
 }
@@ -2582,7 +2611,7 @@ function saveAsset(e) {
   const orig = $('editOrig').value, qty = orig ? 1 : Math.max(1, Math.round(+$('inpQty').value || 1));
   if (!orig) genCode();
   const kode = $('inpKode').value;
-  const obj = normAsset({ kode, nama:$('inpNama').value, kategori:$('inpKat').value, cabang:$('inpCab').value, lokasi:$('inpLok').value.trim(), qty:1, harga:+$('inpHarga').value || 0, tgl:$('inpTgl').value, kondisi:$('inpKond').value, status:$('inpStat').value, pic:$('inpPIC').value.trim(), sn:$('inpSN').value.trim(), specs:$('inpSpec').value.trim(), garansi:$('inpGar').value, servis:$('inpServ').value, rm:$('inpRm').checked, rmEvery:+$('inpRmEvery').value, rmUnit:$('inpRmUnit').value, rmLast:$('inpRmLast').value, rmRemind:+$('inpRmRemind').value });
+  const obj = normAsset({ kode, nama:$('inpNama').value, kategori:$('inpKat').value, cabang:$('inpCab').value, lokasi:$('inpLok').value.trim(), qty:1, harga:+$('inpHarga').value || 0, tgl:$('inpTgl').value, kondisi:$('inpKond').value, status:$('inpStat').value, pic:$('inpPIC').value.trim(), divisi:$('inpDiv').value.trim(), sn:$('inpSN').value.trim(), specs:$('inpSpec').value.trim(), garansi:$('inpGar').value, servis:$('inpServ').value, rm:$('inpRm').checked, rmEvery:+$('inpRmEvery').value, rmUnit:$('inpRmUnit').value, rmLast:$('inpRmLast').value, rmRemind:+$('inpRmRemind').value });
   if (obj.rm && !obj.servis) obj.servis = addInterval(obj.rmLast || todayStr(), obj.rmEvery, obj.rmUnit);
   if (orig) { const i = assetData.findIndex(a => a.kode === orig); if (i > -1) assetData[i] = obj; mutasiData.forEach(m => { if (m.kode === obj.kode) m.nama = obj.nama; }); saveAll(); closeModal('modalAsset'); refreshAll(); toast('Asset updated.', 'success'); }
   else if (qty > 1) { const taken = new Set(assetData.map(a => a.kode.toUpperCase())); const units = expandUnits(obj, qty, taken); assetData.push(...units); saveAll(); closeModal('modalAsset'); refreshAll(); toast(`${units.length} units created.`, 'success'); }
@@ -2622,7 +2651,7 @@ function viewAsset(kode) {
   const a = assetData.find(x => x.kode === kode); if (!a) return; closeModal('modalLogView');
   const logs = mutasiData.filter(m => m.kode === kode).sort((x, y) => String(y.tgl).localeCompare(String(x.tgl)));
   const row = (l, v) => `<div class="flex justify-between gap-4 py-1.5 border-b border-slate-100"><span class="text-slate-500">${l}</span><span class="font-medium text-right">${v}</span></div>`;
-  $('detailBody').innerHTML = `<div><p class="font-mono font-bold text-blue-600">${esc(a.kode)}</p><h4 class="text-lg font-bold text-slate-900">${esc(a.nama)}</h4><div class="flex gap-2 mt-2">${badge(a.status, STATUS_CLS)}${badge(a.kondisi, COND_CLS)}</div></div><div>${row('Category', esc(a.kategori))}${row('Branch', esc(a.cabang))}${row('Location', esc(a.lokasi) || '-')}${row('Acquisition date', fmtDate(a.tgl))}${permOK('view_price') ? row('Asset value', fmtIDR(a.harga)) + (deprFor(a).usable ? row('Book value', fmtIDR(deprFor(a).book)) : '') : ''}${row('PIC', esc(a.pic) || '-')}${row('S/N', esc(a.sn) || '-')}${row('Warranty until', a.garansi ? fmtDate(a.garansi) : '-')}${row('Next maintenance', dueHtml(a.servis, 'service', a.rm ? a.rmRemind : 30))}</div>${a.specs ? `<div><p class="text-xs font-semibold text-slate-500 uppercase mb-1">Specifications / Notes</p><p class="text-sm text-slate-700" style="white-space:pre-wrap">${esc(a.specs)}</p></div>` : ''}<div><p class="text-xs font-semibold text-slate-500 uppercase mb-2">History (${logs.length})</p>${logs.length ? logs.map(m => `<div class="py-1 border-b border-slate-100 text-xs">${fmtDate(m.tgl)} • <b>${esc(m.tipe)}</b> (${esc(m.status)}) — ${esc(m.tujuan) || '-'}</div>`).join('') : '<p class="text-slate-400 text-xs">No history yet.</p>'}</div>`;
+  $('detailBody').innerHTML = `<div><p class="font-mono font-bold text-blue-600">${esc(a.kode)}</p><h4 class="text-lg font-bold text-slate-900">${esc(a.nama)}</h4><div class="flex gap-2 mt-2">${badge(a.status, STATUS_CLS)}${badge(a.kondisi, COND_CLS)}</div></div><div>${row('Category', esc(a.kategori))}${row('Branch', esc(a.cabang))}${row('Location', esc(a.lokasi) || '-')}${row('Acquisition date', fmtDate(a.tgl))}${permOK('view_price') ? row('Asset value', fmtIDR(a.harga)) + (deprFor(a).usable ? row('Book value', fmtIDR(deprFor(a).book)) : '') : ''}${row('PIC', esc(a.pic) || '-')}${row('Division', esc(a.divisi) || '-')}${row('S/N', esc(a.sn) || '-')}${row('Warranty until', a.garansi ? fmtDate(a.garansi) : '-')}${row('Next maintenance', dueHtml(a.servis, 'service', a.rm ? a.rmRemind : 30))}</div>${a.specs ? `<div><p class="text-xs font-semibold text-slate-500 uppercase mb-1">Specifications / Notes</p><p class="text-sm text-slate-700" style="white-space:pre-wrap">${esc(a.specs)}</p></div>` : ''}<div><p class="text-xs font-semibold text-slate-500 uppercase mb-2">History (${logs.length})</p>${logs.length ? logs.map(m => `<div class="py-1 border-b border-slate-100 text-xs">${fmtDate(m.tgl)} • <b>${esc(m.tipe)}</b> (${esc(m.status)}) — ${esc(m.tujuan) || '-'}</div>`).join('') : '<p class="text-slate-400 text-xs">No history yet.</p>'}</div>`;
   $('detailFooter').innerHTML = `${a.rm ? `<button class="btn btn-ghost" data-act="doneRM" data-id="${esc(a.kode)}" ${!(canAssets() && canLogs()) ? 'disabled' : ''}>Maintenance done</button>` : ''}<button class="btn btn-ghost" data-act="addLogFor" data-id="${esc(a.kode)}" ${!canLogs() ? 'disabled' : ''}>Add log</button>${permOK('labels') ? `<button class="btn btn-ghost" data-act="labelOne" data-id="${esc(a.kode)}">QR label</button>` : ''}<button class="btn btn-primary" data-act="editAsset" data-id="${esc(a.kode)}" ${!canAssets() ? 'disabled' : ''}>Edit</button>`;
   openModal('modalDetail');
   photoKode = kode;
@@ -2654,14 +2683,14 @@ function onLogTipe() {
 function fillLogAsset(v) { const a = assetData.find(x => x.kode.toLowerCase() === String(v).trim().toLowerCase()); $('logNama').value = a ? a.nama : ''; onLogTipe(); }
 function applyLogEffect(log, a) {
   const branch = cabangData.find(c => c.nama.toLowerCase() === String(log.tujuan).trim().toLowerCase());
-  if (log.tipe === 'Service / Repair') { if (log.status === 'In Progress') a.status = 'Under Repair'; else if (log.status === 'Completed' && a.status === 'Under Repair') a.status = 'Active'; }
+  if (log.tipe === 'Corrective Maintenance') { if (log.status === 'In Progress') a.status = 'Under Repair'; else if (log.status === 'Completed' && a.status === 'Under Repair') a.status = 'Active'; }
   else if (log.tipe === 'Branch Transfer') { if (log.status === 'In Progress') a.status = 'In Transit'; else if (log.status === 'Completed') { if (branch) a.cabang = branch.nama; if (a.status === 'In Transit') a.status = 'Active'; } else if (log.status === 'Cancelled' && a.status === 'In Transit') a.status = 'Active'; }
   else if (log.tipe === 'Room Transfer') { if (log.status === 'Completed' && log.tujuan) a.lokasi = log.tujuan; }
   else if (log.tipe === 'PIC Transfer') { if (log.status === 'Completed' && log.tujuan) a.pic = log.tujuan; }
   else if (log.tipe === 'Disposed / Written Off' && log.status === 'Completed') a.status = 'Disposed';
 }
 function recalcRM(a, keepManual) {
-  const dates = mutasiData.filter(m => m.kode === a.kode && m.tipe === 'Routine Maintenance' && m.status === 'Completed' && m.tgl).map(m => m.tgl);
+  const dates = mutasiData.filter(m => m.kode === a.kode && m.tipe === 'Preventive Maintenance' && m.status === 'Completed' && m.tgl).map(m => m.tgl);
   if (keepManual && a.rmLast) dates.push(a.rmLast);
   if (!dates.length) return;
   a.rmLast = dates.sort().pop(); a.servis = addInterval(a.rmLast, a.rmEvery, a.rmUnit);
@@ -2674,10 +2703,10 @@ function saveLog(e) {
   const log = normLog({ id: editId || nextLogId(), kode:a.kode, nama:a.nama, tgl:$('logTgl').value, tipe:$('logTipe').value, asal:$('logAsal').value.trim(), tujuan:$('logTujuan').value.trim(), biaya:+$('logBiaya').value || 0, status:$('logStat').value, ket:$('logKet').value.trim() });
   if (editId) { const i = mutasiData.findIndex(m => m.id === editId); if (i > -1) mutasiData[i] = log; } else mutasiData.push(log);
   if ($('logApply').checked) applyLogEffect(log, a);
-  if (log.tipe === 'Routine Maintenance' && log.status === 'Completed') {
+  if (log.tipe === 'Preventive Maintenance' && log.status === 'Completed') {
     if (a.rm) recalcRM(a, true);
   }
-  if (log.status === 'Completed' && !a.rm && a.servis && (log.tipe === 'Service / Repair' || log.tipe === 'Routine Maintenance') && daysUntil(a.servis) <= 30) a.servis = '';
+  if (log.status === 'Completed' && !a.rm && a.servis && (log.tipe === 'Corrective Maintenance' || log.tipe === 'Preventive Maintenance') && daysUntil(a.servis) <= 30) a.servis = '';
   if (log.status === 'Completed' && log.tipe !== 'Disposed / Written Off') mutasiData.forEach(m => { if (m.id !== log.id && m.kode === a.kode && m.tipe === log.tipe && m.status === 'In Progress') m.status = 'Completed'; });
   saveAll(); closeModal('modalLog'); refreshAll(); toast('Log saved.', 'success');
 }
@@ -2689,7 +2718,7 @@ async function deleteLog(id) {
   const ok = await archiveDeleted('asset_logs', id, old);
   if (!ok) return;
   mutasiData = mutasiData.filter(m => m.id !== id); closeModal('modalLogView');
-  if (old.tipe === 'Routine Maintenance' && old.status === 'Completed') { const a = assetData.find(x => x.kode === old.kode); if (a && a.rm) recalcRM(a, false); }
+  if (old.tipe === 'Preventive Maintenance' && old.status === 'Completed') { const a = assetData.find(x => x.kode === old.kode); if (a && a.rm) recalcRM(a, false); }
   saveAll(); refreshAll(); toast('Log archived & deleted.', 'success');
 }
 
@@ -2872,13 +2901,13 @@ async function delSetting(i) {
   list.splice(i, 1); saveAll(); renderSettings(); refreshAll();
 }
 
-const ASSET_HDRS = ['No.','Asset Code','Asset Name','Category','Branch','Location','Qty','Unit Price (IDR)','Total Price (IDR)','Acquisition Date','Condition','Status','PIC','S/N','Specifications','Warranty Until','Routine Maintenance','Interval','Interval Unit','Last Maintenance','Remind Days Before','Next Maintenance Due'];
+const ASSET_HDRS = ['No.','Asset Code','Asset Name','Category','Branch','Location','Qty','Unit Price (IDR)','Total Price (IDR)','Acquisition Date','Condition','Status','PIC','Division','S/N','Specifications','Warranty Until','Routine Maintenance','Interval','Interval Unit','Last Maintenance','Remind Days Before','Next Maintenance Due'];
 const LOG_HDRS = ['No.','Log ID','Asset Code','Asset Name','Date','Action Type','Origin','Destination / Vendor','Cost (IDR)','Status','Notes'];
 const stripPrice = r => { if (!permOK('view_price')) Object.keys(r).forEach(k => { if (/Price|Cost/.test(k)) delete r[k]; }); return r; };
 const hdrsA = () => ASSET_HDRS.filter(h => permOK('view_price') || !/Price/.test(h));
 const hdrsL = () => LOG_HDRS.filter(h => permOK('view_price') || !/Cost/.test(h));
 const noMoney = (arr, i) => permOK('view_price') ? arr : arr.filter((_, j) => j !== i);
-const assetRows = list => list.map((a, i) => stripPrice({ 'No.':i + 1, 'Asset Code':a.kode, 'Asset Name':a.nama, 'Category':a.kategori, 'Branch':a.cabang, 'Location':a.lokasi, 'Qty':1, 'Unit Price (IDR)':a.harga, 'Total Price (IDR)':a.harga, 'Acquisition Date':a.tgl, 'Condition':a.kondisi, 'Status':a.status, 'PIC':a.pic, 'S/N':a.sn, 'Specifications':a.specs, 'Warranty Until':a.garansi, 'Routine Maintenance':a.rm ? 'Yes' : 'No', 'Interval':a.rm ? a.rmEvery : '', 'Interval Unit':a.rm ? (UNIT_SING[a.rmUnit][0].toUpperCase() + UNIT_SING[a.rmUnit].slice(1) + 's') : '', 'Last Maintenance':a.rmLast, 'Remind Days Before':a.rm ? a.rmRemind : '', 'Next Maintenance Due':a.servis }));
+const assetRows = list => list.map((a, i) => stripPrice({ 'No.':i + 1, 'Asset Code':a.kode, 'Asset Name':a.nama, 'Category':a.kategori, 'Branch':a.cabang, 'Location':a.lokasi, 'Qty':1, 'Unit Price (IDR)':a.harga, 'Total Price (IDR)':a.harga, 'Acquisition Date':a.tgl, 'Condition':a.kondisi, 'Status':a.status, 'PIC':a.pic, 'Division':a.divisi || '', 'Division':a.divisi || '', 'S/N':a.sn, 'Specifications':a.specs, 'Warranty Until':a.garansi, 'Routine Maintenance':a.rm ? 'Yes' : 'No', 'Interval':a.rm ? a.rmEvery : '', 'Interval Unit':a.rm ? (UNIT_SING[a.rmUnit][0].toUpperCase() + UNIT_SING[a.rmUnit].slice(1) + 's') : '', 'Last Maintenance':a.rmLast, 'Remind Days Before':a.rm ? a.rmRemind : '', 'Next Maintenance Due':a.servis }));
 const logRows = list => list.map((m, i) => stripPrice({ 'No.':i + 1, 'Log ID':m.id, 'Asset Code':m.kode, 'Asset Name':m.nama, 'Date':m.tgl, 'Action Type':m.tipe, 'Origin':m.asal, 'Destination / Vendor':m.tujuan, 'Cost (IDR)':m.biaya, 'Status':m.status, 'Notes':m.ket }));
 function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 async function ensureXLSX() {
@@ -2966,9 +2995,9 @@ async function downloadTemplate() {
   if (!(await ensureXLSX())) return toast('Excel library could not be loaded. Check your internet connection.', 'error');
   const wb = XLSX.utils.book_new();
   const ex = { 'No.':'', 'Asset Code':'', 'Asset Name':'[EXAMPLE - delete this row] Laptop Dell Latitude', 'Category':kategoriData[0]?.nama || 'IT & Office Equipment', 'Branch':cabangData[0]?.nama || 'Depok',
-    'Location':'Finance Room', 'Qty':1, 'Unit Price (IDR)':15000000, 'Total Price (IDR)':'', 'Acquisition Date':'2025-01-31', 'Condition':'Good', 'Status':'Active', 'PIC':'Jane Doe', 'S/N':'SN-12345',
+    'Location':'Finance Room', 'Qty':1, 'Unit Price (IDR)':15000000, 'Total Price (IDR)':'', 'Acquisition Date':'2025-01-31', 'Condition':'Good', 'Status':'Active', 'PIC':'Jane Doe', 'Division':'Finance', 'S/N':'SN-12345',
     'Specifications':'i7 16GB 512GB', 'Warranty Until':'2028-01-31', 'Routine Maintenance':'Yes', 'Interval':6, 'Interval Unit':'Months', 'Last Maintenance':'2026-06-30', 'Remind Days Before':14, 'Next Maintenance Due':'2026-12-30' };
-  const exl = { 'No.':'', 'Log ID':'', 'Asset Code':'AST-DPK-IT-001', 'Asset Name':'[EXAMPLE - delete this row]', 'Date':'2026-11-01', 'Action Type':'Service / Repair', 'Origin':'Depok', 'Destination / Vendor':'Official Service Center', 'Cost (IDR)':500000, 'Status':'Completed', 'Notes':'Screen replacement' };
+  const exl = { 'No.':'', 'Log ID':'', 'Asset Code':'AST-DPK-IT-001', 'Asset Name':'[EXAMPLE - delete this row]', 'Date':'2026-11-01', 'Action Type':'Corrective Maintenance', 'Origin':'Depok', 'Destination / Vendor':'Official Service Center', 'Cost (IDR)':500000, 'Status':'Completed', 'Notes':'Screen replacement' };
   XLSX.utils.book_append_sheet(wb, finishSheet(XLSX.utils.json_to_sheet([ex], { header:ASSET_HDRS }), ASSET_HDRS, [ex]), 'Assets');
   XLSX.utils.book_append_sheet(wb, finishSheet(XLSX.utils.json_to_sheet([exl], { header:LOG_HDRS }), LOG_HDRS, [exl]), 'Asset Logs');
   const guide = [['Import guide'], [], ['Sheet "Assets"', 'Required: Asset Name. Everything else is optional. Leave Asset Code empty to auto-generate (AST-BRANCH-CATEGORY-001). Qty greater than 1 is split into separate units, each with its own code.'],
@@ -3054,7 +3083,7 @@ function parseAssetRow(row, rowNo) {
   let qty = g.qty === '' ? 1 : num(g.qty); if (qty < 1) { issues.push('Qty invalid → 1'); qty = 1; }
   const d = { kode:String(g.kode || '').trim(), nama, kategori:String(g.kategori || '').trim(), cabang:String(g.cabang || '').trim(), lokasi:String(g.lokasi || '').trim(),
     qty:Math.round(qty), harga:Math.max(0, num(g.harga)), tgl:parseDate(g.tgl), kondisi:normCondition(g.kondisi) || 'Good', status:normStatus(g.status) || 'Active',
-    pic:String(g.pic || '').trim(), sn:String(g.sn || '').trim(), specs:String(g.specs || '').trim(), garansi:parseDate(g.garansi), servis:parseDate(g.servis) };
+    pic:String(g.pic || '').trim(), divisi:String(g.divisi || '').trim(), sn:String(g.sn || '').trim(), specs:String(g.specs || '').trim(), garansi:parseDate(g.garansi), servis:parseDate(g.servis) };
   if (g.tgl !== '' && !d.tgl) issues.push('Acquisition date not recognised (left blank)');
   if (g.garansi !== '' && !d.garansi) issues.push('Warranty date not recognised');
   if (g.servis !== '' && !d.servis) issues.push('Next maintenance date not recognised');
@@ -3072,11 +3101,11 @@ function parseAssetRow(row, rowNo) {
 function parseLogRow(row, rowNo) {
   const g = mapRow(row, ALIAS_LOG), issues = [], errors = [];
   if (/^\[example/i.test(String(g.nama || ''))) return null;
-  const d = { id:String(g.id || '').trim(), kode:String(g.kode || '').trim(), nama:String(g.nama || '').trim(), tgl:parseDate(g.tgl), tipe:normLogType(g.tipe) || 'Service / Repair',
+  const d = { id:String(g.id || '').trim(), kode:String(g.kode || '').trim(), nama:String(g.nama || '').trim(), tgl:parseDate(g.tgl), tipe:normLogType(g.tipe) || 'Corrective Maintenance',
     asal:String(g.asal || '').trim(), tujuan:String(g.tujuan || '').trim(), biaya:Math.max(0, num(g.biaya)), status:normLogStatus(g.status) || 'Completed', ket:String(g.ket || '').trim() };
   if (!d.kode) errors.push('Asset code is empty');
   if (!d.tgl) errors.push('Date missing or not recognised');
-  if (g.tipe !== '' && !normLogType(g.tipe)) issues.push(`Unknown action type "${g.tipe}" → Service / Repair`);
+  if (g.tipe !== '' && !normLogType(g.tipe)) issues.push(`Unknown action type "${g.tipe}" → Corrective Maintenance`);
   if (g.status !== '' && !normLogStatus(g.status)) issues.push(`Unknown status "${g.status}" → Completed`);
   return { rowNo, d, issues, errors };
 }
@@ -3232,6 +3261,8 @@ Object.assign(I18N,{"Not routine":"Tidak rutin","Show less":"Ringkas","View all"
 Object.assign(I18N,{"Transfers":"Transfer & Mutasi","Service History":"Riwayat Servis","Disposals":"Penghapusan","All Activity":"Semua Aktivitas","Room Transfer":"Transfer Ruangan","PIC Transfer":"Transfer PIC","Add Transfer":"Tambah Transfer","Add Service Record":"Tambah Riwayat Servis","Add Disposal":"Tambah Penghapusan","Search code, name, destination...":"Cari kode, nama, tujuan...","Search code, name, reason...":"Cari kode, nama, alasan...","No transfers yet":"Belum ada transfer","No service records yet":"Belum ada riwayat servis","No disposals yet":"Belum ada penghapusan","Origin":"Asal","Destination":"Tujuan","Service Vendor":"Vendor servis","Reason / Buyer":"Alasan / Pembeli","Asset Value":"Nilai Aset","View details":"Lihat detail","Log Details":"Detail Log","From branch":"Dari cabang","To branch":"Ke cabang","From room / location":"Dari ruangan / lokasi","To room / location":"Ke ruangan / lokasi","Previous PIC":"PIC sebelumnya","New PIC":"PIC baru","Origin branch":"Cabang asal","Destination branch":"Cabang tujuan","Origin room / location":"Ruangan / lokasi asal","Destination room / location":"Ruangan / lokasi tujuan","Origin / Current Branch":"Asal / Cabang saat ini","Destination / Service Vendor":"Tujuan / Vendor servis","Branch":"Cabang","Asset value":"Nilai aset","Notes":"Catatan"});
 Object.assign(I18N,{"Admin Forms":"Form Administrasi","Administrative Forms":"Form Administrasi","Handovers (BAST)":"Serah Terima (BAST)","Delivery notes":"Surat Jalan","Disposal reports":"Berita Acara Penghapusan","Templates":"Template","Document no.":"Nomor dokumen","Route":"Rute","Search code, asset, destination...":"Cari kode, aset, tujuan...","Delivery notes are made from branch-transfer and service logs. Record the log first, then print the note here.":"Surat jalan dibuat dari log mutasi cabang dan servis. Catat lognya dulu, lalu cetak suratnya di sini.","Disposal reports are made from disposal logs. Record the disposal first, then print the report here.":"Berita acara penghapusan dibuat dari log penghapusan. Catat penghapusannya dulu, lalu cetak beritanya di sini.","No transfer or service logs yet.":"Belum ada log mutasi atau servis.","No disposal logs yet.":"Belum ada log penghapusan.","Delivery note":"Surat jalan","Disposal report":"Berita acara penghapusan","Delivery note (PDF)":"Surat jalan (PDF)","Disposal report (PDF)":"Berita acara penghapusan (PDF)","Opening sentence":"Kalimat pembuka","Notes (one per line)":"Catatan (satu per baris)","Opening sentence (use {d} for the date)":"Kalimat pembuka (pakai {d} untuk tanggal)","Closing sentence":"Kalimat penutup","Preview delivery note":"Pratinjau surat jalan","Preview disposal report":"Pratinjau berita acara penghapusan","Title":"Judul","Number format":"Format nomor","Empty fields use the standard text.":"Kolom kosong memakai teks standar.","Administrative forms (handover, delivery note, disposal report)":"Form administrasi (serah terima, surat jalan, berita acara penghapusan)"});
 Object.assign(I18N,{"Asset loans":"Peminjaman Aset","New delivery note":"Surat jalan baru","New loan form":"Form peminjaman baru","New handover":"Serah terima baru","Search no., destination, asset...":"Cari nomor, tujuan, aset...","Search no., borrower, asset...":"Cari nomor, peminjam, aset...","Currently borrowed":"Sedang dipinjam","Borrowed":"Dipinjam","Borrower":"Peminjam","Items":"Barang","Carrier":"Pembawa","Expected return":"Rencana pengembalian","Return loan":"Pengembalian pinjaman","Mark as returned":"Tandai dikembalikan","Return date":"Tanggal kembali","Notes (condition on return)":"Catatan (kondisi saat kembali)","No delivery notes yet.":"Belum ada surat jalan.","No loan forms yet.":"Belum ada form peminjaman.","Save and print":"Simpan dan cetak","Add item":"Tambah barang","Add these codes":"Tambahkan kode ini","Add many at once: paste asset codes (one per line, or separated by commas)":"Tambah banyak sekaligus: tempel kode aset (satu per baris, atau dipisah koma)","Asset code or item name":"Kode aset atau nama barang","Asset code, or type an item name":"Kode aset, atau ketik nama barang","Qty":"Jml","Note":"Catatan","Origin branch / place":"Cabang / tempat asal","Destination branch / vendor":"Cabang / vendor tujuan","Carrier / courier":"Pembawa / kurir","Vehicle no.":"No. kendaraan","Sender name":"Nama pengirim","Receiver name":"Nama penerima","Borrower name *":"Nama peminjam *","Lent by":"Dipinjamkan oleh","Loan date":"Tanggal pinjam","Loan form":"Form peminjaman","Preview loan form":"Pratinjau form peminjaman","Terms (one per line)":"Ketentuan (satu per baris)","Not an asset code: it will be written as a free item.":"Bukan kode aset: akan ditulis sebagai barang bebas.","Add at least one item.":"Tambahkan minimal satu barang.","Enter the destination.":"Isi tujuan.","Enter the borrower name.":"Isi nama peminjam.","Saved.":"Tersimpan.","Marked as returned.":"Ditandai dikembalikan.","Forms are not set up yet. Run form_admin.sql in Supabase first.":"Fitur ini belum disiapkan. Jalankan form_admin.sql di Supabase dulu.","Forms need an online account (Supabase).":"Form ini butuh akun online (Supabase)."});
+Object.assign(I18N,{"Move photos to R2":"Pindahkan foto ke R2","Move photos":"Pindahkan foto","Start":"Mulai","Move all photos stored in the database to Cloudflare R2? Photos stay visible during the move. If it is interrupted, run it again.":"Pindahkan semua foto yang tersimpan di database ke Cloudflare R2? Foto tetap tampil selama pemindahan. Kalau terhenti, jalankan lagi.","Cloudflare R2 is not set up yet. Follow the R2 setup guide first.":"Cloudflare R2 belum disiapkan. Ikuti panduan R2 dulu.","Upload to storage failed ({}).":"Unggah ke penyimpanan gagal ({})."});
+Object.assign(I18N,{"Maintenance":"Perawatan","Subscriptions":"Langganan","Renew in {}d":"Perpanjang dalam {} hari","Expired {}d ago":"Kedaluwarsa {} hari lalu","Subscriptions & Legal":"Langganan & Legalitas","Add subscription":"Tambah langganan","Edit subscription":"Ubah langganan","Delete subscription":"Hapus langganan","System / Software":"Sistem / Software","Legal Document":"Dokumen Legal","License / Permit":"Lisensi / Izin","Insurance":"Asuransi","Tax":"Pajak","Other":"Lainnya","Billing cycle":"Siklus tagihan","Monthly":"Bulanan","Quarterly":"Triwulan","Yearly":"Tahunan","One-time":"Sekali bayar","Vendor / Issuer":"Vendor / Penerbit","Reference / Document no.":"No. referensi / dokumen","Due / Expiry date":"Tanggal jatuh tempo / kedaluwarsa","Remind (days before)":"Ingatkan (hari sebelum)","Cancelled":"Dibatalkan","Renew":"Perpanjang","All categories":"Semua kategori","Needs attention":"Perlu perhatian","No renewals due soon.":"Tidak ada perpanjangan dalam waktu dekat.","No subscriptions tracked yet.":"Belum ada langganan.","No subscriptions yet. Add your system renewals and company legal documents.":"Belum ada langganan. Tambahkan perpanjangan sistem dan dokumen legal perusahaan.","New due date filled in. Check it, then Save.":"Tanggal jatuh tempo baru sudah terisi. Periksa lalu Simpan.","Due today":"Jatuh tempo hari ini","No due date":"Tanpa tanggal","Cost (IDR)":"Biaya (IDR)","Start date":"Tanggal mulai","Due / Expiry":"Jatuh tempo","Search name, vendor, reference...":"Cari nama, vendor, referensi...","Division":"Divisi","e.g. Finance, IT, Operations":"mis. Keuangan, IT, Operasional","Preventive Maintenance":"Perawatan Preventif","Corrective Maintenance":"Perawatan Korektif","Add Maintenance Record":"Tambah Catatan Perawatan","No maintenance records yet":"Belum ada catatan perawatan"});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -3865,10 +3896,27 @@ function lpHome() { wantLanding = true; try { if (location.search || location.ha
 
 // ================= Asset photo (one main photo per asset) =================
 let photoErr = '', photoKode = '';
+// Photos live in Cloudflare R2 (private) via the "photo-url" function. Older photos may still sit in the database (base64) until moved.
+async function r2Call(payload) {
+  const { data, error } = await sb.functions.invoke('photo-url', { body: payload });
+  if (error) {
+    let m = error.message || 'Request failed', st = 0;
+    try { st = error.context && error.context.status; const j = await error.context.json(); if (j && j.error) m = j.error; } catch (e) {}
+    const e = new Error(m); e.off = (st === 404 || st === 503 || m === 'not_configured'); throw e;
+  }
+  if (data && data.error) { const e = new Error(data.error); e.off = data.error === 'not_configured'; throw e; }
+  return data;
+}
 async function loadPhoto(kode) {
-  const r = await sb.from('asset_photos').select('photo').eq('asset_code', kode).maybeSingle();
+  let r = await sb.from('asset_photos').select('photo,photo_key').eq('asset_code', kode).maybeSingle();
+  if (r.error && /photo_key/i.test(r.error.message || '')) r = await sb.from('asset_photos').select('photo').eq('asset_code', kode).maybeSingle();
   if (r.error) { photoErr = (r.error.code === '42P01' || /does not exist|schema cache/i.test(r.error.message || '')) ? 'Photos are not set up yet. Run photos.sql in Supabase first.' : r.error.message; return null; }
-  photoErr = ''; return r.data ? r.data.photo : null;
+  photoErr = '';
+  if (r.data && r.data.photo_key) {
+    try { const g = await r2Call({ action:'get', keys:[r.data.photo_key] }); return (g.urls && g.urls[r.data.photo_key]) || null; }
+    catch (e) { photoErr = 'Could not load the photo: ' + e.message; return null; }
+  }
+  return r.data ? r.data.photo : null;
 }
 function renderDetailPhoto(kode, photo) {
   const el = $('detailPhoto'); if (!el || el.dataset.k !== kode) return;
@@ -3901,8 +3949,19 @@ async function onPhotoPicked(file) {
   const kode = photoKode; if (!file || !kode) return;
   try {
     const data = await shrinkImage(file);
-    const { error } = await sb.from('asset_photos').upsert({ asset_code:kode, photo:data }, { onConflict:'company_id,asset_code' });
-    if (error) throw new Error(/row-level security/i.test(error.message || '') ? 'This change is not allowed (plan, package or role). It was not saved.' : error.message);
+    let key = null, oldKey = null;
+    try {
+      const p = await r2Call({ action:'put', kode });
+      const blob = await (await fetch(data)).blob();
+      const up = await fetch(p.url, { method:'PUT', headers:{ 'Content-Type':'image/jpeg' }, body:blob });
+      if (!up.ok) throw new Error('Upload to storage failed (' + up.status + ').');
+      key = p.key;
+      const o = await sb.from('asset_photos').select('photo_key').eq('asset_code', kode).maybeSingle(); oldKey = o.data && o.data.photo_key;
+    } catch (e) { if (!e.off) throw e; }
+    const row = key ? { asset_code:kode, photo_key:key, photo:null } : { asset_code:kode, photo:data };
+    const { error } = await sb.from('asset_photos').upsert(row, { onConflict:'company_id,asset_code' });
+    if (error) { if (key) r2Call({ action:'delete', key }).catch(() => {}); throw new Error(/row-level security/i.test(error.message || '') ? 'This change is not allowed (plan, package or role). It was not saved.' : error.message); }
+    if (oldKey && oldKey !== key) r2Call({ action:'delete', key:oldKey }).catch(() => {});
     if ($('detailPhoto')) renderDetailPhoto(kode, data);
     toast('Photo saved.', 'success');
   } catch (e) { toast(e.message || String(e), 'error'); }
@@ -3910,8 +3969,10 @@ async function onPhotoPicked(file) {
 async function photoRemove() {
   const kode = photoKode; if (!kode || !canAssets()) return;
   if (!(await confirmDialog('Remove the photo of this asset?', { title:'Remove photo', ok:'Remove' }))) return;
+  let oldKey = null; try { const o = await sb.from('asset_photos').select('photo_key').eq('asset_code', kode).maybeSingle(); oldKey = o.data && o.data.photo_key; } catch (e) {}
   const { error } = await sb.from('asset_photos').delete().eq('asset_code', kode);
   if (error) return toast(error.message, 'error');
+  if (oldKey) r2Call({ action:'delete', key:oldKey }).catch(() => {});
   renderDetailPhoto(kode, null); toast('Photo removed.', 'success');
 }
 
@@ -3946,12 +4007,12 @@ const BAST_T = {
     retClose:'Dengan ini aset telah diterima kembali oleh Pihak Pertama sesuai kondisi di atas.',
     sign:'Yang menyerahkan', signRecv:'Yang menerima', signRet:'Yang mengembalikan', signRecvBack:'Yang menerima kembali', place:'Tempat / tanggal' },
   en: { titleOut:'ASSET HANDOVER REPORT', titleRet:'ASSET RETURN REPORT', no:'No.', date:'Date',
-    introOut:'On {d}, the following company asset was handed over:',
-    introRet:'On {d}, the following company asset was returned (handover no. {n}):',
+    introOut:'On {d}, the following company assets were handed over:',
+    introRet:'On {d}, the following company assets were returned (handover no. {n}):',
     first:'First party (handing over)', second:'Second party (receiving)', retFirst:'First party (returning)', retSecond:'Second party (receiving back)',
     name:'Name', empId:'Employee ID', dept:'Department', phone:'Phone', code:'Code', asset:'Asset name', cat:'Category', sn:'S/N', cond:'Condition', notes:'Notes', due:'Expected return', retCond:'Condition on return',
-    termsTitle:'Terms:', terms:['The asset is used for work purposes only and kept in good care by the second party.','Loss or damage caused by negligence is the responsibility of the second party.','The asset must be returned when the company asks for it or when employment ends.'],
-    retClose:'The asset has been received back by the first party in the condition stated above.',
+    termsTitle:'Terms:', terms:['The assets are used for work purposes only and kept in good care by the second party.','Loss or damage caused by negligence is the responsibility of the second party.','The assets must be returned when the company asks for it or when employment ends.'],
+    retClose:'The assets have been received back by the first party in the condition stated above.',
     sign:'Handed over by', signRecv:'Received by', signRet:'Returned by', signRecvBack:'Received back by', place:'Place / date' }
 };
 async function loadBast() {
@@ -4023,20 +4084,41 @@ function bastTab(id) {
   if (id === 'tpl') { loadBastCfg().then(fillBt); }
   if (id === 'sj' || id === 'loan') { renderForms(id); loadForms().then(() => renderForms(id)); }
 }
+let bfSel = [];
 async function bastNew() {
   if (!needFeat('bast')) return;
   if (!canLogs()) return toast('Read-only role.', 'warn');
   if (!bastRows.length || bastErr) await loadBast();
   if (bastErr) return toast(bastErr, 'error');
-  $('bpList').innerHTML = assetData.filter(a => !bastActive(a.kode)).map(a => `<option value="${esc(a.kode)} — ${esc(a.nama)}"></option>`).join('');
-  $('bpAsset').value = ''; openModal('modalBastPick');
+  bfOpen([...sel].filter(k => !bastActive(k) && assetData.some(a => a.kode === k)));
 }
-function bastPickGo() {
-  const v = ($('bpAsset').value || '').split(' — ')[0].trim().toUpperCase();
-  const a = assetData.find(x => x.kode.toUpperCase() === v);
-  if (!a) return toast('Choose an asset from the list.', 'warn');
-  closeModal('modalBastPick'); bastHand(a.kode);
+function bastPickGo() { bastNew(); }
+function bfOpen(codes) {
+  bfSel = codes.map(k => ({ kode:k, cond:(assetData.find(a => a.kode === k) || {}).kondisi || 'Good' }));
+  $('bfList').innerHTML = assetData.filter(a => !bastActive(a.kode)).map(a => `<option value="${esc(a.kode)} — ${esc(a.nama)}"></option>`).join('');
+  $('bfAsset').value = '';
+  ['bfHolder', 'bfHolderId', 'bfDept', 'bfPhone', 'bfDue', 'bfNotes'].forEach(i => $(i).value = '');
+  $('bfGiver').value = lastName('giver'); $('bfDate').value = todayStr();
+  bfRender(); closeModal('modalDetail'); openModal('modalBastForm');
 }
+const COND_OPTS = ['Excellent', 'Good', 'Minor Damage', 'Major Damage'];
+function bfRender() {
+  $('bfItems').innerHTML = bfSel.length ? bfSel.map((x, i) => { const a = assetData.find(v => v.kode === x.kode) || {};
+    return `<div class="flex items-center gap-2 text-sm rounded-lg border border-slate-200 px-2 py-1.5"><span class="font-mono text-blue-600 text-xs">${esc(x.kode)}</span><span class="truncate grow">${esc(a.nama || '')}</span><select class="input" data-bfc="${i}" style="width:130px;padding:.2rem .4rem">${COND_OPTS.map(c => `<option value="${c}" ${c === x.cond ? 'selected' : ''}>${c}</option>`).join('')}</select><button type="button" class="text-slate-400 hover:text-rose-600 px-1" data-act="bfDel" data-id="${i}">&times;</button></div>`; }).join('')
+    : '<p class="text-xs text-slate-400">No assets added yet.</p>';
+  $('bfSave').disabled = false; icons();
+}
+function bfAddItem() {
+  const parts = String($('bfAsset').value || '').split(/[,;\n]+/).map(x => x.split(' — ')[0].trim().toUpperCase()).filter(Boolean);
+  if (!parts.length) return toast('Choose an asset from the list.', 'warn');
+  const bad = [];
+  parts.forEach(p => { const a = assetData.find(x => x.kode.toUpperCase() === p);
+    if (!a) bad.push(p); else if (bastActive(a.kode)) bad.push(a.kode + ' (already handed over)'); else if (!bfSel.some(x => x.kode === a.kode)) bfSel.push({ kode:a.kode, cond:a.kondisi || 'Good' }); });
+  if (bad.length) toast('Not added: ' + bad.join(', '), 'warn');
+  $('bfAsset').value = ''; bfRender();
+}
+function bfDel(i) { bfSel.splice(+i, 1); bfRender(); }
+document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.bfc !== undefined && bfSel[+t.dataset.bfc]) bfSel[+t.dataset.bfc].cond = t.value; if (t && t.dataset && t.dataset.brc !== undefined && brSel[+t.dataset.brc]) brSel[+t.dataset.brc].cond = t.value; if (t && t.dataset && t.dataset.brk !== undefined && brSel[+t.dataset.brk]) brSel[+t.dataset.brk].on = t.checked; });
 const BT_IDS = { org:'btOrg', addr:'btAddr', city:'btCity', unit:'btUnit', numFmt:'btNumFmt', titleOut:'btTitleOut', titleRet:'btTitleRet', introOut:'btIntroOut', introRet:'btIntroRet', terms:'btTerms', retClose:'btRetClose', giverTitle:'btGiverTitle', recvTitle:'btRecvTitle', knowLabel:'btKnowLabel', knowName:'btKnowName', knowTitle:'btKnowTitle', foot:'btFoot', sjTitle:'btSjTitle', sjIntro:'btSjIntro', sjTerms:'btSjTerms', sjNumFmt:'btSjNumFmt', loanTitle:'btLoanTitle', loanIntro:'btLoanIntro', loanTerms:'btLoanTerms', loanNumFmt:'btLoanNumFmt' };
 let btLogo = '';
 function fillBt() {
@@ -4064,6 +4146,7 @@ async function btSave() {
 function btReset() { bastCfg = { ...BAST_CFG_DEF }; fillBt(); toast('Standard text restored. Click Save template to keep it.', 'info'); }
 function btPreview() {
   const c = readBt(), r = { bast_no: bastNoFmt(c, 1), asset_code:'AST-JKT-IT-001', asset_name:'Laptop Lenovo ThinkPad', asset_category:'IT & Office Equipment', asset_sn:'SN-123456', holder_name:'Budi Santoso', holder_id:'EMP-0123', holder_dept:'Finance', holder_phone:'0812-0000-0000', giver_name:'Admin GA', handed_at: todayStr(), due_at:null, condition_out:'Good', notes:'' };
+  r.items = [r, { ...r, asset_code:'AST-JKT-IT-002', asset_name:'Monitor Dell 24 inch', asset_sn:'SN-654321' }];
   const doc = buildBastDoc(r, 'out', c); if (!doc) return;
   try { const w = window.open(doc.output('bloburl'), '_blank'); if (!w) doc.save('BAST-preview.pdf'); } catch (e) { doc.save('BAST-preview.pdf'); }
 }
@@ -4075,20 +4158,34 @@ function btLogoPick(file) {
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); btLogo = c.toDataURL('image/png'); btLogoShow();
   }).catch(() => toast('This image format is not supported. Use a JPG or PNG image.', 'error'));
 }
+function bastGroups(rows) {
+  const m = new Map();
+  rows.forEach(r => { const k = r.bast_no; if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
+  return [...m.values()];
+}
+function bastGroupStatus(g) {
+  const open = g.filter(r => !r.returned_at);
+  if (!open.length) return `<span class="badge bg-slate-100 text-slate-600">Returned</span>`;
+  if (open.some(bastOverdue)) return `<span class="badge bg-rose-100 text-rose-700">Overdue</span>`;
+  return open.length < g.length ? `<span class="badge bg-amber-100 text-amber-700">Partially returned</span>` : `<span class="badge bg-emerald-100 text-emerald-700">With holder</span>`;
+}
 function renderBast() {
   $('bastErr').textContent = bastErr;
   const q = ($('bastQ').value || '').toLowerCase(), f = $('bastFilter').value;
-  const rows = bastRows.filter(r => (f === 'all' || (f === 'active' && !r.returned_at) || (f === 'returned' && r.returned_at) || (f === 'overdue' && bastOverdue(r)))
-    && (!q || [r.holder_name, r.asset_code, r.asset_name, r.bast_no, r.holder_dept].some(x => String(x || '').toLowerCase().includes(q))));
-  $('bastBody').innerHTML = rows.length ? rows.map(r => `<tr class="hover:bg-slate-50"><td class="p-2.5 font-mono">${esc(r.bast_no)}</td>
-    <td class="p-2.5"><span class="font-mono text-blue-600">${esc(r.asset_code)}</span><div class="text-slate-500">${esc(r.asset_name)}</div></td>
+  const groups = bastGroups(bastRows).filter(g => (f === 'all' || (f === 'active' && g.some(r => !r.returned_at)) || (f === 'returned' && g.every(r => r.returned_at)) || (f === 'overdue' && g.some(bastOverdue)))
+    && (!q || g.some(r => [r.holder_name, r.asset_code, r.asset_name, r.bast_no, r.holder_dept].some(x => String(x || '').toLowerCase().includes(q)))));
+  $('bastBody').innerHTML = groups.length ? groups.map(g => { const r = g[0], open = g.filter(x => !x.returned_at), batches = [...new Set(g.filter(x => x.returned_at).map(x => x.returned_at))].sort();
+    const items = g.slice(0, 2).map(x => `<div><span class="font-mono text-blue-600">${esc(x.asset_code)}</span> <span class="text-slate-500">${esc(x.asset_name)}</span></div>`).join('') + (g.length > 2 ? `<div class="text-slate-400">+${g.length - 2} more</div>` : '');
+    return `<tr class="hover:bg-slate-50"><td class="p-2.5 font-mono">${esc(r.bast_no)}<div class="text-slate-400 font-sans">${g.length} ${g.length === 1 ? 'item' : 'items'}</div></td>
+    <td class="p-2.5">${items}</td>
     <td class="p-2.5"><div class="font-medium">${esc(r.holder_name)}</div><div class="text-slate-500">${esc(r.holder_dept) || '-'}</div></td>
-    <td class="p-2.5">${fmtDate(r.handed_at)}</td><td class="p-2.5">${r.due_at ? fmtDate(r.due_at) : '-'}</td><td class="p-2.5">${bastStatus(r)}</td>
+    <td class="p-2.5">${fmtDate(r.handed_at)}</td><td class="p-2.5">${r.due_at ? fmtDate(r.due_at) : '-'}</td><td class="p-2.5">${bastGroupStatus(g)}</td>
     <td class="p-2.5 text-center whitespace-nowrap"><button class="btn btn-ghost" style="padding:.2rem .5rem" data-act="bastPrint" data-id="${esc(r.id)}|out">Handover letter</button>
-      ${r.returned_at ? `<button class="btn btn-ghost" style="padding:.2rem .5rem" data-act="bastPrint" data-id="${esc(r.id)}|ret">Return letter</button>` : `<button class="btn btn-primary" style="padding:.2rem .5rem" data-act="bastReturn" data-id="${esc(r.id)}" ${canLogs() ? '' : 'disabled'}>Return</button>`}
-      ${isSuperAdmin() ? `<button class="btn btn-ghost" style="padding:.2rem .5rem;color:#be123c" data-act="bastDelete" data-id="${esc(r.id)}">Delete</button>` : ''}</td></tr>`).join('')
+      ${batches.map(d => `<button class="btn btn-ghost" style="padding:.2rem .5rem" data-act="bastPrint" data-id="${esc(g.find(x => x.returned_at === d).id)}|ret">Return letter ${fmtDate(d)}</button>`).join('')}
+      ${open.length ? `<button class="btn btn-primary" style="padding:.2rem .5rem" data-act="bastReturnAll" data-id="${esc(open[0].id)}" ${canLogs() ? '' : 'disabled'}>Return</button>` : ''}
+      ${isSuperAdmin() ? `<button class="btn btn-ghost" style="padding:.2rem .5rem;color:#be123c" data-act="bastDelete" data-id="${esc(r.id)}">Delete</button>` : ''}</td></tr>`; }).join('')
     : `<tr><td colspan="7" class="p-6 text-center text-slate-400">No handovers.</td></tr>`;
-  $('bastNote').textContent = bastRows.length ? `${rows.length} of ${bastRows.length}` : '';
+  $('bastNote').textContent = bastRows.length ? `${groups.length} of ${bastGroups(bastRows).length}` : '';
 }
 async function bastHand(code) {
   if (!needFeat('bast')) return;
@@ -4097,69 +4194,78 @@ async function bastHand(code) {
   if (!bastRows.length || bastErr) await loadBast();
   if (bastErr) return toast(bastErr, 'error');
   if (bastActive(code)) return toast('This asset is already handed over.', 'warn');
-  $('bfCode').textContent = a.kode; $('bfName').textContent = a.nama;
-  ['bfHolder', 'bfHolderId', 'bfDept', 'bfPhone', 'bfDue', 'bfNotes'].forEach(i => $(i).value = '');
-  $('bfGiver').value = lastName('giver'); $('bfDate').value = todayStr(); $('bfCond').value = a.kondisi || 'Good';
-  closeModal('modalDetail'); openModal('modalBastForm');
+  bfOpen([code]);
 }
 async function saveBast() {
-  const code = $('bfCode').textContent, a = assetData.find(x => x.kode === code), holder = $('bfHolder').value.trim();
-  if (!a) return;
+  const holder = $('bfHolder').value.trim();
+  if (!bfSel.length) return toast('Add at least one asset.', 'warn');
   if (!holder) return toast('Enter the receiver name.', 'warn');
   const due = $('bfDue').value || null, date = $('bfDate').value || todayStr();
   if (due && due < date) return toast('Expected return cannot be before the handover date.', 'warn');
+  const assets = bfSel.map(x => ({ x, a:assetData.find(v => v.kode === x.kode) })).filter(v => v.a);
   const btn = $('bfSave'); btn.disabled = true;
   try {
     let saved = null;
     for (let i = 0; i < 4 && !saved; i++) {
-      const row = { asset_code:a.kode, asset_name:a.nama, asset_category:a.kategori || '', asset_sn:a.sn || '', bast_no:nextBastNo(), holder_name:holder, holder_id:$('bfHolderId').value.trim(), holder_dept:$('bfDept').value.trim(),
-        holder_phone:$('bfPhone').value.trim(), giver_name:$('bfGiver').value.trim(), handed_at:date, due_at:due, condition_out:$('bfCond').value, notes:$('bfNotes').value.trim() };
-      const { data, error } = await sb.from('asset_handovers').insert(row).select().single();
+      const no = nextBastNo();
+      const rows = assets.map(({ x, a }) => ({ asset_code:a.kode, asset_name:a.nama, asset_category:a.kategori || '', asset_sn:a.sn || '', bast_no:no, holder_name:holder, holder_id:$('bfHolderId').value.trim(), holder_dept:$('bfDept').value.trim(),
+        holder_phone:$('bfPhone').value.trim(), giver_name:$('bfGiver').value.trim(), handed_at:date, due_at:due, condition_out:x.cond, notes:$('bfNotes').value.trim() }));
+      const { data, error } = await sb.from('asset_handovers').insert(rows).select();
       if (!error) { saved = data; break; }
       const m = (error.message || '') + ' ' + (error.details || '');
-      if (error.code === '23505' && /one_active/.test(m)) { toast('This asset is already handed over.', 'warn'); await loadBast(); return; }
+      if (error.code === '23505' && /one_active/.test(m)) { toast('One of these assets is already handed over.', 'warn'); await loadBast(); return; }
       if (error.code === '23505') { await loadBast(); continue; }
       throw new Error(/row-level security/i.test(m) ? 'This change is not allowed (plan, package or role). It was not saved.' : error.message);
     }
-    if (!saved) throw new Error('Could not create a BAST number. Please try again.');
+    if (!saved) throw new Error('Could not create a BAST number. If you hand over several assets and this keeps happening, run revisi_5.sql in Supabase first.');
     rememberName('giver', $('bfGiver').value.trim());
-    closeModal('modalBastForm'); await loadBast(); toast('Handover saved.', 'success'); printBast(saved.id, 'out'); refreshBastViews(code);
+    closeModal('modalBastForm'); await loadBast(); toast(`Handover saved (${saved.length} ${saved.length === 1 ? 'asset' : 'assets'}).`, 'success'); printBast(saved[0].id, 'out'); refreshBastViews(saved[0].asset_code);
   } catch (e) { toast(e.message || String(e), 'error'); }
   btn.disabled = false;
 }
 function refreshBastViews(code) { if (!$('sec-bast').classList.contains('hidden')) renderBast(); if ($('detailHolder')) { $('detailHolder').dataset.k = code; renderDetailHolder(code); } }
-function bastReturn(id) {
+let brSel = [];
+function bastReturn(id) { bastRetOpen(id, false); }
+function bastReturnAll(id) { bastRetOpen(id, true); }
+function bastRetOpen(id, all) {
   if (!canLogs()) return toast('Read-only role.', 'warn');
   const r = bastRows.find(x => x.id === id); if (!r) return;
   bastRetId = id;
-  $('brInfo').innerHTML = `<span class="font-mono font-bold text-blue-600">${esc(r.asset_code)}</span> ${esc(r.asset_name)}<div class="text-xs text-slate-500 mt-1">${esc(r.holder_name)} • ${esc(r.bast_no)}</div>`;
-  $('brDate').value = todayStr(); $('brReceiver').value = lastName('giver'); $('brCond').value = r.condition_out || 'Good'; $('brNotes').value = '';
+  brSel = bastRows.filter(x => x.bast_no === r.bast_no && !x.returned_at).map(x => ({ id:x.id, code:x.asset_code, name:x.asset_name, cond:x.condition_out || 'Good', on: all || x.id === id }));
+  $('brInfo').innerHTML = `<span class="font-mono font-bold text-blue-600">${esc(r.bast_no)}</span><div class="text-xs text-slate-500 mt-1">${esc(r.holder_name)}</div>`;
+  $('brItems').innerHTML = brSel.map((x, i) => `<div class="flex items-center gap-2 text-sm rounded-lg border border-slate-200 px-2 py-1.5"><input type="checkbox" data-brk="${i}" ${x.on ? 'checked' : ''}><span class="font-mono text-blue-600 text-xs">${esc(x.code)}</span><span class="truncate grow">${esc(x.name)}</span><select class="input" data-brc="${i}" style="width:130px;padding:.2rem .4rem">${COND_OPTS.map(c => `<option value="${c}" ${c === x.cond ? 'selected' : ''}>${c}</option>`).join('')}</select></div>`).join('');
+  $('brDate').value = todayStr(); $('brReceiver').value = lastName('giver'); $('brNotes').value = '';
   closeModal('modalDetail'); openModal('modalBastReturn');
 }
 async function saveReturn() {
   const r = bastRows.find(x => x.id === bastRetId); if (!r) return;
-  const date = $('brDate').value || todayStr();
+  const date = $('brDate').value || todayStr(), pick = brSel.filter(x => x.on);
+  if (!pick.length) return toast('Tick at least one asset to return.', 'warn');
   if (date < r.handed_at) return toast('Return date cannot be before the handover date.', 'warn');
   const btn = $('brSave'); btn.disabled = true;
   try {
-    const { error } = await sb.from('asset_handovers').update({ returned_at:date, condition_in:$('brCond').value, receiver_name:$('brReceiver').value.trim(), return_notes:$('brNotes').value.trim() }).eq('id', r.id);
-    if (error) throw new Error(/row-level security/i.test(error.message || '') ? 'This change is not allowed (plan, package or role). It was not saved.' : error.message);
+    for (const x of pick) {
+      const { error } = await sb.from('asset_handovers').update({ returned_at:date, condition_in:x.cond, receiver_name:$('brReceiver').value.trim(), return_notes:$('brNotes').value.trim() }).eq('id', x.id);
+      if (error) throw new Error(/row-level security/i.test(error.message || '') ? 'This change is not allowed (plan, package or role). It was not saved.' : error.message);
+    }
     rememberName('giver', $('brReceiver').value.trim());
-    closeModal('modalBastReturn'); await loadBast(); toast('Asset returned.', 'success'); printBast(r.id, 'ret'); refreshBastViews(r.asset_code);
+    closeModal('modalBastReturn'); await loadBast(); toast(`Returned ${pick.length} ${pick.length === 1 ? 'asset' : 'assets'}.`, 'success'); printBast(pick[0].id, 'ret'); refreshBastViews(r.asset_code);
   } catch (e) { toast(e.message || String(e), 'error'); }
   btn.disabled = false;
 }
 async function bastDelete(id) {
   if (!isSuperAdmin()) return toast('Only Super Admin can delete.', 'warn');
   const r = bastRows.find(x => x.id === id); if (!r) return;
-  if (!(await confirmDialog(`Delete handover ${r.bast_no} (${r.asset_code} → ${r.holder_name})? This cannot be undone.`, { title:'Delete handover', ok:'Delete' }))) return;
-  const { error } = await sb.from('asset_handovers').delete().eq('id', id);
+  const g = bastRows.filter(x => x.bast_no === r.bast_no);
+  if (!(await confirmDialog(`Delete handover ${r.bast_no} (${g.length} ${g.length === 1 ? 'asset' : 'assets'} → ${r.holder_name})? This cannot be undone.`, { title:'Delete handover', ok:'Delete' }))) return;
+  const { error } = await sb.from('asset_handovers').delete().in('id', g.map(x => x.id));
   if (error) return toast(error.message, 'error');
   await loadBast(); renderBast(); toast('Handover deleted.', 'success');
 }
 function printBast(id, kind) {
   const r = bastRows.find(x => x.id === id); if (!r) return;
-  const doc = buildBastDoc(r, kind, bastCfg); if (doc) doc.save(`${r.bast_no.replace(/[\\/]/g, '-')}${kind === 'ret' ? '-RETURN' : ''}.pdf`);
+  const g = bastRows.filter(x => x.bast_no === r.bast_no && (kind === 'ret' ? x.returned_at === r.returned_at : true));
+  const doc = buildBastDoc({ ...r, items:g }, kind, bastCfg); if (doc) doc.save(`${r.bast_no.replace(/[\\/]/g, '-')}${kind === 'ret' ? '-RETURN' : ''}.pdf`);
 }
 // ---- Delivery notes (Surat Jalan) and loan forms (Peminjaman): saved documents with several items ----
 let formRows = [], formErr = '', fmKind = 'sj', fmRetId = null;
@@ -4371,17 +4477,22 @@ function buildBastDoc(r, kind, cfg) {
   const holder = { name:r.holder_name, id:r.holder_id, dept:r.holder_dept, phone:r.holder_phone };
   if (ret) { party(T.retFirst, holder); party(T.retSecond, { name:r.receiver_name || r.giver_name }); }
   else { party(T.first, { name:r.giver_name || co }); party(T.second, holder); }
-  // asset table
+  // asset table (one row per asset)
+  const items = r.items && r.items.length ? r.items : [r];
   const cols = [[T.code, 32], [T.asset, 56], [T.cat, 34], [T.sn, 28], [T.cond, 20]];
-  const cells = [r.asset_code, r.asset_name, r.asset_category, r.asset_sn, (ret ? r.condition_in : r.condition_out) || '-'];
-  const wrapped = cells.map((c, i) => doc.splitTextToSize(String(c || '-'), cols[i][1] - 3)), rh = Math.max(...wrapped.map(w => w.length)) * 4.6 + 3;
-  room(rh + 14); doc.setFillColor(226, 232, 240); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-  let x = M; cols.forEach(c => { doc.text(c[0], x + 1.5, y + 4.8); x += c[1]; }); y += 7;
-  doc.setFont('helvetica', 'normal'); x = M; wrapped.forEach((w, i) => { w.forEach((l, j) => doc.text(l, x + 1.5, y + 4.5 + j * 4.6)); x += cols[i][1]; });
-  doc.setDrawColor(148, 163, 184); doc.rect(M, y - 7, CW, rh + 7); y += rh + 5; doc.setFontSize(10);
+  const head = () => { room(14); doc.setFillColor(226, 232, 240); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); let hx = M; cols.forEach(c => { doc.text(c[0], hx + 1.5, y + 4.8); hx += c[1]; }); y += 7; doc.setFont('helvetica', 'normal'); doc.setFontSize(9); };
+  head(); doc.setDrawColor(148, 163, 184);
+  items.forEach(it => {
+    const cells = [it.asset_code, it.asset_name, it.asset_category, it.asset_sn, (ret ? it.condition_in : it.condition_out) || '-'];
+    const wrapped = cells.map((c, i) => doc.splitTextToSize(String(c || '-'), cols[i][1] - 3)), rh = Math.max(...wrapped.map(w => w.length)) * 4.6 + 3;
+    if (y + rh > 280) { doc.addPage(); y = 20; head(); }
+    let cx = M; wrapped.forEach((w, i) => { w.forEach((l, j) => doc.text(l, cx + 1.5, y + 4.5 + j * 4.6)); cx += cols[i][1]; });
+    doc.rect(M, y, CW, rh); y += rh;
+  });
+  y += 5; doc.setFontSize(10);
   const extra = (k, v) => { if (v) { room(12); doc.setFont('helvetica', 'bold'); doc.text(k + ':', M, y); doc.setFont('helvetica', 'normal'); y += 5; para(v, M + 4, CW - 4); y += 1; } };
   if (!ret) { extra(T.notes, r.notes); if (r.due_at) extra(T.due, fmtDate(r.due_at)); }
-  else { extra(T.retCond, r.condition_in); extra(T.notes, r.return_notes); }
+  else { if (items.length === 1) extra(T.retCond, r.condition_in); extra(T.notes, r.return_notes); }
   y += 2;
   const termList = cfg.terms ? cfg.terms.split(/\r?\n/).map(x => x.trim()).filter(Boolean) : T.terms;
   if (!ret) { room(30); doc.setFont('helvetica', 'bold'); doc.text(T.termsTitle, M, y); y += 5; doc.setFont('helvetica', 'normal'); termList.forEach((t, i) => { para(`${i + 1}. ${t}`, M + 2, CW - 2); }); }
@@ -4482,10 +4593,23 @@ function renderOwner() {
       ${currentCompany && c.id === currentCompany.id ? '' : `<button class="btn btn-ghost" style="padding:.25rem .6rem;color:#be123c" data-act="deleteCompany" data-id="${esc(c.id)}">Delete</button>`}</td></tr>`;
   }).join('') : `<tr><td colspan="7" class="p-6 text-center text-slate-400">No companies yet.</td></tr>`;
 }
+async function migratePhotos() {
+  if (!(await confirmDialog('Move all photos stored in the database to Cloudflare R2? Photos stay visible during the move. If it is interrupted, run it again.', { title:'Move photos', ok:'Start' }))) return;
+  let total = 0;
+  try {
+    for (let i = 0; i < 1000; i++) {
+      const r = await r2Call({ action:'migrate' }); total += r.moved || 0;
+      toast(`Moved ${total} photo(s), ${r.remaining} left…`);
+      if (!r.remaining) break;
+      if (!r.moved) throw new Error(`Stopped: ${(r.failed || []).length} photo(s) could not be moved (${(r.failed || []).slice(0, 3).join(', ')}).`);
+    }
+    toast(`Done. ${total} photo(s) moved to R2.`, 'success');
+  } catch (e) { toast(e.off ? 'Cloudflare R2 is not set up yet. Follow the R2 setup guide first.' : (e.message || String(e)), 'error'); }
+}
 async function deleteCompany(id) {
   const c = ownerCompanies.find(x => x.id === id); if (!c) return;
   if (!(await confirmDialog(`Delete the company "${c.name}" permanently? This removes ALL its assets, logs, photos, settings and its ${c.users || 0} user account(s). This cannot be undone.`, { title:'Delete company', ok:'Delete company', typeWord:c.name }))) return;
-  try { await callAdmin({ action:'delete_company', company_id:id }); toast('Company deleted.', 'success'); }
+  try { try { await r2Call({ action:'purge_company', company_id:id }); } catch (e) {} await callAdmin({ action:'delete_company', company_id:id }); toast('Company deleted.', 'success'); }
   catch (e) { toast(e.message || String(e), 'error'); }
   await loadOwner();
 }
@@ -4656,10 +4780,91 @@ async function changeUserRole(id, role) {
   await loadUsers();
 }
 
+
+/* ---- Subscriptions & legal documents ---- */
+let subRows = [], subErr = '', subsLoaded = false;
+const SUB_CATS = ['System / Software','Legal Document','License / Permit','Insurance','Tax','Other'];
+const SUB_CYCLES = ['Monthly','Quarterly','Yearly','One-time'];
+async function loadSubs() {
+  if (!sb || !currentUser) { subRows = []; subErr = ''; return renderSubs(); }
+  const { data, error } = await sb.from('subscriptions').select('*').order('due_date', { ascending:true }).limit(2000);
+  if (error) { subRows = []; subErr = (error.code === '42P01' || /does not exist|schema cache/i.test(error.message || '')) ? 'Subscriptions are not set up yet. Run revisi_5.sql in Supabase first.' : error.message; }
+  else { subErr = ''; subRows = data || []; }
+  subsLoaded = true; renderSubs(); renderSubsPanel();
+}
+function subState(r) {
+  if (r.status === 'Cancelled' || !r.due_date) return { s:'none', d:null };
+  const d = daysUntil(r.due_date);
+  return { s: d < 0 ? 'overdue' : d <= (r.remind_days == null ? 30 : r.remind_days) ? 'soon' : 'ok', d };
+}
+function subTag(r) {
+  const x = subState(r);
+  if (x.s === 'none') return r.status === 'Cancelled' ? ['Cancelled', 'bg-slate-100 text-slate-500'] : ['No due date', 'bg-slate-100 text-slate-500'];
+  if (x.s === 'overdue') return [`Expired ${-x.d}d ago`, 'bg-rose-100 text-rose-700'];
+  if (x.s === 'soon') return [x.d === 0 ? 'Due today' : `Renew in ${x.d}d`, 'bg-amber-100 text-amber-700'];
+  return [`Renew in ${x.d}d`, 'bg-emerald-100 text-emerald-700'];
+}
+function renderSubs() {
+  if (!$('subBody')) return;
+  const q = ($('subQ').value || '').toLowerCase(), cat = $('subCat').value, st = $('subSt').value;
+  const list = subRows.filter(r => (!q || [r.name, r.vendor, r.ref_no, r.notes].some(x => String(x || '').toLowerCase().includes(q))) && (!cat || r.category === cat) && (!st || (st === 'due' ? ['overdue', 'soon'].includes(subState(r).s) : st === 'Cancelled' ? r.status === 'Cancelled' : r.status !== 'Cancelled')))
+    .sort((a, b) => String(a.due_date || '9999').localeCompare(String(b.due_date || '9999')));
+  const act = subRows.filter(r => r.status !== 'Cancelled'), due = subRows.filter(r => ['overdue', 'soon'].includes(subState(r).s));
+  if ($('cntSub')) { $('cntSub').textContent = due.length; $('cntSub').classList.toggle('hidden', !due.length); }
+  $('subSum').textContent = `${act.length} active • ${due.length} need attention`;
+  const price = permOK('view_price'), w = canLogs();
+  $('subBody').innerHTML = subErr ? `<tr><td colspan="9" class="p-6 text-center text-sm text-amber-700">${esc(subErr)}</td></tr>` : list.length ? list.map((r, i) => { const [t, c] = subTag(r);
+    return `<tr class="hover:bg-slate-50"><td class="p-3 text-center text-slate-400">${i + 1}</td><td class="p-3 font-medium text-slate-900">${esc(r.name)}${r.ref_no ? `<div class="text-xs text-slate-400 font-mono">${esc(r.ref_no)}</div>` : ''}</td><td class="p-3">${esc(r.category)}</td><td class="p-3">${esc(r.vendor) || '-'}</td><td class="p-3">${esc(r.cycle)}</td>${price ? `<td class="p-3 text-right">${r.cost ? fmtIDR(r.cost) : '-'}</td>` : ''}<td class="p-3 whitespace-nowrap">${r.due_date ? fmtDate(r.due_date) : '-'}</td><td class="p-3"><span class="badge ${c}">${esc(t)}</span></td><td class="p-3 whitespace-nowrap">${w ? `<button class="btn btn-ghost" style="padding:.25rem .6rem" data-act="subRenew" data-id="${esc(r.id)}">Renew</button> <button class="btn btn-ghost" style="padding:.25rem .6rem" data-act="subEdit" data-id="${esc(r.id)}">Edit</button>` : ''}${isSuperAdmin() ? ` <button class="btn btn-ghost" style="padding:.25rem .6rem;color:#e11d48" data-act="subDel" data-id="${esc(r.id)}">Delete</button>` : ''}</td></tr>`; }).join('')
+    : `<tr><td colspan="9" class="p-8 text-center text-sm text-slate-400">${subRows.length ? 'No matches.' : 'No subscriptions yet. Add your system renewals and company legal documents.'}</td></tr>`;
+  const th = $('subCostTh'); if (th) th.classList.toggle('hidden', !price);
+  icons();
+}
+function renderSubsPanel() {
+  if (!$('subsList')) return;
+  const items = subRows.filter(r => ['overdue', 'soon'].includes(subState(r).s)).sort((a, b) => subState(a).d - subState(b).d);
+  $('subsList').innerHTML = items.length ? items.slice(0, 6).map(r => { const [t, c] = subTag(r); return `<button class="hrow" style="display:flex;gap:8px;align-items:flex-start;width:100%" data-act="tab" data-id="subs"><span class="badge ${c}" style="flex-shrink:0">${esc(t)}</span><span class="min-w-0 text-sm text-left"><b>${esc(r.name)}</b> <span class="text-slate-400">• ${esc(r.category)} • ${fmtDate(r.due_date)}</span></span></button>`; }).join('') + (items.length > 6 ? `<div class="text-center pt-1 text-xs text-slate-400">+${items.length - 6} more</div>` : '')
+    : `<div class="text-center py-6 text-sm text-slate-400">${subRows.length ? 'No renewals due soon.' : 'No subscriptions tracked yet.'}</div>`;
+  icons();
+}
+function subOpen(r) {
+  if (!canLogs()) return toast('Read-only role.', 'warn');
+  if (subErr) return toast(subErr, 'error');
+  $('formSub').reset(); $('subId').value = r && r.id || '';
+  $('subTitle').textContent = r && r.id ? 'Edit subscription' : 'Add subscription';
+  const v = r || {};
+  $('sbName').value = v.name || ''; $('sbCat').value = v.category || SUB_CATS[0]; $('sbVendor').value = v.vendor || ''; $('sbRef').value = v.ref_no || '';
+  $('sbCycle').value = v.cycle || 'Yearly'; $('sbCost').value = v.cost || ''; $('sbStart').value = v.start_date || ''; $('sbDue').value = v.due_date || '';
+  $('sbRemind').value = v.remind_days == null ? 30 : v.remind_days; $('sbStatus').value = v.status || 'Active'; $('sbNotes').value = v.notes || '';
+  openModal('modalSub');
+}
+function subNext(due, cycle) {
+  const d = new Date((due || todayStr()) + 'T00:00:00'), add = { Monthly:1, Quarterly:3, Yearly:12 }[cycle];
+  if (!add) return due || '';
+  const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + add); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+async function subSave() {
+  const name = $('sbName').value.trim(); if (!name) return toast('Name is required.', 'warn');
+  const row = { name, category:$('sbCat').value, vendor:$('sbVendor').value.trim(), ref_no:$('sbRef').value.trim(), cycle:$('sbCycle').value, cost:+$('sbCost').value || 0,
+    start_date:$('sbStart').value || null, due_date:$('sbDue').value || null, remind_days:Math.max(0, parseInt($('sbRemind').value, 10) || 0), status:$('sbStatus').value, notes:$('sbNotes').value.trim() };
+  const id = $('subId').value, btn = $('sbSave'); btn.disabled = true;
+  const { error } = id ? await sb.from('subscriptions').update(row).eq('id', id) : await sb.from('subscriptions').insert(row);
+  btn.disabled = false;
+  if (error) return toast('Could not save: ' + error.message, 'error');
+  closeModal('modalSub'); await loadSubs(); toast('Saved.', 'success');
+}
+async function subDel(id) {
+  const r = subRows.find(x => x.id === id); if (!r) return;
+  if (!await confirmDialog(`Delete "${r.name}"?`, { title:'Delete subscription', ok:'Delete' })) return;
+  const { error } = await sb.from('subscriptions').delete().eq('id', id);
+  if (error) return toast('Could not delete: ' + error.message, 'error');
+  await loadSubs(); toast('Deleted.', 'success');
+}
+
 const ACTIONS = {
   menu: id => toggleMenu(id), tab: id => switchTab(id), settings: id => openSettings(id), closeModal: id => closeModal(id),
   drSettings: openDeprSettings, drSave: saveDeprSettings, drExport: exportDepr, perms: () => showSetPane('perms'), permsReset: () => fillPerms(), auditReload: () => loadAudit(), savePerms: savePerms, codeFmt: () => showSetPane('codefmt'), saveCodeFmt: saveCodeFormat, renumberOpen: openRenumber, renumberApply: rnApply,
-  syncNow: () => manualSync(), labelsSelected: () => openLabels([...sel]), labelsFiltered: () => openLabels(sel.size ? [...sel] : filteredAssets().map(a => a.kode)), labelOne: id => openLabels([id]), makeLabels, quickScan, scanManualGo, newOpname, saveOpname, openOpname, opBack, opFilter: id => { opFilter = id; renderOpDetail(); }, opMark, opUndo, opCamera, opCloseSession, opDelete, opExport, changePw, savePw, newCompany, editCompany, saveCompany, openPlans, savePlans, lpGo, lpLogin, lpHome, lpCta, lpWa, submitTrial, trialCreate, trialSet, trialDelete, openBast, photoView, photoPick, photoRemove, bastHand, saveBast, bastReturn, saveReturn, bastDelete, bastPrint: v => { const [i, k] = String(v).split('|'); printBast(i, k); }, extendDate, companyUsers, deleteCompany, addUser, resetPw, saveUser, removeUser, copyCreds, genPw: id => { $(id).value = genPw(); }, forgotPassword, toggleNav: () => document.body.classList.toggle('nav-open'),
+  syncNow: () => manualSync(), labelsSelected: () => openLabels([...sel]), labelsFiltered: () => openLabels(sel.size ? [...sel] : filteredAssets().map(a => a.kode)), labelOne: id => openLabels([id]), makeLabels, quickScan, scanManualGo, newOpname, saveOpname, openOpname, opBack, opFilter: id => { opFilter = id; renderOpDetail(); }, opMark, opUndo, opCamera, opCloseSession, opDelete, opExport, changePw, savePw, newCompany, editCompany, saveCompany, openPlans, savePlans, lpGo, lpLogin, lpHome, lpCta, lpWa, submitTrial, trialCreate, trialSet, trialDelete, openBast, photoView, photoPick, photoRemove, bastHand, saveBast, bastReturn, bastReturnAll, bfAddItem, bfDel, saveReturn, bastDelete, bastPrint: v => { const [i, k] = String(v).split('|'); printBast(i, k); }, extendDate, companyUsers, deleteCompany, addUser, resetPw, saveUser, removeUser, copyCreds, genPw: id => { $(id).value = genPw(); }, forgotPassword, toggleNav: () => document.body.classList.toggle('nav-open'),
   setTab: id => showSetPane(id), dmTab: id => dmTab(id), bastTab: id => bastTab(id), bastNew: () => bastNew(), bastPickGo: () => bastPickGo(), btSave: () => btSave(), btPreview: () => btPreview(), btReset: () => btReset(), btLogoClear: () => { btLogo = ''; btLogoShow(); },
   purgeArchived: id => purgeArchived(id), purgeRestored: () => purgeRestored(), editSetting: id => editSetting(+id), saveSettingEdit: () => saveSettingEdit(),
   collapseNav: () => { const c = document.body.classList.toggle('side-collapsed'); try { localStorage.setItem('ams_side', c ? '1' : '0'); } catch (e) {} }, closeNav: () => document.body.classList.remove('nav-open'), setLang,
@@ -4667,7 +4872,7 @@ const ACTIONS = {
   openImport, openExport: id => { exportKind = id; $('exportTitle').textContent = id === 'excel' ? 'Export to Excel' : 'Export to PDF'; openModal('modalExport'); },
   doExport, template: downloadTemplate, backup: backupData, restore: () => $('restoreFile').click(), loadSample, clearAll, commitImport,
   addAsset: () => openAssetForm(), editAsset: id => { closeModal('modalDetail'); openAssetForm(id); }, delAsset: deleteAsset, view: viewAsset,
-  addLog: () => openLogForm(), addLogIn: id => openLogForm(null, null, id), viewLog, formPrint: id => printForm(id), btPreviewForm, fmNew: k => fmOpen(k), fmSave, fmAddRow: () => fmAddRow(), fmDelRow: (id, el) => { const r = el.closest('.fm-row'); if (r) r.remove(); }, fmBulkAdd, formReturn, saveFormReturn, formDelete, addLogFor: id => openLogForm(null, id), editLog: id => openLogForm(id), delLog: deleteLog, delSetting: id => delSetting(+id),
+  addLog: () => openLogForm(), addLogIn: id => openLogForm(null, null, id), viewLog, formPrint: id => printForm(id), btPreviewForm, fmNew: k => fmOpen(k), fmSave, fmAddRow: () => fmAddRow(), fmDelRow: (id, el) => { const r = el.closest('.fm-row'); if (r) r.remove(); }, fmBulkAdd, migratePhotos, formReturn, saveFormReturn, formDelete, addLogFor: id => openLogForm(null, id), editLog: id => openLogForm(id), delLog: deleteLog, delSetting: id => delSetting(+id),
   bulkDelete, bulkClear: () => { sel.clear(); renderMaster(); updateBulkBar(); }, confirmYes: () => resolveConfirm(true), confirmNo: () => resolveConfirm(false),
   sort: id => { if (F.sortK === id) F.sortDir *= -1; else { F.sortK = id; F.sortDir = 1; } renderMaster(); },
   page: id => { F.page = Math.max(1, +id); renderMaster(); window.scrollTo({ top:0 }); },
@@ -4675,8 +4880,11 @@ const ACTIONS = {
   filterBranch: id => { F.cab = id; F.page = 1; populateSelects(); renderMaster(); switchTab('master'); },
   attAll: () => { attAll = !attAll; renderDashboard(); icons(); },
   filterDue: () => { F.rm = 'due'; F.page = 1; populateSelects(); renderMaster(); switchTab('master'); },
-  doneRM: id => { openLogForm(null, id, 'servis'); $('logTipe').value = 'Routine Maintenance'; $('logStat').value = 'Completed'; onLogTipe(); }
+  subNew: () => subOpen(null), subEdit: id => subOpen(subRows.find(x => x.id === id)), subSave: () => subSave(), subDel: id => subDel(id),
+  subRenew: id => { const r = subRows.find(x => x.id === id); if (!r) return; subOpen(r); if (r.cycle !== 'One-time') { $('sbDue').value = subNext(r.due_date && daysUntil(r.due_date) > 0 ? r.due_date : todayStr(), r.cycle); $('sbStatus').value = 'Active'; } toast('New due date filled in. Check it, then Save.', 'info'); },
+  doneRM: id => { openLogForm(null, id, 'servis'); $('logTipe').value = 'Preventive Maintenance'; $('logStat').value = 'Completed'; onLogTipe(); }
 };
+['subQ', 'subCat', 'subSt'].forEach(id => $(id) && $(id).addEventListener(id === 'subQ' ? 'input' : 'change', () => renderSubs()));
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 

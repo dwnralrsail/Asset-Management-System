@@ -299,9 +299,10 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   .lp-hero .lp-big.btn-ghost{background:rgba(255,255,255,.55)}
   .lp-sec.alt{background:rgba(255,255,255,.45)}
   .lp-band{background:radial-gradient(60% 120% at 15% 0%,#5c92ff 0,transparent 60%),radial-gradient(50% 120% at 90% 100%,#9c7bff 0,transparent 60%),#2150c8}
+  .lp-band .btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.18);color:#fff}
   .lp-foot{background:transparent}
   /* login */
-  .auth{background:radial-gradient(55% 55% at 100% 0%,#e3d6ff 0,transparent 65%),radial-gradient(55% 60% at 100% 100%,#ffe0d6 0,transparent 66%),#eaf0fc}
+  .auth{background:radial-gradient(55% 55% at 100% 0%,#e3d6ff 0,transparent 65%),radial-gradient(55% 60% at 100% 100%,#ffe0d6 0,transparent 66%),#eaf0fc;grid-template-rows:minmax(0,1fr)}
   .auth-brand{background:radial-gradient(60% 55% at 10% 10%,#3f7bff 0,transparent 62%),radial-gradient(55% 55% at 95% 15%,#9a6bff 0,transparent 62%),radial-gradient(60% 60% at 85% 100%,#ff7fb0 0,transparent 64%),radial-gradient(55% 60% at 5% 100%,#2fc6d4 0,transparent 62%),#1d3a9c;color:#fff}
   .auth-brand>*{position:relative;z-index:1}
   .auth-brand .wall-b{position:absolute;z-index:0;opacity:.5}
@@ -310,11 +311,11 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   .auth-sub{font-size:17px;line-height:1.6;color:#e8efff;max-width:380px;margin:0}
   .auth-brand h2{font-size:38px;line-height:1.15;letter-spacing:-.015em;max-width:460px}
   .auth-brand{justify-content:space-between}
-  .auth-form{align-items:center}
-  .auth-card{width:100%;max-width:420px;background:var(--glass-s);border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:34px 32px;box-shadow:0 30px 70px -26px rgba(38,64,140,.35),inset 0 1px 0 #fff;backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%)}
+  .auth-form{align-items:center;justify-content:flex-start;min-height:0;overflow-y:auto;padding-top:72px}
+  .auth-card{width:100%;max-width:420px;margin:auto 0;flex-shrink:0;background:var(--glass-s);border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:34px 32px;box-shadow:0 30px 70px -26px rgba(38,64,140,.35),inset 0 1px 0 #fff;backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%)}
   .auth-card .auth-or,.auth-card form{max-width:none}
   .auth-form .auth-top{margin-bottom:22px}
-  @media (max-width:1023px){.lp-hero h1{font-size:40px}.lp-hero-in{padding-top:64px;padding-bottom:80px}.auth{background:radial-gradient(70% 50% at 0% 0%,#cfe0ff 0,transparent 65%),radial-gradient(60% 50% at 100% 100%,#ffe0d6 0,transparent 65%),#eaf0fc}.auth-card{padding:28px 22px}}
+  @media (max-width:1023px){.lp-hero h1{font-size:40px}.lp-hero-in{padding-top:64px;padding-bottom:80px}.auth{background:radial-gradient(70% 50% at 0% 0%,#cfe0ff 0,transparent 65%),radial-gradient(60% 50% at 100% 100%,#ffe0d6 0,transparent 65%),#eaf0fc}.auth-form{padding-top:72px}.auth-card{padding:28px 22px}}
   @supports not (backdrop-filter:blur(1px)){.sidebar,.topbar,.panel,.card,.kpi,.modal>div{background:rgba(255,255,255,.94)}}
 
   /* ================= FLOATING GLASS SIDEBAR ================= */
@@ -362,7 +363,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   .page{padding:10px 28px 28px}
   .panel,.card,.kpi,.lp-card,.lp-plan{border-radius:24px}
   .panel-h{padding:16px 20px}.panel-b{padding:16px 20px}
-  .kpi{padding:16px 16px;gap:11px}.kpi-ic{width:40px;height:40px}.kpi-v{font-size:21px;overflow:visible;text-overflow:clip}
+  .kpi{padding:16px 16px;gap:11px}.kpi-ic{width:40px;height:40px}.kpi-v{font-size:21px}
   .page-foot{margin-left:0}
   @media (max-width:1023px){
     .sidebar{width:272px;transform:translateX(-110%)}body.nav-open .sidebar{transform:none}
@@ -372,6 +373,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
     body.side-collapsed .nav-item{font-size:13px;gap:11px;justify-content:flex-start;padding:6px 8px}
     .topbar{padding:14px 14px 6px;align-items:center}.page-title{font-size:22px}.page-sub{display:none}.page{padding:8px 14px 24px}
   }
+  @media (max-width:767px){.kpi-v{font-size:18px}}
 
   /* sidebar hover: clearer */
   .nav-item{transition:background .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease}
@@ -1070,9 +1072,9 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
 </div>
 </div>
 
-<div id="bulkBar" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-full shadow-2xl hidden items-center gap-3 border border-slate-700 z-40">
+<div id="bulkBar" class="fixed bottom-6 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-max sm:max-w-[calc(100vw-2rem)] bg-slate-900 text-white px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl sm:rounded-full shadow-2xl hidden flex-wrap justify-center items-center gap-2 sm:gap-3 border border-slate-700 z-40">
   <span class="text-sm font-medium" id="bulkCount">0 selected</span>
-  <div class="h-4 w-px bg-slate-700"></div>
+  <div class="hidden sm:block h-4 w-px bg-slate-700"></div>
   <select id="bulkStatus" class="bg-slate-800 border border-slate-600 text-sm rounded-lg px-2 py-1.5"></select>
   <button class="btn btn-primary" data-perm="labels" data-feat="labels" style="padding:.35rem .8rem" data-act="labelsSelected"><i data-lucide="qr-code"></i>QR labels</button>
   <button id="btnBulkDelete" class="btn btn-danger admin-only" style="padding:.35rem .8rem" data-act="bulkDelete"><i data-lucide="trash-2"></i>Delete</button>
@@ -1609,7 +1611,7 @@ function renderDepr() {
   const rows = list.map(a => ({ a, d: deprFor(a, asOf) }));
   const use = rows.filter(r => r.d.usable), sum = f => use.reduce((t, r) => t + f(r.d, r.a), 0);
   const cost = sum((d, a) => +a.harga || 0), accum = sum(d => d.accum), book = cost - accum;
-  const kpi = (label, value, sub, tone, icon) => `<div class="kpi"><div class="kpi-ic t-${tone}"><i data-lucide="${icon}"></i></div><div style="min-width:0"><div class="kpi-l">${label}</div><div class="kpi-v">${value}</div><div class="kpi-s">${sub}</div></div></div>`;
+  const kpi = (label, value, sub, tone, icon) => `<div class="kpi"><div class="kpi-ic t-${tone}"><i data-lucide="${icon}"></i></div><div style="min-width:0"><div class="kpi-l">${label}</div><div class="kpi-v" title="${esc(value)}">${value}</div><div class="kpi-s">${sub}</div></div></div>`;
   $('drKpi').innerHTML = kpi('Total cost', fmtIDR(cost), `${use.length} assets counted`, 'slate', 'wallet') + kpi('Accumulated depreciation', fmtIDR(accum), cost ? `${(accum / cost * 100).toFixed(1)}% of cost` : '-', 'red', 'trending-down') + kpi('Book value', fmtIDR(book), 'Cost minus accumulated depreciation', 'blue', 'scale');
   $('drBody').innerHTML = rows.length ? rows.slice(0, 500).map(({ a, d }, i) => `<tr class="hover:bg-slate-50"><td class="p-3 text-center text-slate-400">${i + 1}</td><td class="p-3 font-mono text-blue-600">${esc(a.kode)}</td><td class="p-3 font-medium">${esc(a.nama)}</td><td class="p-3">${esc(a.kategori)}</td><td class="p-3">${fmtDate(a.tgl)}</td>`
     + (d.usable ? `<td class="p-3 text-right">${fmtIDR(a.harga)}</td><td class="p-3 text-right">${d.years} yrs</td><td class="p-3 text-right">${fmtIDR(d.monthly)}</td><td class="p-3 text-right">${fmtIDR(d.accum)}</td><td class="p-3 text-right font-bold text-blue-700">${fmtIDR(d.book)}</td><td class="p-3">${d.done ? '<span class="badge" style="background:#e2e8f0;color:#334155">Fully depreciated</span>' : `${d.months} / ${d.life} months`}</td>`
@@ -2439,7 +2441,7 @@ function populateSelects() {
 let attAll = false;
 function renderDashboard() {
   const s = computeStats();
-  const kpi = (label, value, sub, tone, icon) => `<div class="kpi"><div class="kpi-ic t-${tone}"><i data-lucide="${icon}"></i></div><div style="min-width:0"><div class="kpi-l">${label}</div><div class="kpi-v">${value}</div><div class="kpi-s">${sub}</div></div></div>`;
+  const kpi = (label, value, sub, tone, icon) => `<div class="kpi"><div class="kpi-ic t-${tone}"><i data-lucide="${icon}"></i></div><div style="min-width:0"><div class="kpi-l">${label}</div><div class="kpi-v" title="${esc(value)}">${value}</div><div class="kpi-s">${sub}</div></div></div>`;
   $('kpiGrid').innerHTML = kpi('Total Units', fmtNum(s.qty), `${s.skus} ${s.skus === 1 ? 'unit' : 'units'}`, 'slate', 'package') + (permOK('view_price') ? kpi('Total Asset Value', fmtIDR(s.value), 'Excludes disposed assets', 'blue', 'wallet') : '') + kpi('Active', fmtNum(s.active), 'Ready', 'green', 'circle-check') + kpi('Maintenance Due', fmtNum(s.dueCount), `${s.overdueCount} overdue`, s.overdueCount ? 'red' : (s.dueCount ? 'amber' : 'green'), 'calendar-clock') + kpi('Repair / Transit', fmtNum(s.attention), 'Under repair or in transit', 'amber', 'wrench') + kpi('Open Logs', fmtNum(s.openLogs), 'Service / transfer in progress', 'violet', 'clipboard-list') + (permOK('view_price') ? kpi(`Maintenance ${s.year}`, fmtIDR(s.spend), 'Total cost of logs this year', 'red', 'receipt') : '') + kpi('Routine Assets', fmtNum(s.routineCount), 'With a maintenance schedule', 'violet', 'repeat');
   const hbars = (rows, clickable) => {
     const maxQ = Math.max(1, ...rows.map(r => r.qty));
@@ -2510,14 +2512,16 @@ function renderMaster() {
 function applyFreeze() {
   const head = $('masterHead').rows[0]; if (!head) return;
   const hs = [...head.cells], rows = [...$('masterBody').rows].filter(r => r.cells.length === hs.length);
+  [...hs, ...rows.flatMap(r => [...r.cells])].forEach(c => { c.classList.remove('frz', 'frz-last'); c.style.left = ''; });
+  if ($('sec-master').classList.contains('hidden')) return;
   const n = window.innerWidth < 768 ? 0 : Math.min(3, hs.length);
   let left = 0, used = 0;
   for (let i = 0; i < n; i++) {
-    const w = hs[i].offsetWidth; if (used && left + w > 360) break;
+    const w = hs[i].offsetWidth; if (!w) break; if (used && left + w > 360) break;
     [hs[i], ...rows.map(r => r.cells[i])].forEach(c => { c.classList.add('frz'); c.style.left = left + 'px'; });
     left += w; used = i + 1;
   }
-  [hs[used - 1], ...rows.map(r => r.cells[used - 1])].forEach(c => c && c.classList.add('frz-last'));
+  if (used) [hs[used - 1], ...rows.map(r => r.cells[used - 1])].forEach(c => c && c.classList.add('frz-last'));
 }
 
 function filteredLogs(v) {
@@ -2578,7 +2582,7 @@ function viewLog(id) {
 }
 
 function updateBulkBar() { const bar = $('bulkBar'); if (sel.size) { $('bulkCount').textContent = `${sel.size} selected`; bar.classList.remove('hidden'); bar.classList.add('flex'); } else { bar.classList.add('hidden'); bar.classList.remove('flex'); } }
-function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'subs', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Maintenance', subs:'Subscriptions', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Administrative Forms', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'subs') loadSubs(); if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
+function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'subs', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Maintenance', subs:'Subscriptions', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Administrative Forms', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'master') applyFreeze(); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'subs') loadSubs(); if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
 
 function genCode() {
   if ($('editOrig').value) return;
@@ -4968,6 +4972,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
   dz.addEventListener('drop', e => handleImportFile(e.dataTransfer.files[0]));
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const open = [...document.querySelectorAll('.modal:not(.hidden)')].pop(); if (!open || (open.id === 'modalPw' && pwForced)) return; open.id === 'modalConfirm' ? resolveConfirm(false) : closeModal(open.id); });
+  window.addEventListener('resize', debounce(() => { if (!$('sec-master').classList.contains('hidden')) applyFreeze(); }, 150));
 
   ['trPass', 'trPass2'].forEach(i => $(i).addEventListener('input', trCheckPass));
   setTimeout(() => document.body.classList.remove('booting'), 5000);

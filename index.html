@@ -473,6 +473,9 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   #sec-dashboard .cost-chart svg{height:auto}
   #recentLogs .hrow{padding:5px 8px}
   @media (max-width:767px){.kpi{flex-direction:column;justify-content:flex-start}.kpi>div:not(.kpi-ic){width:100%;max-width:100%;overflow:hidden}.kpi-s{overflow:hidden;text-overflow:ellipsis}}
+  .att-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 2px;border-bottom:1px solid #edf1f8;border-radius:0}
+  .att-row:hover{background:rgba(255,255,255,.55)}.att-t{display:block;min-width:0;font-size:13px;color:var(--ink);line-height:1.4;overflow-wrap:anywhere}.att-s{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  #attentionList{padding:4px 16px!important}
 </style>
 </head>
 <body class="booting">
@@ -2495,7 +2498,7 @@ function renderDashboard() {
   mutasiData.filter(m => m.status === 'In Progress').forEach(m => items.push({ p:2, tag:'Open log', c:'bg-violet-100 text-violet-700', txt:`${m.tipe}: ${m.nama} [${m.kode}]`, k:m.kode, act:'editLog', id:m.id }));
   items.sort((a, b) => a.p - b.p);
   const ATT_MAX = 12, shown = attAll ? items : items.slice(0, ATT_MAX);
-  $('attentionList').innerHTML = items.length ? shown.map(i => `<button class="hrow" style="display:flex;gap:8px;align-items:flex-start" data-act="${i.act || 'view'}" data-id="${esc(i.id || i.k)}"><span class="badge ${i.c}" style="flex-shrink:0">${i.tag}</span><span style="font-size:12px;color:var(--ink2)">${esc(i.txt)}</span></button>`).join('') : '<div class="empty"><i data-lucide="circle-check"></i>All clear.</div>';
+  $('attentionList').innerHTML = items.length ? shown.map(i => `<button class="att-row" data-act="${i.act || 'view'}" data-id="${esc(i.id || i.k)}"><span class="badge ${i.c} text-center shrink-0" style="min-width:6.2rem">${i.tag}</span><span class="att-t">${esc(i.txt)}</span></button>`).join('') : '<div class="empty"><i data-lucide="circle-check"></i>All clear.</div>';
   if (items.length > ATT_MAX) $('attentionList').insertAdjacentHTML('beforeend', `<div class="text-center pt-2"><button class="btn btn-ghost" style="padding:.3rem .8rem" data-act="attAll">${attAll ? esc(tr('Show less')) : esc(tr('Showing {} of {}').replace('{}', ATT_MAX).replace('{}', items.length)) + ' • ' + esc(tr('View all'))}</button></div>`);
   const recent = [...mutasiData].sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || String(b.id).localeCompare(String(a.id), undefined, { numeric:true })).slice(0, 3);
   renderSubsPanel();

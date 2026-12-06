@@ -478,10 +478,11 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   #attentionList{padding:4px 16px!important}
   #branchCards,#catBars{display:flex;flex-direction:column;justify-content:center}
   #catBars{max-height:420px;overflow-y:auto;scrollbar-width:thin;justify-content:flex-start}
-  .g2x{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #catBars{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2px 28px;max-height:none!important;overflow:visible!important;align-content:start}
-  #branchCards{justify-content:flex-start!important}
-  @media (max-width:767px){.g2x{grid-template-columns:minmax(0,1fr)}}
+  #catBars{display:flex!important;flex-direction:column;justify-content:space-between;gap:0;max-height:none!important;overflow:visible!important}
+  #catBars .hrow{padding:3px 8px}#catBars .hrow-top{margin-bottom:2px}#catBars .htrack{height:6px}
+  #branchCards{display:flex!important;flex-direction:column;justify-content:space-evenly}
+  #statusBars .donut-box{flex-direction:column;gap:12px}
+  #statusBars .donut-box>div{width:100%}
 </style>
 </head>
 <body class="booting">
@@ -756,11 +757,11 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <div class="panel price-el span2"><div class="panel-h"><h3><i data-lucide="receipt"></i>Maintenance cost per month</h3><span id="costYear" style="font-size:12px;color:var(--muted)"></span></div><div id="costChart" class="panel-b cost-chart"></div></div>
       <div class="panel"><div class="panel-h"><h3><i data-lucide="history"></i>Recent Activity</h3><button class="btn btn-ghost" style="padding:.3rem .7rem" data-act="tab" data-id="logall">View all</button></div><div id="recentLogs" class="panel-b" style="padding:8px"></div></div>
     </div>
-    <div class="g g2x">
+    <div class="g g3">
       <div class="panel"><div class="panel-h"><h3><i data-lucide="activity"></i>Status Breakdown</h3></div><div id="statusBars" class="panel-b"></div></div>
       <div class="panel"><div class="panel-h"><h3><i data-lucide="map-pin"></i>Units by Branch</h3></div><div id="branchCards" class="panel-b" style="padding:8px"></div></div>
+      <div class="panel"><div class="panel-h"><h3><i data-lucide="tags"></i>Units by Category</h3></div><div id="catBars" class="panel-b" style="padding:8px"></div></div>
     </div>
-    <div class="panel"><div class="panel-h"><h3><i data-lucide="tags"></i>Units by Category</h3></div><div id="catBars" class="panel-b" style="padding:8px"></div></div>
   </section>
 
   <section id="sec-master" class="hidden space-y-4">

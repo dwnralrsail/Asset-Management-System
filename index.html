@@ -454,12 +454,24 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   #sec-dashboard .panel{display:flex;flex-direction:column;min-width:0}#sec-dashboard .panel>.panel-b{flex:1;min-width:0}
   .dash-scroll{max-height:440px;overflow-y:auto;scrollbar-width:thin}
   .kpi{min-height:96px}.kpi>div{min-width:0}.kpi-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #subsList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 14px;align-content:start}#subsList>.empty,#subsList>p{grid-column:1/-1}
+  #subsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2px 14px;align-content:start}#subsList>.empty,#subsList>p{grid-column:1/-1}
     @media (max-width:767px){
     .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .kpi{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;min-height:0}.kpi-ic{width:32px;height:32px}.kpi-v{font-size:17px;overflow:visible}
     #dbBadge{display:none}.dash-scroll{max-height:360px}
   }
+  /* ---- dashboard: no empty space ---- */
+  #sec-dashboard{gap:14px}
+  .kpi{flex-direction:row-reverse;justify-content:space-between;min-height:0;padding:12px 18px}
+  .kpi>div:not(.kpi-ic){flex:1}
+  .dash-scroll{max-height:268px}
+  #sec-dashboard .panel-h{padding:11px 18px}#sec-dashboard .panel-b{padding:10px 16px}
+  #sec-dashboard .hrow{padding:4px 8px}.hrow-top{margin-bottom:3px}.hrow-v{font-style:normal;color:var(--muted);font-size:11.5px}
+  #subsList{padding:6px 16px}
+  #statusBars{display:flex;align-items:center}#statusBars .donut-box{width:100%}
+  #sec-dashboard .cost-chart svg{height:auto}
+  #recentLogs .hrow{padding:5px 8px}
+  @media (max-width:767px){.kpi{flex-direction:column;justify-content:flex-start}.kpi>div:not(.kpi-ic){width:100%;max-width:100%;overflow:hidden}.kpi-s{overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body class="booting">
@@ -2455,7 +2467,7 @@ function renderDashboard() {
   $('kpiGrid').innerHTML = kpi('Total Units', fmtNum(s.qty), `${s.skus} ${s.skus === 1 ? 'unit' : 'units'}`, 'slate', 'package') + (permOK('view_price') ? kpi('Total Asset Value', fmtIDR(s.value), 'Excludes disposed assets', 'blue', 'wallet') : '') + kpi('Active', fmtNum(s.active), 'Ready', 'green', 'circle-check') + kpi('Maintenance Due', fmtNum(s.dueCount), `${s.overdueCount} overdue`, s.overdueCount ? 'red' : (s.dueCount ? 'amber' : 'green'), 'calendar-clock') + kpi('Repair / Transit', fmtNum(s.attention), 'Under repair or in transit', 'amber', 'wrench') + kpi('Open Logs', fmtNum(s.openLogs), 'Service / transfer in progress', 'violet', 'clipboard-list') + (permOK('view_price') ? kpi(`Maintenance ${s.year}`, fmtIDR(s.spend), 'Total cost of logs this year', 'red', 'receipt') : '') + kpi('Routine Assets', fmtNum(s.routineCount), 'With a maintenance schedule', 'violet', 'repeat');
   const hbars = (rows, clickable) => {
     const maxQ = Math.max(1, ...rows.map(r => r.qty));
-    return rows.length ? rows.map(r => `<${clickable ? 'button' : 'div'} class="hrow"${clickable ? ` data-act="filterBranch" data-id="${esc(r.name)}"` : ''}><div class="hrow-top"><b>${esc(r.name)}</b><span>${fmtNum(r.qty)} ${r.qty === 1 ? 'unit' : 'units'}</span></div><div class="htrack"><i style="width:${Math.max(2, Math.round(r.qty / maxQ * 100))}%"></i></div><div class="hrow-sub price-el">${fmtIDR(r.value)}</div></${clickable ? 'button' : 'div'}>`).join('') : '<div class="empty"><i data-lucide="bar-chart-3"></i>No data yet.</div>';
+    return rows.length ? rows.map(r => `<${clickable ? 'button' : 'div'} class="hrow"${clickable ? ` data-act="filterBranch" data-id="${esc(r.name)}"` : ''}><div class="hrow-top"><b>${esc(r.name)}</b><span>${fmtNum(r.qty)} ${r.qty === 1 ? 'unit' : 'units'}<em class="price-el hrow-v"> · ${fmtIDR(r.value)}</em></span></div><div class="htrack"><i style="width:${Math.max(2, Math.round(r.qty / maxQ * 100))}%"></i></div></${clickable ? 'button' : 'div'}>`).join('') : '<div class="empty"><i data-lucide="bar-chart-3"></i>No data yet.</div>';
   };
   $('branchCards').innerHTML = hbars([...s.byBranch].sort((a, b) => b.qty - a.qty), true);
   $('catBars').innerHTML = hbars(s.byCat.filter(c => c.qty > 0).sort((a, b) => b.qty - a.qty).slice(0, 6), false);
@@ -2476,7 +2488,7 @@ function renderDashboard() {
   const ATT_MAX = 12, shown = attAll ? items : items.slice(0, ATT_MAX);
   $('attentionList').innerHTML = items.length ? shown.map(i => `<button class="hrow" style="display:flex;gap:8px;align-items:flex-start" data-act="${i.act || 'view'}" data-id="${esc(i.id || i.k)}"><span class="badge ${i.c}" style="flex-shrink:0">${i.tag}</span><span style="font-size:12px;color:var(--ink2)">${esc(i.txt)}</span></button>`).join('') : '<div class="empty"><i data-lucide="circle-check"></i>All clear.</div>';
   if (items.length > ATT_MAX) $('attentionList').insertAdjacentHTML('beforeend', `<div class="text-center pt-2"><button class="btn btn-ghost" style="padding:.3rem .8rem" data-act="attAll">${attAll ? esc(tr('Show less')) : esc(tr('Showing {} of {}').replace('{}', ATT_MAX).replace('{}', items.length)) + ' • ' + esc(tr('View all'))}</button></div>`);
-  const recent = [...mutasiData].sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || String(b.id).localeCompare(String(a.id), undefined, { numeric:true })).slice(0, 6);
+  const recent = [...mutasiData].sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || String(b.id).localeCompare(String(a.id), undefined, { numeric:true })).slice(0, 3);
   renderSubsPanel();
   $('recentLogs').innerHTML = recent.length ? recent.map(m => `<button class="hrow" style="display:flex;gap:10px" data-act="viewLog" data-id="${esc(m.id)}"><div style="width:3px;border-radius:3px;background:#2a78d6;flex-shrink:0"></div><div class="min-w-0"><p class="text-sm font-medium text-slate-800 truncate">${esc(m.nama)} <span class="font-mono text-xs text-blue-600">(${esc(m.kode)})</span></p><p class="text-xs text-slate-500">${esc(m.tipe)} • ${fmtDate(m.tgl)}</p><div class="mt-1">${badge(m.status, LOGST_CLS)}</div></div></button>`).join('') : '<div class="empty"><i data-lucide="clipboard-list"></i>No logs yet.</div>';
 }
@@ -2488,7 +2500,7 @@ function renderCostChart(year) {
   const max = Math.max(...months);
   if (!max) { $('costChart').innerHTML = '<div class="empty"><i data-lucide="receipt"></i>No maintenance cost recorded this year.</div>'; return; }
   const step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step;
-  const W = 640, H = 230, L = 52, B = 28, T = 14, pw = W - L - 8, ph = H - B - T, bw = pw / 12;
+  const W = 760, H = 230, L = 52, B = 28, T = 14, pw = W - L - 8, ph = H - B - T, bw = pw / 12;
   const comp = v => new Intl.NumberFormat(loc, { notation:'compact', maximumFractionDigits:1 }).format(v);
   const y = v => T + ph - v / top * ph;
   const grid = [0, .5, 1].map(f => `<line x1="${L}" x2="${W - 8}" y1="${y(top * f)}" y2="${y(top * f)}" stroke="#e3e9f4" stroke-width="1"/><text x="${L - 8}" y="${y(top * f) + 4}" text-anchor="end" font-size="11" fill="#7d8bab">${comp(top * f)}</text>`).join('');
@@ -4842,7 +4854,7 @@ function renderSubsPanel() {
   if (!$('subsList')) return;
   const items = subRows.filter(r => ['overdue', 'soon'].includes(subState(r).s)).sort((a, b) => subState(a).d - subState(b).d);
   $('subsList').innerHTML = items.length ? items.slice(0, 6).map(r => { const [t, c] = subTag(r); return `<button class="hrow" style="display:flex;gap:8px;align-items:flex-start;width:100%" data-act="tab" data-id="subs"><span class="badge ${c}" style="flex-shrink:0">${esc(t)}</span><span class="min-w-0 text-sm text-left"><b>${esc(r.name)}</b> <span class="text-slate-400">• ${esc(r.category)} • ${fmtDate(r.due_date)}</span></span></button>`; }).join('') + (items.length > 6 ? `<div class="text-center pt-1 text-xs text-slate-400">+${items.length - 6} more</div>` : '')
-    : `<div class="text-center py-6 text-sm text-slate-400">${subRows.length ? 'No renewals due soon.' : 'No subscriptions tracked yet.'}</div>`;
+    : `<div class="text-center py-1 text-sm text-slate-400">${subRows.length ? 'No renewals due soon.' : 'No subscriptions tracked yet.'}</div>`;
   icons();
 }
 function subOpen(r) {

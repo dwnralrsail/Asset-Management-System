@@ -1569,6 +1569,13 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       </form>
       <div id="pqDone" class="hidden text-center py-4 space-y-2"><div style="font-size:15px;font-weight:600;color:#0f1f3d">Your request has been sent.</div><p class="text-sm text-slate-500">Ticket number</p><p id="pqNo" class="font-mono" style="font-size:20px;color:#1b5fd3;font-weight:700"></p><p class="text-xs text-slate-400">Keep this number in case you need to follow up with the GA team.</p><button class="btn btn-ghost" data-act="pqAgain">Send another request</button></div>
     </div>
+    <div class="card p-5 space-y-3 mt-4" id="pqStatusBox">
+      <div><h2 style="font-size:16px;font-weight:700;color:#0f1f3d">Check ticket status</h2><p class="text-xs text-slate-500">Enter the ticket number you received and the name you used.</p></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="lbl">Ticket number</label><input id="pqChkNo" class="input" maxlength="30" placeholder="GA-2612-001"></div><div><label class="lbl">Your name</label><input id="pqChkName" class="input" maxlength="100"></div></div>
+      <button class="btn btn-ghost" id="pqChkBtn" data-act="pqCheck" style="width:100%;justify-content:center">Check status</button>
+      <div id="pqChkErr" class="hidden text-sm" style="color:#be123c"></div>
+      <div id="pqChkRes" class="hidden text-sm space-y-2" style="border-top:1px solid #e1e8f5;padding-top:12px"></div>
+    </div>
   </div>
 </div>
 
@@ -3369,6 +3376,7 @@ Object.assign(I18N,{
 'Set up my company trial':'Siapkan uji coba perusahaan saya','Create a company trial account':'Buat akun uji coba perusahaan'});
 Object.assign(I18N,{'Maintenance history':'Riwayat perawatan','records':'catatan','No maintenance records this month.':'Belum ada catatan perawatan di bulan ini.'});
 Object.assign(I18N,{'GA Tickets':'Tiket GA','GA Ticket':'Tiket GA','Request link (no login needed)':'Link permintaan (tanpa login)','Share this link with your colleagues. Whatever they submit appears in the list below.':'Bagikan link ini ke rekan kerja. Apa pun yang mereka kirim akan muncul di daftar di bawah.','Copy link':'Salin link','Create new link':'Buat link baru','Link copied.':'Link disalin.','Search no., name, title...':'Cari no., nama, judul...','All statuses':'Semua status','All categories':'Semua kategori','New':'Baru','In progress':'Diproses','Done':'Selesai','Rejected':'Ditolak','Ticket':'Tiket','Requester':'Peminta','Request':'Permintaan','Priority':'Prioritas','Low':'Rendah','Medium':'Sedang','High':'Tinggi','tickets':'tiket','No requests yet. Share the link above with your colleagues.':'Belum ada permintaan. Bagikan link di atas ke rekan kerja.','Repair / Maintenance':'Perbaikan / Perawatan','Supplies / Stationery':'Barang / ATK','Vehicle':'Kendaraan','Meeting room / Facility':'Ruang meeting / Fasilitas','Cleaning':'Kebersihan','Division / Branch':'Divisi / Cabang','Contact info':'Kontak','Details':'Detail','Your note to the requester (kept in the system)':'Catatan Anda untuk peminta (tersimpan di sistem)','e.g. Scheduled for Friday, waiting for the vendor...':'mis. Dijadwalkan hari Jumat, menunggu vendor...','Create a new request link? The old link will stop working immediately.':'Buat link permintaan baru? Link lama langsung tidak berlaku.','New link created.':'Link baru dibuat.','Delete ticket {}?':'Hapus tiket {}?','Delete ticket':'Hapus tiket','General Affairs request':'Permintaan General Affairs','Your name *':'Nama Anda *','Division / Branch':'Divisi / Cabang','Phone or email (so we can reach you)':'Telepon atau email (agar bisa dihubungi)','Request type':'Jenis permintaan','Request title *':'Judul permintaan *','e.g. AC in the meeting room is leaking':'mis. AC di ruang meeting bocor','Where, what happened, and when you need it.':'Di mana, apa yang terjadi, dan kapan dibutuhkan.','Photo (optional)':'Foto (opsional)','Send request':'Kirim permintaan','Your request has been sent.':'Permintaan Anda sudah terkirim.','Ticket number':'Nomor tiket','Keep this number in case you need to follow up with the GA team.':'Simpan nomor ini jika perlu menanyakan ke tim GA.','Send another request':'Kirim permintaan lain','Enter your name.':'Isi nama Anda.','Enter a short title for your request.':'Isi judul singkat permintaan Anda.','Please complete the captcha.':'Selesaikan captcha dulu.','Captcha check failed. Please try again.':'Captcha gagal. Coba lagi.','This request link is not valid or has been replaced.':'Link permintaan ini tidak valid atau sudah diganti.','This request link is not valid.':'Link permintaan ini tidak valid.','Too many requests. Please try again in a while.':'Terlalu banyak permintaan. Coba lagi nanti.','Could not save your request. Please try again.':'Permintaan tidak dapat disimpan. Coba lagi.','Could not reach the server. Please try again.':'Tidak dapat terhubung ke server. Coba lagi.','Something went wrong. Please try again.':'Terjadi kesalahan. Coba lagi.','GA Tickets are not set up yet. Run tiket_ga.sql in Supabase first.':'Tiket GA belum disiapkan. Jalankan tiket_ga.sql di Supabase dulu.','The link is not ready yet. Run tiket_ga.sql first.':'Link belum siap. Jalankan tiket_ga.sql dulu.'});
+Object.assign(I18N,{'Check ticket status':'Cek status tiket','Enter the ticket number you received and the name you used.':'Masukkan nomor tiket yang Anda terima dan nama yang Anda pakai.','Ticket number':'Nomor tiket','Your name':'Nama Anda','Check status':'Cek status','Enter your ticket number and your name.':'Isi nomor tiket dan nama Anda.','Ticket not found. Check the ticket number and the name you used.':'Tiket tidak ditemukan. Periksa nomor tiket dan nama yang Anda pakai.','Sent on':'Dikirim','Last update':'Pembaruan terakhir','Note from the GA team':'Catatan dari tim GA','No note from the GA team yet.':'Belum ada catatan dari tim GA.'});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -5049,7 +5057,7 @@ async function pqCall(body) {
   const { data, error } = await sb.functions.invoke('ticket-submit', { body:Object.assign({ token:PUB_TOKEN }, body) });
   if (error) {
     let m = 'Could not reach the server. Please try again.';
-    try { if (error.context && error.context.status === 404) m = 'This request link is not valid or has been replaced.'; else { const j = await error.context.json(); if (j && j.error) m = j.error; } } catch (e2) {}
+    try { const j = await error.context.json(); if (j && j.error) m = j.error; else if (error.context.status === 404) m = 'This request link is not valid or has been replaced.'; } catch (e2) { if (error.context && error.context.status === 404) m = 'This request link is not valid or has been replaced.'; }
     throw new Error(m);
   }
   if (data && data.error) throw new Error(data.error);
@@ -5079,6 +5087,21 @@ async function pqShrink(file) {
   if (out.length > 500000) throw new Error('This photo is too large even after shrinking.');
   return out;
 }
+async function pqCheck() {
+  const e = $('pqChkErr'), r = $('pqChkRes'); e.classList.add('hidden'); r.classList.add('hidden');
+  const no = $('pqChkNo').value.trim(), nm = $('pqChkName').value.trim();
+  if (!no || nm.length < 2) { e.textContent = tr('Enter your ticket number and your name.'); return e.classList.remove('hidden'); }
+  const btn = $('pqChkBtn'); btn.disabled = true;
+  try {
+    const d = (await pqCall({ action:'status', no, name:nm })).ticket;
+    const row = (k, v) => v ? `<div class="flex gap-2"><span class="text-slate-500" style="min-width:110px">${esc(tr(k))}</span><span class="text-slate-800" style="white-space:pre-wrap">${v}</span></div>` : '';
+    r.innerHTML = row('Ticket', esc(d.no)) + row('Request', esc(d.title)) + row('Category', esc(tr(d.category))) + row('Priority', esc(tr(d.priority))) + row('Sent on', esc(fmtTs(d.created_at)))
+      + row('Status', `<span class="badge ${TIX_ST_CLS[d.status] || ''}">${esc(tr(d.status))}</span>`) + row('Last update', esc(fmtTs(d.updated_at)))
+      + row('Note from the GA team', esc(d.note || '')) + (d.note ? '' : `<p class="text-xs text-slate-400">${esc(tr('No note from the GA team yet.'))}</p>`);
+    r.classList.remove('hidden');
+  } catch (x) { e.textContent = tr(x.message); e.classList.remove('hidden'); }
+  btn.disabled = false;
+}
 async function pqSend() {
   pqErr('');
   const v = id => $(id).value.trim();
@@ -5089,7 +5112,7 @@ async function pqSend() {
   try {
     const f = $('pqPhoto').files[0]; pqPhotoData = f ? await pqShrink(f) : '';
     const d = await pqCall({ action:'submit', requester:v('pqName'), division:v('pqDiv'), contact:v('pqContact'), category:$('pqCat').value, priority:$('pqPrio').value, title:v('pqTitle'), detail:v('pqDetail'), photo:pqPhotoData, captcha:pqCap, website:$('pqWebsite').value });
-    $('pqNo').textContent = d.no || ''; $('pqForm').classList.add('hidden'); $('pqDone').classList.remove('hidden'); window.scrollTo(0, 0); $('pubReq').scrollTop = 0;
+    $('pqNo').textContent = d.no || ''; $('pqChkNo').value = d.no || ''; $('pqChkName').value = v('pqName'); $('pqForm').classList.add('hidden'); $('pqDone').classList.remove('hidden'); window.scrollTo(0, 0); $('pubReq').scrollTop = 0;
   } catch (e) { pqErr(e.message); pqCaptchaInit(); }
   btn.disabled = false;
 }
@@ -5099,7 +5122,7 @@ function pqAgain() {
 }
 
 const ACTIONS = {
-  menu: id => toggleMenu(id), tixCopy, tixRegen, tixOpen, tixSave, tixDel, tixReload: () => loadTix(), tixPhoto: () => { const r = tixRows.find(x => x.id === $('txId').value); if (r && r.photo) { $('photoBig').src = r.photo; document.body.appendChild($('modalPhotoView')); openModal('modalPhotoView'); } }, pqSend, pqAgain,
+  menu: id => toggleMenu(id), tixCopy, tixRegen, tixOpen, tixSave, tixDel, tixReload: () => loadTix(), tixPhoto: () => { const r = tixRows.find(x => x.id === $('txId').value); if (r && r.photo) { $('photoBig').src = r.photo; document.body.appendChild($('modalPhotoView')); openModal('modalPhotoView'); } }, pqSend, pqAgain, pqCheck,
    tab: id => switchTab(id), settings: id => openSettings(id), closeModal: id => closeModal(id), costMonth, costLog: id => { closeModal('modalCost'); viewLog(id); },
   drSettings: openDeprSettings, drSave: saveDeprSettings, drExport: exportDepr, perms: () => showSetPane('perms'), permsReset: () => fillPerms(), auditReload: () => loadAudit(), savePerms: savePerms, codeFmt: () => showSetPane('codefmt'), saveCodeFmt: saveCodeFormat, renumberOpen: openRenumber, renumberApply: rnApply,
   syncNow: () => manualSync(), labelsSelected: () => openLabels([...sel]), labelsFiltered: () => openLabels(sel.size ? [...sel] : filteredAssets().map(a => a.kode)), labelOne: id => openLabels([id]), makeLabels, quickScan, scanManualGo, newOpname, saveOpname, openOpname, opBack, opFilter: id => { opFilter = id; renderOpDetail(); }, opMark, opUndo, opCamera, opCloseSession, opDelete, opExport, changePw, savePw, newCompany, editCompany, saveCompany, openPlans, savePlans, lpGo, lpLogin, lpHome, lpCta, lpWa, submitTrial, trialCreate, trialSet, trialDelete, openBast, photoView, photoPick, photoRemove, bastHand, saveBast, bastReturn, bastReturnAll, bfAddItem, bfDel, saveReturn, bastDelete, bastPrint: v => { const [i, k] = String(v).split('|'); printBast(i, k); }, extendDate, companyUsers, deleteCompany, addUser, resetPw, saveUser, removeUser, copyCreds, genPw: id => { $(id).value = genPw(); }, forgotPassword, toggleNav: () => document.body.classList.toggle('nav-open'),

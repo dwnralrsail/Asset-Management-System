@@ -700,6 +700,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <button class="nav-item" id="tab-hapus" data-act="tab" data-id="hapus"><i data-lucide="archive-x"></i>Disposals<span id="cntHps" class="nav-count">0</span></button>
       <button class="nav-item" id="tab-opname" data-feat="opname" data-act="tab" data-id="opname"><i data-lucide="clipboard-check"></i>Stock Opname</button>
       <button class="nav-item" id="tab-subs" data-act="tab" data-id="subs"><i data-lucide="calendar-clock"></i>Subscriptions<span id="cntSub" class="nav-count hidden">0</span></button>
+      <button class="nav-item" id="tab-tix" data-act="tab" data-id="tix"><i data-lucide="ticket"></i>GA Tickets<span id="cntTix" class="nav-count hidden">0</span></button>
       <button class="nav-item" id="tab-bast" data-feat="bast" data-act="tab" data-id="bast"><i data-lucide="file-signature"></i>Admin Forms</button>
       <button class="nav-item" id="tab-depr" data-feat="depr" data-perm="view_price" data-act="tab" data-id="depr"><i data-lucide="trending-down"></i>Depreciation</button>
     </div>
@@ -801,6 +802,15 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
     <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-slate-500" id="subSum"></p><button class="btn btn-primary" data-perm="logs_write" data-act="subNew"><i data-lucide="plus"></i>Add subscription</button></div>
     <div class="card p-3 flex flex-wrap gap-2"><input id="subQ" class="input" style="max-width:260px" placeholder="Search name, vendor, reference..."><select id="subCat" class="input" style="max-width:200px"><option value="">All categories</option><option value="System / Software">System / Software</option><option value="Legal Document">Legal Document</option><option value="License / Permit">License / Permit</option><option value="Insurance">Insurance</option><option value="Tax">Tax</option><option value="Other">Other</option></select><select id="subSt" class="input" style="max-width:200px"><option value="">All</option><option value="due">Needs attention</option><option value="Active">Active</option><option value="Cancelled">Cancelled</option></select></div>
     <div class="card overflow-x-auto"><table class="data-table w-full text-left text-sm border-collapse min-w-max"><thead class="bg-slate-100 text-slate-600"><tr><th class="p-3 text-center">No.</th><th class="p-3">Name</th><th class="p-3">Category</th><th class="p-3">Vendor / Issuer</th><th class="p-3">Cycle</th><th class="p-3 text-right" id="subCostTh">Cost (IDR)</th><th class="p-3">Due / Expiry</th><th class="p-3">Status</th><th class="p-3">Actions</th></tr></thead><tbody id="subBody"></tbody></table></div>
+  </section>
+  <section id="sec-tix" class="hidden space-y-4">
+    <div class="card p-4 space-y-2">
+      <p class="text-sm font-semibold text-slate-800">Request link (no login needed)</p>
+      <p class="text-xs text-slate-500">Share this link with your colleagues. Whatever they submit appears in the list below.</p>
+      <div class="flex flex-wrap gap-2 items-center"><input id="tixLink" class="input" style="flex:1;min-width:220px" readonly><button class="btn btn-primary" data-act="tixCopy"><i data-lucide="copy"></i>Copy link</button><button class="btn btn-ghost admin-only" data-act="tixRegen"><i data-lucide="refresh-cw"></i>Create new link</button></div>
+    </div>
+    <div class="card p-3 flex flex-wrap gap-2 items-center"><input id="tixQ" class="input" style="max-width:260px" placeholder="Search no., name, title..."><select id="tixSt" class="input" style="max-width:180px"><option value="">All statuses</option><option value="New">New</option><option value="In progress">In progress</option><option value="Done">Done</option><option value="Rejected">Rejected</option></select><select id="tixCat" class="input" style="max-width:220px"><option value="">All categories</option></select><button class="btn btn-ghost" data-act="tixReload"><i data-lucide="refresh-cw"></i>Refresh</button><span id="tixSum" class="text-sm text-slate-500 ml-auto"></span></div>
+    <div class="card overflow-x-auto"><table class="data-table w-full text-left text-sm border-collapse min-w-max"><thead class="bg-slate-100 text-slate-600"><tr><th class="p-3">Ticket</th><th class="p-3">Date</th><th class="p-3">Requester</th><th class="p-3">Category</th><th class="p-3">Request</th><th class="p-3">Priority</th><th class="p-3">Status</th></tr></thead><tbody id="tixBody" class="divide-y divide-slate-100"></tbody></table></div>
   </section>
   <section id="sec-depr" class="hidden space-y-4">
     <div class="card p-4 flex flex-col lg:flex-row justify-between gap-3">
@@ -1341,6 +1351,20 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
     <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center gap-2 shrink-0"><span id="costSum" class="text-sm font-semibold text-slate-700"></span><button class="btn btn-primary" data-act="closeModal" data-id="modalCost">Close</button></div>
   </div>
 </div>
+<div id="modalTix" class="modal fixed inset-0 bg-slate-900/50 flex items-center justify-center hidden z-50 p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold" id="txTitle">Ticket</h3>
+      <button data-act="closeModal" data-id="modalTix" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div class="p-5 overflow-y-auto grow space-y-3"><input type="hidden" id="txId">
+      <div id="txInfo" class="space-y-1 text-sm"></div>
+      <div id="txPhotoBox" class="hidden"><img id="txPhoto" alt="" style="max-width:100%;max-height:260px;border-radius:10px;border:1px solid #e1e8f5;cursor:zoom-in" data-act="tixPhoto"></div>
+      <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Status</label><select id="txStatus" class="input"><option value="New">New</option><option value="In progress">In progress</option><option value="Done">Done</option><option value="Rejected">Rejected</option></select></div><div></div></div>
+      <div><label class="lbl">Your note to the requester (kept in the system)</label><textarea id="txNote" class="input" rows="3" placeholder="e.g. Scheduled for Friday, waiting for the vendor..."></textarea></div>
+    </div>
+    <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between gap-2 shrink-0"><button class="btn btn-ghost admin-only" style="color:#e11d48" data-act="tixDel">Delete</button><span class="flex gap-2"><button class="btn btn-ghost" data-act="closeModal" data-id="modalTix">Cancel</button><button class="btn btn-primary" id="txSave" data-act="tixSave" data-perm="logs_write">Save</button></span></div>
+  </div>
+</div>
+
 <div id="modalSub" class="modal fixed inset-0 bg-slate-900/50 flex items-center justify-center hidden z-50 p-4">
   <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
     <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold" id="subTitle">Add subscription</h3>
@@ -1526,9 +1550,31 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   </div>
 </div>
 <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+<div id="pubReq" class="hidden" style="position:fixed;inset:0;z-index:9999;overflow:auto;background:linear-gradient(160deg,#eaf1fd,#f6f9ff 55%,#e3edfb)">
+  <div style="max-width:560px;margin:0 auto;padding:28px 16px 48px">
+    <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-2"><img class="app-logo" alt="" style="height:30px"><b style="font-size:20px;color:#1b5fd3" class="auth-brandname">Amasys</b></div><span class="flex gap-1"><button class="btn btn-ghost" style="padding:.25rem .6rem" data-act="setLang" data-id="id">ID</button><button class="btn btn-ghost" style="padding:.25rem .6rem" data-act="setLang" data-id="en">EN</button></span></div>
+    <div class="card p-5 space-y-4" id="pqBox">
+      <div><h1 style="font-size:22px;font-weight:700;color:#0f1f3d">General Affairs request</h1><p class="text-sm text-slate-500" id="pqCompany"></p></div>
+      <div id="pqErr" class="hidden text-sm" style="color:#be123c"></div>
+      <form id="pqForm" class="space-y-3" onsubmit="return false">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="lbl">Your name *</label><input id="pqName" class="input" maxlength="100" autocomplete="name"></div><div><label class="lbl">Division / Branch</label><input id="pqDiv" class="input" maxlength="100"></div></div>
+        <div><label class="lbl">Phone or email (so we can reach you)</label><input id="pqContact" class="input" maxlength="100"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="lbl">Request type</label><select id="pqCat" class="input"></select></div><div><label class="lbl">Priority</label><select id="pqPrio" class="input"><option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option></select></div></div>
+        <div><label class="lbl">Request title *</label><input id="pqTitle" class="input" maxlength="150" placeholder="e.g. AC in the meeting room is leaking"></div>
+        <div><label class="lbl">Details</label><textarea id="pqDetail" class="input" rows="4" maxlength="2000" placeholder="Where, what happened, and when you need it."></textarea></div>
+        <div><label class="lbl">Photo (optional)</label><input id="pqPhoto" type="file" accept="image/*" class="input"><p class="text-xs text-slate-400 mt-1" id="pqPhotoHint"></p></div>
+        <input id="pqWebsite" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">
+        <div id="pqCaptcha"></div>
+        <button class="btn btn-primary" id="pqSend" style="width:100%;justify-content:center" data-act="pqSend">Send request</button>
+      </form>
+      <div id="pqDone" class="hidden text-center py-4 space-y-2"><div style="font-size:15px;font-weight:600;color:#0f1f3d">Your request has been sent.</div><p class="text-sm text-slate-500">Ticket number</p><p id="pqNo" class="font-mono" style="font-size:20px;color:#1b5fd3;font-weight:700"></p><p class="text-xs text-slate-400">Keep this number in case you need to follow up with the GA team.</p><button class="btn btn-ghost" data-act="pqAgain">Send another request</button></div>
+    </div>
+  </div>
+</div>
 
 <script>
 // Dibaca SEBELUM klien Supabase dibuat: klien menghapus #hash dari URL saat memprosesnya.
+let PUB_TOKEN = ''; try { const _t = new URLSearchParams(location.search).get('req'); if (_t) PUB_TOKEN = /^[a-f0-9]{32}$/.test(_t) ? _t : 'bad'; } catch (e) {}
 const RECOVERY_LINK = /type=recovery/.test(location.hash + location.search);
 const SIGNUP_LINK = /type=signup/.test(location.hash + location.search);
 const LINK_ERROR = /error_code=|error_description=/.test(location.hash + location.search);
@@ -2331,7 +2377,7 @@ async function applySession(session) {
   setDbBadge('local', 'Syncing...');
   await pullFromSupabase(true);
   try { if (currentCompany) localStorage.setItem('ams_company', currentCompany.id); } catch (e) {}
-  startPolling(); loadSubs();
+  startPolling(); loadSubs(); loadTix();
   try { if (isSuperAdmin() && !assetData.length && !sessionStorage.getItem('ams_fmt_hint')) { sessionStorage.setItem('ams_fmt_hint', '1'); toast('Before adding your first asset, check Administration > Asset code format.', 'info'); } } catch (e) {}
   openPendingAsset();
 }
@@ -2630,7 +2676,7 @@ function viewLog(id) {
 }
 
 function updateBulkBar() { const bar = $('bulkBar'); if (sel.size) { $('bulkCount').textContent = `${sel.size} selected`; bar.classList.remove('hidden'); bar.classList.add('flex'); } else { bar.classList.add('hidden'); bar.classList.remove('flex'); } }
-function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'subs', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Maintenance', subs:'Subscriptions', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Administrative Forms', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'subs') loadSubs(); if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
+function switchTab(t) { if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'subs', 'tix', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Maintenance', subs:'Subscriptions', tix:'GA Tickets', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Administrative Forms', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'subs') loadSubs(); if (t === 'tix') loadTix(); if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
 
 function genCode() {
   if ($('editOrig').value) return;
@@ -3322,6 +3368,7 @@ Object.assign(I18N,{
 'Tell us how many assets and branches you manage, and we will set up a trial account for your company.':'Sampaikan jumlah aset dan cabang Anda, kami siapkan akun uji coba untuk perusahaan Anda.',
 'Set up my company trial':'Siapkan uji coba perusahaan saya','Create a company trial account':'Buat akun uji coba perusahaan'});
 Object.assign(I18N,{'Maintenance history':'Riwayat perawatan','records':'catatan','No maintenance records this month.':'Belum ada catatan perawatan di bulan ini.'});
+Object.assign(I18N,{'GA Tickets':'Tiket GA','GA Ticket':'Tiket GA','Request link (no login needed)':'Link permintaan (tanpa login)','Share this link with your colleagues. Whatever they submit appears in the list below.':'Bagikan link ini ke rekan kerja. Apa pun yang mereka kirim akan muncul di daftar di bawah.','Copy link':'Salin link','Create new link':'Buat link baru','Link copied.':'Link disalin.','Search no., name, title...':'Cari no., nama, judul...','All statuses':'Semua status','All categories':'Semua kategori','New':'Baru','In progress':'Diproses','Done':'Selesai','Rejected':'Ditolak','Ticket':'Tiket','Requester':'Peminta','Request':'Permintaan','Priority':'Prioritas','Low':'Rendah','Medium':'Sedang','High':'Tinggi','tickets':'tiket','No requests yet. Share the link above with your colleagues.':'Belum ada permintaan. Bagikan link di atas ke rekan kerja.','Repair / Maintenance':'Perbaikan / Perawatan','Supplies / Stationery':'Barang / ATK','Vehicle':'Kendaraan','Meeting room / Facility':'Ruang meeting / Fasilitas','Cleaning':'Kebersihan','Division / Branch':'Divisi / Cabang','Contact info':'Kontak','Details':'Detail','Your note to the requester (kept in the system)':'Catatan Anda untuk peminta (tersimpan di sistem)','e.g. Scheduled for Friday, waiting for the vendor...':'mis. Dijadwalkan hari Jumat, menunggu vendor...','Create a new request link? The old link will stop working immediately.':'Buat link permintaan baru? Link lama langsung tidak berlaku.','New link created.':'Link baru dibuat.','Delete ticket {}?':'Hapus tiket {}?','Delete ticket':'Hapus tiket','General Affairs request':'Permintaan General Affairs','Your name *':'Nama Anda *','Division / Branch':'Divisi / Cabang','Phone or email (so we can reach you)':'Telepon atau email (agar bisa dihubungi)','Request type':'Jenis permintaan','Request title *':'Judul permintaan *','e.g. AC in the meeting room is leaking':'mis. AC di ruang meeting bocor','Where, what happened, and when you need it.':'Di mana, apa yang terjadi, dan kapan dibutuhkan.','Photo (optional)':'Foto (opsional)','Send request':'Kirim permintaan','Your request has been sent.':'Permintaan Anda sudah terkirim.','Ticket number':'Nomor tiket','Keep this number in case you need to follow up with the GA team.':'Simpan nomor ini jika perlu menanyakan ke tim GA.','Send another request':'Kirim permintaan lain','Enter your name.':'Isi nama Anda.','Enter a short title for your request.':'Isi judul singkat permintaan Anda.','Please complete the captcha.':'Selesaikan captcha dulu.','Captcha check failed. Please try again.':'Captcha gagal. Coba lagi.','This request link is not valid or has been replaced.':'Link permintaan ini tidak valid atau sudah diganti.','This request link is not valid.':'Link permintaan ini tidak valid.','Too many requests. Please try again in a while.':'Terlalu banyak permintaan. Coba lagi nanti.','Could not save your request. Please try again.':'Permintaan tidak dapat disimpan. Coba lagi.','Could not reach the server. Please try again.':'Tidak dapat terhubung ke server. Coba lagi.','Something went wrong. Please try again.':'Terjadi kesalahan. Coba lagi.','GA Tickets are not set up yet. Run tiket_ga.sql in Supabase first.':'Tiket GA belum disiapkan. Jalankan tiket_ga.sql di Supabase dulu.','The link is not ready yet. Run tiket_ga.sql first.':'Link belum siap. Jalankan tiket_ga.sql dulu.'});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -3851,6 +3898,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 const SITE = { brand:'Amasys', wa:'' };   // optional: fill wa (e.g. 6281234567890) to show WhatsApp buttons next to the trial form
 let wantLanding = true;
 function landingWanted() {
+  if (PUB_TOKEN) return false;
   try { if (new URLSearchParams(location.search).get('a')) return false; if (/access_token|type=recovery|error_description|^#masuk$|^#login$/.test(location.hash)) return false; } catch (e) {}
   return wantLanding;
 }
@@ -4921,8 +4969,138 @@ async function subDel(id) {
   await loadSubs(); toast('Deleted.', 'success');
 }
 
+// ---------- GA Tickets ----------
+const TIX_CATS = ['Repair / Maintenance','Supplies / Stationery','Vehicle','Meeting room / Facility','Cleaning','Other'];
+const TIX_ST_CLS = { 'New':'bg-sky-100 text-sky-700', 'In progress':'bg-amber-100 text-amber-700', 'Done':'bg-emerald-100 text-emerald-700', 'Rejected':'bg-slate-100 text-slate-500' };
+const TIX_PR_CLS = { 'High':'bg-rose-100 text-rose-700', 'Medium':'bg-amber-100 text-amber-700', 'Low':'bg-slate-100 text-slate-600' };
+let tixRows = [], tixErr = '', tixToken = '';
+const fmtTs = ts => { const d = new Date(ts); return isNaN(d) ? '-' : d.toLocaleDateString(locale(), { day:'2-digit', month:'short', year:'numeric' }) + ' ' + d.toLocaleTimeString(locale(), { hour:'2-digit', minute:'2-digit' }); };
+async function loadTix() {
+  if (!sb || !currentUser) { tixRows = []; tixErr = ''; return renderTix(); }
+  const [r1, r2] = await Promise.all([sb.from('ga_tickets').select('*').order('created_at', { ascending:false }).limit(1000), tixToken ? Promise.resolve({ data:tixToken }) : sb.rpc('my_ticket_token')]);
+  if (r1.error) { tixRows = []; tixErr = (r1.error.code === '42P01' || /does not exist|schema cache/i.test(r1.error.message || '')) ? 'GA Tickets are not set up yet. Run tiket_ga.sql in Supabase first.' : r1.error.message; }
+  else { tixErr = ''; tixRows = r1.data || []; }
+  if (r2 && r2.data) tixToken = r2.data;
+  renderTix();
+}
+function tixUrl() { return tixToken ? location.origin + location.pathname + '?req=' + tixToken : ''; }
+function renderTix() {
+  if (!$('tixBody')) return;
+  const nNew = tixRows.filter(r => r.status === 'New').length;
+  if ($('cntTix')) { $('cntTix').textContent = nNew; $('cntTix').classList.toggle('hidden', !nNew); }
+  if ($('tixLink')) $('tixLink').value = tixUrl() || (tixErr ? '' : '...');
+  if (!$('tixCat').options.length || $('tixCat').options.length < 2) $('tixCat').innerHTML = '<option value="">All categories</option>' + TIX_CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  const q = ($('tixQ').value || '').toLowerCase(), st = $('tixSt').value, cat = $('tixCat').value;
+  const list = tixRows.filter(r => (!q || [r.ticket_no, r.requester, r.division, r.title, r.detail].some(x => String(x || '').toLowerCase().includes(q))) && (!st || r.status === st) && (!cat || r.category === cat));
+  $('tixSum').textContent = tixRows.length ? `${list.length} / ${tixRows.length} ` + tr('tickets') : '';
+  $('tixBody').innerHTML = tixErr ? `<tr><td colspan="7" class="p-8 text-center text-sm text-rose-600">${esc(tr(tixErr))}</td></tr>`
+    : list.length ? list.map(r => `<tr class="hover:bg-slate-50 cursor-pointer" data-act="tixOpen" data-id="${esc(r.id)}"><td class="p-3 font-mono text-xs text-blue-600">${esc(r.ticket_no)}</td><td class="p-3 whitespace-nowrap text-slate-500">${esc(fmtTs(r.created_at))}</td><td class="p-3"><div class="font-medium text-slate-800">${esc(r.requester)}</div><div class="text-xs text-slate-500">${esc(r.division || '')}</div></td><td class="p-3">${esc(tr(r.category))}</td><td class="p-3" style="max-width:340px"><div class="font-medium text-slate-800 truncate">${esc(r.title)}${r.photo ? ' 📷' : ''}</div><div class="text-xs text-slate-500 truncate">${esc(r.detail || '')}</div></td><td class="p-3"><span class="badge ${TIX_PR_CLS[r.priority] || ''}">${esc(tr(r.priority))}</span></td><td class="p-3"><span class="badge ${TIX_ST_CLS[r.status] || ''}">${esc(tr(r.status))}</span></td></tr>`).join('')
+    : `<tr><td colspan="7" class="p-8 text-center text-sm text-slate-400">${tixRows.length ? 'No matches.' : 'No requests yet. Share the link above with your colleagues.'}</td></tr>`;
+  icons();
+}
+function tixCopy() {
+  const u = tixUrl(); if (!u) return toast('The link is not ready yet. Run tiket_ga.sql first.', 'warn');
+  const done = () => toast('Link copied.', 'success');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, () => { $('tixLink').select(); document.execCommand('copy'); done(); });
+  else { $('tixLink').select(); document.execCommand('copy'); done(); }
+}
+async function tixRegen() {
+  if (!await confirmDialog('Create a new request link? The old link will stop working immediately.', { title:'Create new link', ok:'Create new link' })) return;
+  const { data, error } = await sb.rpc('regen_ticket_token');
+  if (error) return toast('Could not create a new link: ' + error.message, 'error');
+  tixToken = data; renderTix(); toast('New link created.', 'success');
+}
+function tixOpen(id) {
+  const r = tixRows.find(x => x.id === id); if (!r) return;
+  $('txId').value = id; $('txTitle').textContent = r.ticket_no + ' — ' + r.title;
+  const row = (k, v) => v ? `<div class="flex gap-2"><span class="text-slate-500" style="min-width:110px">${k}</span><span class="text-slate-800" style="white-space:pre-wrap">${esc(v)}</span></div>` : '';
+  $('txInfo').innerHTML = row(esc(tr('Requester')), r.requester) + row(esc(tr('Division / Branch')), r.division) + row(esc(tr('Contact info')), r.contact) + row(esc(tr('Date')), fmtTs(r.created_at)) + row(esc(tr('Category')), tr(r.category)) + row(esc(tr('Priority')), tr(r.priority)) + row(esc(tr('Details')), r.detail);
+  $('txPhotoBox').classList.toggle('hidden', !r.photo); $('txPhoto').src = r.photo || '';
+  $('txStatus').value = r.status; $('txNote').value = r.reply_note || '';
+  openModal('modalTix');
+}
+async function tixSave() {
+  const id = $('txId').value, btn = $('txSave'); btn.disabled = true;
+  const { error } = await sb.from('ga_tickets').update({ status:$('txStatus').value, reply_note:$('txNote').value.trim().slice(0, 1000), updated_at:new Date().toISOString(), handled_by:currentUser.id }).eq('id', id);
+  btn.disabled = false;
+  if (error) return toast('Could not save: ' + error.message, 'error');
+  closeModal('modalTix'); await loadTix(); toast('Saved.', 'success');
+}
+async function tixDel() {
+  const id = $('txId').value, r = tixRows.find(x => x.id === id); if (!r) return;
+  if (!await confirmDialog(`Delete ticket ${r.ticket_no}?`, { title:'Delete ticket', ok:'Delete' })) return;
+  const { error } = await sb.from('ga_tickets').delete().eq('id', id);
+  if (error) return toast('Could not delete: ' + error.message, 'error');
+  closeModal('modalTix'); await loadTix(); toast('Deleted.', 'success');
+}
+
+// ---------- Public request page (?req=TOKEN, no login) ----------
+let pqWidget = null, pqCap = '', pqPhotoData = '';
+async function pqCaptchaInit() {
+  pqCap = '';
+  try {
+    await loadTurnstile();
+    if (pqWidget !== null) { window.turnstile.reset(pqWidget); return; }
+    pqWidget = window.turnstile.render('#pqCaptcha', { sitekey:TURNSTILE_SITEKEY, callback:t => { pqCap = t; }, 'expired-callback':() => { pqCap = ''; }, 'error-callback':() => { pqCap = ''; } });
+  } catch (e) { pqErr(e.message); }
+}
+function pqErr(m) { const e = $('pqErr'); e.textContent = m ? tr(m) : ''; e.classList.toggle('hidden', !m); }
+async function pqCall(body) {
+  const { data, error } = await sb.functions.invoke('ticket-submit', { body:Object.assign({ token:PUB_TOKEN }, body) });
+  if (error) {
+    let m = 'Could not reach the server. Please try again.';
+    try { if (error.context && error.context.status === 404) m = 'This request link is not valid or has been replaced.'; else { const j = await error.context.json(); if (j && j.error) m = j.error; } } catch (e2) {}
+    throw new Error(m);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data || {};
+}
+async function pubInit() {
+  if (!PUB_TOKEN) return;
+  document.body.style.overflow = 'hidden'; $('pubReq').classList.remove('hidden');
+  $('pqCat').innerHTML = TIX_CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  applyLogos(); trTree($('pubReq')); icons();
+  if (PUB_TOKEN === 'bad' || !sb) { $('pqForm').classList.add('hidden'); return pqErr('This request link is not valid or has been replaced.'); }
+  try { const d = await pqCall({ action:'info' }); $('pqCompany').textContent = d.company || ''; pqCaptchaInit(); }
+  catch (e) { $('pqForm').classList.add('hidden'); pqErr(e.message); }
+}
+async function pqShrink(file) {
+  let bmp; try { bmp = await createImageBitmap(file); } catch (e) { throw new Error('This image format is not supported. Use a JPG or PNG photo.'); }
+  let side = 1000, q = 0.75, out = '';
+  for (let i = 0; i < 8; i++) {
+    const k = Math.min(1, side / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    out = c.toDataURL('image/jpeg', q);
+    if (out.length <= 260000) break;
+    if (q > 0.5) q -= 0.1; else side = Math.round(side * 0.8);
+  }
+  if (bmp.close) bmp.close();
+  if (out.length > 500000) throw new Error('This photo is too large even after shrinking.');
+  return out;
+}
+async function pqSend() {
+  pqErr('');
+  const v = id => $(id).value.trim();
+  if (v('pqName').length < 2) return pqErr('Enter your name.');
+  if (v('pqTitle').length < 3) return pqErr('Enter a short title for your request.');
+  if (!pqCap) return pqErr('Please complete the captcha.');
+  const btn = $('pqSend'); btn.disabled = true;
+  try {
+    const f = $('pqPhoto').files[0]; pqPhotoData = f ? await pqShrink(f) : '';
+    const d = await pqCall({ action:'submit', requester:v('pqName'), division:v('pqDiv'), contact:v('pqContact'), category:$('pqCat').value, priority:$('pqPrio').value, title:v('pqTitle'), detail:v('pqDetail'), photo:pqPhotoData, captcha:pqCap, website:$('pqWebsite').value });
+    $('pqNo').textContent = d.no || ''; $('pqForm').classList.add('hidden'); $('pqDone').classList.remove('hidden'); window.scrollTo(0, 0); $('pubReq').scrollTop = 0;
+  } catch (e) { pqErr(e.message); pqCaptchaInit(); }
+  btn.disabled = false;
+}
+function pqAgain() {
+  ['pqTitle', 'pqDetail'].forEach(i => $(i).value = ''); $('pqPhoto').value = ''; $('pqPrio').value = 'Medium';
+  $('pqDone').classList.add('hidden'); $('pqForm').classList.remove('hidden'); pqCaptchaInit();
+}
+
 const ACTIONS = {
-  menu: id => toggleMenu(id), tab: id => switchTab(id), settings: id => openSettings(id), closeModal: id => closeModal(id), costMonth, costLog: id => { closeModal('modalCost'); viewLog(id); },
+  menu: id => toggleMenu(id), tixCopy, tixRegen, tixOpen, tixSave, tixDel, tixReload: () => loadTix(), tixPhoto: () => { const r = tixRows.find(x => x.id === $('txId').value); if (r && r.photo) { $('photoBig').src = r.photo; document.body.appendChild($('modalPhotoView')); openModal('modalPhotoView'); } }, pqSend, pqAgain,
+   tab: id => switchTab(id), settings: id => openSettings(id), closeModal: id => closeModal(id), costMonth, costLog: id => { closeModal('modalCost'); viewLog(id); },
   drSettings: openDeprSettings, drSave: saveDeprSettings, drExport: exportDepr, perms: () => showSetPane('perms'), permsReset: () => fillPerms(), auditReload: () => loadAudit(), savePerms: savePerms, codeFmt: () => showSetPane('codefmt'), saveCodeFmt: saveCodeFormat, renumberOpen: openRenumber, renumberApply: rnApply,
   syncNow: () => manualSync(), labelsSelected: () => openLabels([...sel]), labelsFiltered: () => openLabels(sel.size ? [...sel] : filteredAssets().map(a => a.kode)), labelOne: id => openLabels([id]), makeLabels, quickScan, scanManualGo, newOpname, saveOpname, openOpname, opBack, opFilter: id => { opFilter = id; renderOpDetail(); }, opMark, opUndo, opCamera, opCloseSession, opDelete, opExport, changePw, savePw, newCompany, editCompany, saveCompany, openPlans, savePlans, lpGo, lpLogin, lpHome, lpCta, lpWa, submitTrial, trialCreate, trialSet, trialDelete, openBast, photoView, photoPick, photoRemove, bastHand, saveBast, bastReturn, bastReturnAll, bfAddItem, bfDel, saveReturn, bastDelete, bastPrint: v => { const [i, k] = String(v).split('|'); printBast(i, k); }, extendDate, companyUsers, deleteCompany, addUser, resetPw, saveUser, removeUser, copyCreds, genPw: id => { $(id).value = genPw(); }, forgotPassword, toggleNav: () => document.body.classList.toggle('nav-open'),
   setTab: id => showSetPane(id), dmTab: id => dmTab(id), bastTab: id => bastTab(id), bastNew: () => bastNew(), bastPickGo: () => bastPickGo(), btSave: () => btSave(), btPreview: () => btPreview(), btReset: () => btReset(), btLogoClear: () => { btLogo = ''; btLogoShow(); },
@@ -5030,6 +5208,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const open = [...document.querySelectorAll('.modal:not(.hidden)')].pop(); if (!open || (open.id === 'modalPw' && pwForced)) return; open.id === 'modalConfirm' ? resolveConfirm(false) : closeModal(open.id); });
 
   ['trPass', 'trPass2'].forEach(i => $(i).addEventListener('input', trCheckPass));
+  if (PUB_TOKEN) { document.body.classList.remove('booting'); $('authGate').classList.add('hidden'); $('landing').classList.add('hidden'); pubInit(); return; }
   setTimeout(() => document.body.classList.remove('booting'), 5000);
   if (sb) {
     try {

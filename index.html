@@ -1759,7 +1759,7 @@ let codeFmt = { ...CODE_FMT_DEFAULT };
 // Packages: which features this company's plan includes. null = not known yet (everything stays available).
 let planFeat = null, myTier = null, planHidden = [], planHideAll = false;
 const TIER_LABEL = { basic:'Basic', business:'Business', enterprise:'Enterprise' };
-const FEAT = { labels:['QR labels & scan', 'Business'], opname:['Stock opname', 'Business'], depr:['Depreciation', 'Business'], role_perms:['Role permissions', 'Basic'], code_format:['Custom asset code format', 'Basic'], audit:['Audit trail', 'Business'], bast:['Administrative forms (handover, delivery note, disposal report)', 'Enterprise'], attachments:['Photos & attachments', 'Enterprise'], reminders:['Email / WhatsApp reminders', 'Enterprise'] , subs:['Subscriptions', 'Basic'], tickets:['GA tickets', 'Basic']};
+const FEAT = { labels:['QR labels & scan', 'Business'], opname:['Stock opname', 'Business'], depr:['Depreciation', 'Business'], role_perms:['Role permissions', 'Basic'], code_format:['Custom asset code format', 'Basic'], audit:['Audit trail', 'Business'], bast:['Administrative forms (handover, delivery note, disposal report)', 'Enterprise'], attachments:['Photos & attachments', 'Enterprise'], reminders:['Email / WhatsApp reminders', 'Enterprise'] , subs:['Subscriptions', 'Business'], tickets:['GA tickets', 'Business']};
 function featGone(f) { return planHidden.includes(f) || (planHideAll && !featOK(f)); }
 function featOK(f) { return planFeat === null || planFeat.includes(f); }
 function needFeat(f) { if (featOK(f)) return true; const m = FEAT[f] || [f, 'higher']; toast(`${m[0]} is available in the ${m[1]} package. Contact the owner to upgrade.`, 'warn'); return false; }

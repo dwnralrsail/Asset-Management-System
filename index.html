@@ -483,6 +483,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   #branchCards{display:flex!important;flex-direction:column;justify-content:space-evenly}
   #statusBars .donut-box{flex-direction:column;gap:12px}
   #statusBars .donut-box>div{width:100%}
+  .feat-gone{display:none!important}
 </style>
 </head>
 <body class="booting">
@@ -699,8 +700,8 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <button class="nav-item" id="tab-servis" data-act="tab" data-id="servis"><i data-lucide="wrench"></i>Maintenance<span id="cntSrv" class="nav-count">0</span></button>
       <button class="nav-item" id="tab-hapus" data-act="tab" data-id="hapus"><i data-lucide="archive-x"></i>Disposals<span id="cntHps" class="nav-count">0</span></button>
       <button class="nav-item" id="tab-opname" data-feat="opname" data-act="tab" data-id="opname"><i data-lucide="clipboard-check"></i>Stock Opname</button>
-      <button class="nav-item" id="tab-subs" data-feat-hide="subs" data-act="tab" data-id="subs"><i data-lucide="calendar-clock"></i>Subscriptions<span id="cntSub" class="nav-count hidden">0</span></button>
-      <button class="nav-item" id="tab-tix" data-feat-hide="tickets" data-act="tab" data-id="tix"><i data-lucide="ticket"></i>GA Tickets<span id="cntTix" class="nav-count hidden">0</span></button>
+      <button class="nav-item" id="tab-subs" data-feat="subs" data-act="tab" data-id="subs"><i data-lucide="calendar-clock"></i>Subscriptions<span id="cntSub" class="nav-count hidden">0</span></button>
+      <button class="nav-item" id="tab-tix" data-feat="tickets" data-act="tab" data-id="tix"><i data-lucide="ticket"></i>GA Tickets<span id="cntTix" class="nav-count hidden">0</span></button>
       <button class="nav-item" id="tab-bast" data-feat="bast" data-act="tab" data-id="bast"><i data-lucide="file-signature"></i>Admin Forms</button>
       <button class="nav-item" id="tab-depr" data-feat="depr" data-perm="view_price" data-act="tab" data-id="depr"><i data-lucide="trending-down"></i>Depreciation</button>
     </div>
@@ -1756,9 +1757,10 @@ async function savePerms() {
 const CODE_FMT_DEFAULT = { prefix:'AST', branch:true, category:true, year:false, digits:3, sep:'-' };
 let codeFmt = { ...CODE_FMT_DEFAULT };
 // Packages: which features this company's plan includes. null = not known yet (everything stays available).
-let planFeat = null, myTier = null;
+let planFeat = null, myTier = null, planHidden = [], planHideAll = false;
 const TIER_LABEL = { basic:'Basic', business:'Business', enterprise:'Enterprise' };
 const FEAT = { labels:['QR labels & scan', 'Business'], opname:['Stock opname', 'Business'], depr:['Depreciation', 'Business'], role_perms:['Role permissions', 'Basic'], code_format:['Custom asset code format', 'Basic'], audit:['Audit trail', 'Business'], bast:['Administrative forms (handover, delivery note, disposal report)', 'Enterprise'], attachments:['Photos & attachments', 'Enterprise'], reminders:['Email / WhatsApp reminders', 'Enterprise'] , subs:['Subscriptions', 'Basic'], tickets:['GA tickets', 'Basic']};
+function featGone(f) { return planHidden.includes(f) || (planHideAll && !featOK(f)); }
 function featOK(f) { return planFeat === null || planFeat.includes(f); }
 function needFeat(f) { if (featOK(f)) return true; const m = FEAT[f] || [f, 'higher']; toast(`${m[0]} is available in the ${m[1]} package. Contact the owner to upgrade.`, 'warn'); return false; }
 function normFmt(f) {
@@ -1784,7 +1786,7 @@ async function loadCodeFormat() {
   if (!sb || !currentUser) return;
   try {
     const fr = await sb.rpc('my_features');
-    if (!fr.error && fr.data && Array.isArray(fr.data.features)) { planFeat = fr.data.features; myTier = fr.data.tier; } else { planFeat = null; myTier = null; }
+    if (!fr.error && fr.data && Array.isArray(fr.data.features)) { planFeat = fr.data.features; myTier = fr.data.tier; planHidden = Array.isArray(fr.data.hidden) ? fr.data.hidden : []; planHideAll = !!fr.data.hide_all; } else { planFeat = null; myTier = null; }
   } catch (e) { planFeat = null; myTier = null; }
   try {
     let r = await sb.from('company_settings').select('code_format,permissions,depreciation').maybeSingle();
@@ -2013,8 +2015,8 @@ function renderRoleUI() {
   $('btnAddAsset').disabled = !canAssets();
   document.querySelectorAll('[data-act="addLogIn"]').forEach(b => b.disabled = !canLogs());
   document.querySelectorAll('[data-perm]').forEach(el => el.classList.toggle('perm-off', !permOK(el.dataset.perm)));
-  document.querySelectorAll('[data-feat-hide]').forEach(el => el.classList.toggle('hidden', !featOK(el.dataset.featHide)));
-  document.querySelectorAll('[data-feat]').forEach(el => { const f = el.dataset.feat; el.classList.toggle('feat-off', !featOK(f)); el.dataset.tier = (FEAT[f] || [0, ''])[1]; });
+  document.querySelectorAll('[data-feat-hide]').forEach(el => el.classList.toggle('feat-gone', !featOK(el.dataset.featHide) || featGone(el.dataset.featHide)));
+  document.querySelectorAll('[data-feat]').forEach(el => { const f = el.dataset.feat; el.classList.toggle('feat-off', !featOK(f)); el.classList.toggle('feat-gone', featGone(f)); el.dataset.tier = (FEAT[f] || [0, ''])[1]; });
   document.body.classList.toggle('no-price', !permOK('view_price'));
   $('btnBulkDelete').disabled = !isSuperAdmin();
   document.body.classList.toggle('is-admin', isSuperAdmin());
@@ -2684,7 +2686,7 @@ function viewLog(id) {
 }
 
 function updateBulkBar() { const bar = $('bulkBar'); if (sel.size) { $('bulkCount').textContent = `${sel.size} selected`; bar.classList.remove('hidden'); bar.classList.add('flex'); } else { bar.classList.add('hidden'); bar.classList.remove('flex'); } }
-function switchTab(t) { if ((t === 'subs' && !featOK('subs')) || (t === 'tix' && !featOK('tickets'))) t = 'dashboard'; if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'subs', 'tix', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Maintenance', subs:'Subscriptions', tix:'GA Tickets', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Administrative Forms', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'subs') loadSubs(); if (t === 'tix') loadTix(); if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
+function switchTab(t) { if (t === 'subs' && !featOK('subs')) { needFeat('subs'); t = 'dashboard'; } if (t === 'tix' && !featOK('tickets')) { needFeat('tickets'); t = 'dashboard'; } if (t === 'opname' && !featOK('opname')) { needFeat('opname'); t = 'dashboard'; } if (t === 'depr' && !featOK('depr')) { needFeat('depr'); t = 'dashboard'; } if (t === 'bast' && !featOK('bast')) { needFeat('bast'); t = 'dashboard'; } if (t === 'users') { setPaneWant = 'users'; t = 'settings'; } ['dashboard', 'master', 'mutasi', 'servis', 'hapus', 'logall', 'opname', 'depr', 'data', 'bast', 'subs', 'tix', 'settings', 'owner'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); if ($('tab-' + x)) $('tab-' + x).classList.toggle('active', x === t); }); window.scrollTo({ top:0 }); if ($('pageTitle')) $('pageTitle').textContent = { dashboard:'Dashboard', master:'Assets', mutasi:'Transfers', servis:'Maintenance', subs:'Subscriptions', tix:'GA Tickets', hapus:'Disposals', logall:'All Activity', opname:'Stock Opname', depr:'Depreciation', data:'Master Data', bast:'Administrative Forms', settings:'Settings', owner:'Customers' }[t]; document.body.classList.remove('nav-open'); if (t === 'owner') loadOwner(); if (t === 'settings') { showSetPane(setPaneWant || curSetPane || 'account'); setPaneWant = null; } if (t === 'subs') loadSubs(); if (t === 'tix') loadTix(); if (t === 'bast') showBast(); if (t === 'data') showDm(); if (t !== 'opname') { clearInterval(opTimer); opTimer = null; } if (t === 'opname' && !curOp) loadOpnames(); if (t === 'depr') { if (!permOK('view_price')) return switchTab('dashboard'); renderDepr(); } }
 
 function genCode() {
   if ($('editOrig').value) return;
@@ -3379,6 +3381,7 @@ Object.assign(I18N,{'Maintenance history':'Riwayat perawatan','records':'catatan
 Object.assign(I18N,{'GA Tickets':'Tiket GA','GA Ticket':'Tiket GA','Request link (no login needed)':'Link permintaan (tanpa login)','Share this link with your colleagues. Whatever they submit appears in the list below.':'Bagikan link ini ke rekan kerja. Apa pun yang mereka kirim akan muncul di daftar di bawah.','Copy link':'Salin link','Create new link':'Buat link baru','Link copied.':'Link disalin.','Search no., name, title...':'Cari no., nama, judul...','All statuses':'Semua status','All categories':'Semua kategori','New':'Baru','In progress':'Diproses','Done':'Selesai','Rejected':'Ditolak','Ticket':'Tiket','Requester':'Peminta','Request':'Permintaan','Priority':'Prioritas','Low':'Rendah','Medium':'Sedang','High':'Tinggi','tickets':'tiket','No requests yet. Share the link above with your colleagues.':'Belum ada permintaan. Bagikan link di atas ke rekan kerja.','Repair / Maintenance':'Perbaikan / Perawatan','Supplies / Stationery':'Barang / ATK','Vehicle':'Kendaraan','Meeting room / Facility':'Ruang meeting / Fasilitas','Cleaning':'Kebersihan','Division / Branch':'Divisi / Cabang','Contact info':'Kontak','Details':'Detail','Your note to the requester (kept in the system)':'Catatan Anda untuk peminta (tersimpan di sistem)','e.g. Scheduled for Friday, waiting for the vendor...':'mis. Dijadwalkan hari Jumat, menunggu vendor...','Create a new request link? The old link will stop working immediately.':'Buat link permintaan baru? Link lama langsung tidak berlaku.','New link created.':'Link baru dibuat.','Delete ticket {}?':'Hapus tiket {}?','Delete ticket':'Hapus tiket','General Affairs request':'Permintaan General Affairs','Your name *':'Nama Anda *','Division / Branch':'Divisi / Cabang','Phone or email (so we can reach you)':'Telepon atau email (agar bisa dihubungi)','Request type':'Jenis permintaan','Request title *':'Judul permintaan *','e.g. AC in the meeting room is leaking':'mis. AC di ruang meeting bocor','Where, what happened, and when you need it.':'Di mana, apa yang terjadi, dan kapan dibutuhkan.','Photo (optional)':'Foto (opsional)','Send request':'Kirim permintaan','Your request has been sent.':'Permintaan Anda sudah terkirim.','Ticket number':'Nomor tiket','Keep this number in case you need to follow up with the GA team.':'Simpan nomor ini jika perlu menanyakan ke tim GA.','Send another request':'Kirim permintaan lain','Enter your name.':'Isi nama Anda.','Enter a short title for your request.':'Isi judul singkat permintaan Anda.','Please complete the captcha.':'Selesaikan captcha dulu.','Captcha check failed. Please try again.':'Captcha gagal. Coba lagi.','This request link is not valid or has been replaced.':'Link permintaan ini tidak valid atau sudah diganti.','This request link is not valid.':'Link permintaan ini tidak valid.','Too many requests. Please try again in a while.':'Terlalu banyak permintaan. Coba lagi nanti.','Could not save your request. Please try again.':'Permintaan tidak dapat disimpan. Coba lagi.','Could not reach the server. Please try again.':'Tidak dapat terhubung ke server. Coba lagi.','Something went wrong. Please try again.':'Terjadi kesalahan. Coba lagi.','GA Tickets are not set up yet. Run tiket_ga.sql in Supabase first.':'Tiket GA belum disiapkan. Jalankan tiket_ga.sql di Supabase dulu.','The link is not ready yet. Run tiket_ga.sql first.':'Link belum siap. Jalankan tiket_ga.sql dulu.'});
 Object.assign(I18N,{'Check ticket status':'Cek status tiket','Enter the ticket number you received and the name you used.':'Masukkan nomor tiket yang Anda terima dan nama yang Anda pakai.','Ticket number':'Nomor tiket','Your name':'Nama Anda','Check status':'Cek status','Enter your ticket number and your name.':'Isi nomor tiket dan nama Anda.','Ticket not found. Check the ticket number and the name you used.':'Tiket tidak ditemukan. Periksa nomor tiket dan nama yang Anda pakai.','Sent on':'Dikirim','Last update':'Pembaruan terakhir','Note from the GA team':'Catatan dari tim GA','No note from the GA team yet.':'Belum ada catatan dari tim GA.'});
 Object.assign(I18N,{'GA tickets':'Tiket GA','This request link is not active.':'Link permintaan ini sedang tidak aktif.'});
+Object.assign(I18N,{'Hide features that are not in this package (instead of showing them locked)':'Sembunyikan fitur yang tidak ada di paket ini (bukan ditampilkan terkunci)','Always off (shown locked)':'Selalu mati (tampil terkunci)','Always off and hidden':'Selalu mati dan disembunyikan'});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -4734,11 +4737,12 @@ async function loadPlanTiers() {
   try { const r = await sb.from('plan_tiers').select('*').order('sort'); planTiers = r.error ? [] : (r.data || []); } catch (e) { planTiers = []; }
 }
 function coFeatRender(ov) {
-  ov = ov || {};
-  $('coFeatList').innerHTML = Object.keys(FEAT).map(k => `<div class="flex items-center justify-between gap-2 text-sm"><span>${esc(FEAT[k][0])}</span><select class="input" style="max-width:11rem" data-ov="${k}"><option value="">Follow package</option><option value="on" ${ov[k] === true ? 'selected' : ''}>Always on</option><option value="off" ${ov[k] === false ? 'selected' : ''}>Always off</option></select></div>`).join('');
+  ov = ov || {}; const hid = Array.isArray(ov._hide) ? ov._hide : [];
+  $('coFeatList').innerHTML = `<label class="flex items-center gap-2 text-sm" style="padding-bottom:6px;border-bottom:1px solid #e1e8f5"><input type="checkbox" id="coHideAll" ${ov._hide_all ? 'checked' : ''}><span>Hide features that are not in this package (instead of showing them locked)</span></label>` + Object.keys(FEAT).map(k => `<div class="flex items-center justify-between gap-2 text-sm"><span>${esc(FEAT[k][0])}</span><select class="input" style="max-width:11rem" data-ov="${k}"><option value="">Follow package</option><option value="on" ${ov[k] === true ? 'selected' : ''}>Always on</option><option value="off" ${ov[k] === false && !hid.includes(k) ? 'selected' : ''}>Always off (shown locked)</option><option value="hide" ${hid.includes(k) ? 'selected' : ''}>Always off and hidden</option></select></div>`).join('');
 }
 function coReadOv() {
-  const o = {}; document.querySelectorAll('#coFeatList [data-ov]').forEach(el => { if (el.value === 'on') o[el.dataset.ov] = true; else if (el.value === 'off') o[el.dataset.ov] = false; }); return o;
+  const o = {}, hid = []; document.querySelectorAll('#coFeatList [data-ov]').forEach(el => { if (el.value === 'on') o[el.dataset.ov] = true; else if (el.value === 'off') o[el.dataset.ov] = false; else if (el.value === 'hide') { o[el.dataset.ov] = false; hid.push(el.dataset.ov); } });
+  if (hid.length) o._hide = hid; if ($('coHideAll') && $('coHideAll').checked) o._hide_all = true; return o;
 }
 const TRIAL_LIM = { assets:30, users:3 };
 function coLimHint() {

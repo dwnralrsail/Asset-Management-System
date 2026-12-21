@@ -484,6 +484,17 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   #statusBars .donut-box{flex-direction:column;gap:12px}
   #statusBars .donut-box>div{width:100%}
   .feat-gone{display:none!important}
+
+  /* dashboard: Subscriptions rows */
+  #subsList{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .sub-row{display:grid!important;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 10px!important;border-bottom:1px solid rgba(120,140,190,.14);border-radius:0}
+  .sub-row .badge{justify-self:start;white-space:nowrap}
+  .sub-t{min-width:0;display:flex;flex-direction:column;line-height:1.3;text-align:left}
+  .sub-t b{font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sub-t small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sub-d{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  @media (max-width:1100px){#subsList{grid-template-columns:1fr}}
+  @media (max-width:520px){.sub-row{grid-template-columns:minmax(0,1fr) auto}.sub-row .badge{grid-column:1/-1}.sub-d{grid-row:2;grid-column:2}}
 </style>
 </head>
 <body class="booting">
@@ -4945,7 +4956,7 @@ function renderSubs() {
 function renderSubsPanel() {
   if (!$('subsList')) return;
   const items = subRows.filter(r => ['overdue', 'soon'].includes(subState(r).s)).sort((a, b) => subState(a).d - subState(b).d);
-  $('subsList').innerHTML = items.length ? items.slice(0, 6).map(r => { const [t, c] = subTag(r); return `<button class="hrow" style="display:flex;gap:8px;align-items:flex-start;width:100%" data-act="tab" data-id="subs"><span class="badge ${c}" style="flex-shrink:0">${esc(t)}</span><span class="min-w-0 text-sm text-left"><b>${esc(r.name)}</b> <span class="text-slate-400">• ${esc(r.category)} • ${fmtDate(r.due_date)}</span></span></button>`; }).join('') + (items.length > 6 ? `<div class="text-center pt-1 text-xs text-slate-400">+${items.length - 6} more</div>` : '')
+  $('subsList').innerHTML = items.length ? items.slice(0, 6).map(r => { const [t, c] = subTag(r); return `<button class="hrow sub-row" data-act="tab" data-id="subs"><span class="badge ${c}">${esc(t)}</span><span class="sub-t"><b>${esc(r.name)}</b><small>${esc(r.category)}${r.vendor ? ' • ' + esc(r.vendor) : ''}</small></span><span class="sub-d">${fmtDate(r.due_date)}</span></button>`; }).join('') + (items.length > 6 ? `<div class="text-center pt-1 text-xs text-slate-400" style="grid-column:1/-1">+${items.length - 6} more</div>` : '')
     : `<div class="text-center py-1 text-sm text-slate-400">${subRows.length ? 'No renewals due soon.' : 'No subscriptions tracked yet.'}</div>`;
   icons();
 }

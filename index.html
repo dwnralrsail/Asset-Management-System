@@ -5270,9 +5270,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   ['trPass', 'trPass2'].forEach(i => $(i).addEventListener('input', trCheckPass));
   if (PUB_TOKEN) { document.body.classList.remove('booting'); $('authGate').classList.add('hidden'); $('landing').classList.add('hidden'); pubInit(); return; }
   setTimeout(() => document.body.classList.remove('booting'), 5000);
+  // Logout otomatis: 8 jam tanpa aktivitas (waktu aktivitas terakhir disimpan di browser, berlaku lintas tab)
+  const IDLE_MS = 8 * 3600 * 1000, IDLE_KEY = 'amasys_last_active';
+  const idleStamp = () => { try { localStorage.setItem(IDLE_KEY, String(Date.now())); } catch (e) {} };
+  const idleExpired = () => { try { const t = +localStorage.getItem(IDLE_KEY); return !!t && Date.now() - t > IDLE_MS; } catch (e) { return false; } };
+  const idleCheck = async () => {
+    if (!sb || !currentUser || !idleExpired()) return;
+    try { await sb.auth.signOut(); } catch (e) {}
+    await applySession(null);
+  };
+  let idleLast = 0;
+  ['click', 'keydown', 'pointerdown', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => { const n = Date.now(); if (n - idleLast > 30000 && currentUser) { idleLast = n; idleStamp(); } }, { passive: true, capture: true }));
+  setInterval(idleCheck, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
+  // Logout saat browser/komputer dibuka ulang: cookie sesi hilang kalau browser ditutup, tab baru tidak memicu logout
+  let freshBrowser = false;
+  try {
+    const had = /(?:^|;\s*)amasys_alive=1/.test(document.cookie);
+    document.cookie = 'amasys_alive=1; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    freshBrowser = !had && /(?:^|;\s*)amasys_alive=1/.test(document.cookie);
+  } catch (e) {}
+  if (sb && (freshBrowser || idleExpired())) { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} }
   if (sb) {
     try {
       const { data } = await sb.auth.getSession();
+      if (data.session) idleStamp();
       if (RECOVERY_LINK && data.session) {
         // Tautan reset kata sandi: tampilkan form kata sandi baru, jangan langsung masuk ke dashboard.
         $('landing').classList.add('hidden'); $('authGate').classList.remove('hidden'); $('formLogin').classList.add('hidden'); $('formRecover').classList.remove('hidden');

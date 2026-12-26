@@ -16,10 +16,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://unpkg.com/lucide@1.96.0"></script>
+<script>
+// Pustaka PDF dimuat belakangan (setelah masuk), bukan saat halaman dibuka. Excel dimuat saat dipakai (ensureXLSX).
+window.loadPDFLibs = function () {
+  if (window._pdfP) return window._pdfP;
+  const add = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  window._pdfP = add('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(() => add('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js')).catch(e => { window._pdfP = null; throw e; });
+  return window._pdfP;
+};
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #planBanner{margin:14px 28px 0;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid #c9dcff;background:#eaf2ff;color:#1b4db3}
@@ -736,6 +742,134 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   @media (max-width:1023px){.lz-links{display:none}.lz-burger{display:grid}.lz-signin{display:none}.lz-sheet.open{display:block}.lz-nav .lang{display:none}.lz-trial{padding:9px 14px}}
   @media (max-width:899px){.lz-two{grid-template-columns:1fr;gap:36px}.lz-two.rev>.lz-phone{order:2}.lz-bento{grid-template-columns:1fr 1fr}.lz-trust{grid-template-columns:1fr 1fr}.lz-plans,.lz-steps{grid-template-columns:1fr}.lz-faqw{grid-template-columns:1fr;gap:20px}.lz-chip.c1,.lz-chip.c4{display:none}.lz-chip.c2{right:0}.lz-chip.c3{left:0}.lz-sec{padding:72px 18px}}
   @media (max-width:600px){.lz-hero{padding:136px 16px 54px}.lz-stage{height:270px}.lz-tile{width:200px;height:200px;margin-left:-100px;border-radius:46px}.lz-tile-in{inset:28px;border-radius:24px;padding:12px}.lz-chip.c2,.lz-chip.c3{display:none}.lz-tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:24px;width:100%}.lz-tab{justify-content:center;padding:10px 8px}.lz-kpis{grid-template-columns:1fr 1fr}.lz-hm{display:none}.lz-bento,.lz-trust{grid-template-columns:1fr}.lz-pane{padding:14px}.lz-foot{flex-direction:column;align-items:center;text-align:center}.lz-end-in{padding:56px 20px;border-radius:30px}.lz-nav{padding-left:14px}.lz-logo img{height:26px}}
+
+  /* ===== Landing v4: tampilan bertab (tanpa scroll antar bagian) ===== */
+  .lz-view[hidden]{display:none!important}
+  .lz-view{animation:lzIn .35s ease}
+  .lz-l.on{color:var(--lz-ink);background:#fff;box-shadow:0 3px 10px rgba(30,60,140,.14)}
+  .lz-logo{cursor:pointer}
+  .lz-pagehead{padding:46px 20px 18px;text-align:center}
+  .lz-pagehead h1{margin:0 auto;max-width:760px;font-size:clamp(32px,4.8vw,56px);line-height:1.05;font-weight:800;letter-spacing:-.035em;color:var(--lz-ink);text-wrap:balance}
+  .lz-pagehead .lz-sub{margin:14px auto 0}
+  .lz-fsec{padding:18px 20px 90px}
+  .lz-ftabs{display:flex;gap:6px;padding:6px;margin:0 auto 34px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #fff;box-shadow:0 8px 24px rgba(30,60,140,.12);overflow-x:auto;scrollbar-width:none;max-width:100%;width:max-content}
+  .lz-ftabs::-webkit-scrollbar{display:none}
+  .lz-ft{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:700;color:#7a89ad;white-space:nowrap;transition:.18s}
+  .lz-ft svg{width:16px;height:16px}.lz-ft:hover{color:var(--lz-ink)}
+  .lz-ft.on{background:#0d2150;color:#fff;box-shadow:0 6px 16px rgba(13,33,80,.28)}
+  .lz-fp{display:none}.lz-fp.on{display:block;animation:lzIn .35s ease}
+  .lz-fgrid{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:34px;border-radius:34px;background:rgba(255,255,255,.6);border:1px solid #fff;box-shadow:0 24px 60px -30px rgba(30,60,140,.35)}
+  .lz-fgrid h2{margin:0;font-size:clamp(26px,3.2vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.03em;color:var(--lz-ink);text-wrap:balance}
+  .lz-cta.left{justify-content:flex-start;margin-top:26px}
+  .lz-fwin{max-width:none;margin:0;box-shadow:0 22px 56px -22px rgba(20,50,130,.4)}
+  .lz-fwin .lz-pane{min-height:240px}
+  .lz-fmock .lz-phone{margin:0 auto}
+  .lz-labels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .lz-label{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px dashed #b9c8e6;background:#fbfdff}
+  .lz-label .lp-qr{width:64px;height:64px;flex-shrink:0}.lz-label b{display:block;font-size:13px}.lz-label code{display:block;margin-top:3px;font-size:11px;color:#1b5fd3}.lz-label small{display:block;margin-top:2px;font-size:11px;color:#7a89ad}
+  .lz-cap{margin:14px 0 0;font-size:12.5px;color:#7a89ad}
+  .lz-prog{margin-bottom:14px}.lz-prog-h{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px}
+  .lz-bar{height:10px;border-radius:99px;background:#e4ecf9;overflow:hidden}.lz-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2a78d6,#1b5fd3)}
+  .lz-files>div{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:16px;border-radius:16px;background:#f1f5fc}
+  .lz-files svg{grid-row:span 2;width:30px;height:30px;color:#17895c}.lz-files b{font-size:14px}.lz-files small{font-size:12px;color:#7a89ad}
+  .lz-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.lz-chips span{padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #dbe5f7;font-size:12.5px;font-weight:600;color:var(--lz-ink2)}
+  .lz-roles{display:grid;gap:10px}.lz-role{position:relative;padding:14px 16px;border-radius:16px;background:#f1f5fc}.lz-role b{display:block;font-size:14px}.lz-role small{display:block;margin-top:2px;font-size:12px;color:#7a89ad}.lz-role i{position:absolute;right:16px;top:50%;width:10px;height:10px;border-radius:50%;margin-top:-5px;font-size:0}
+  .lz-hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .lz-hc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px;border-radius:22px;background:#fff;border:1px solid #e5edf9;box-shadow:0 10px 26px -16px rgba(30,60,140,.3);transition:transform .18s,box-shadow .18s}
+  .lz-hc:hover{transform:translateY(-3px);box-shadow:0 18px 34px -16px rgba(30,60,140,.4)}
+  .lz-hc svg{width:22px;height:22px;color:#1b5fd3;margin-bottom:6px}.lz-hc b{font-size:15px;color:var(--lz-ink)}.lz-hc small{font-size:12.5px;line-height:1.45;color:var(--lz-ink2)}
+  .lz-cmpw{overflow-x:auto;margin-top:26px;border-radius:24px;background:#fff;border:1px solid #e5edf9;box-shadow:0 16px 40px -22px rgba(30,60,140,.3)}
+  .lz-cmp{width:100%;border-collapse:collapse;min-width:560px;font-size:14px}.lz-cmp th,.lz-cmp td{padding:14px 18px;text-align:center;border-bottom:1px solid #edf1f8}
+  .lz-cmp thead th{font-size:14px;color:var(--lz-ink);background:#f6f9ff}.lz-cmp tbody th{text-align:left;font-weight:600;color:var(--lz-ink2)}.lz-cmp tr:last-child>*{border-bottom:0}
+  .lz-cmp svg{width:18px;height:18px;color:#17895c}.lz-no{color:#b3bfd8}.lz-cmp tr.lim td{font-weight:700;color:var(--lz-ink)}
+  .lz-faq1{max-width:760px;margin:0 auto}
+  .lz-ccards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .lz-cc{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:28px;border-radius:28px;background:#fff;border:1px solid #e5edf9;box-shadow:0 14px 34px -18px rgba(30,60,140,.3)}
+  .lz-cc svg{width:26px;height:26px;color:#1b5fd3}.lz-cc b{font-size:18px}.lz-cc p{margin:0 0 12px;flex:1;font-size:14px;line-height:1.55;color:var(--lz-ink2)}
+  .lz-view[data-view="home"] .lz-hero{margin-top:-66px}
+  @media (max-width:1023px){.lz-hgrid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:899px){.lz-fgrid{grid-template-columns:1fr;gap:28px;padding:22px}.lz-ccards{grid-template-columns:1fr}.lz-ftabs{border-radius:24px}}
+  @media (max-width:600px){.lz-hgrid{grid-template-columns:1fr}.lz-labels{grid-template-columns:1fr}.lz-pagehead{padding-top:30px}.lz-fsec{padding:10px 14px 70px}.lz-fgrid{padding:18px;border-radius:26px}}
+
+  /* ===== Halaman masuk / pemulihan: kartu dua kolom ===== */
+  .auth{display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}
+  .auth-shell{display:grid;grid-template-columns:1fr 1fr;width:min(1120px,100%);min-height:min(700px,calc(100vh - 44px));border-radius:34px;overflow:hidden;background:#fff;border:1px solid rgba(255,255,255,.9);box-shadow:0 40px 90px -30px rgba(30,70,160,.5)}
+  .auth .auth-brand{position:relative;overflow:hidden;padding:46px 48px;color:#fff;background:radial-gradient(70% 55% at 85% 100%,rgba(76,150,255,.55) 0,transparent 70%),linear-gradient(160deg,#0a1f4d 0%,#12409b 62%,#1b5fd3 100%)}
+  .auth .auth-brand h2{color:#fff;font-size:34px;line-height:1.12;letter-spacing:-.02em;max-width:400px;margin:16px 0 12px}
+  .auth .auth-sub{color:rgba(255,255,255,.82);font-size:15px;line-height:1.55;max-width:380px}
+  .auth .auth-brand .auth-logo{height:42px;width:auto;margin:0 0 26px;display:block}
+  .auth .auth-brand .auth-copy{margin:0;font-size:12px;color:rgba(255,255,255,.6)}
+  .auth-deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .auth-bc{position:relative;z-index:1}
+  .auth-points{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+  .auth-points li{display:flex;align-items:center;gap:12px;font-size:14px;color:rgba(255,255,255,.9)}
+  .auth-points i{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.18);flex-shrink:0}
+  .auth-pill{display:inline-block;padding:5px 13px;border-radius:999px;background:#e8f0ff;color:#1b5fd3;font-size:12px;font-weight:700}
+  .auth-pill.dark{background:rgba(255,255,255,.16);color:#fff}
+  .auth .auth-form{padding:44px 52px;background:#fff;align-items:center}
+  .auth .auth-card{max-width:400px;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+  .auth .lp-back{position:absolute;left:34px;top:26px}
+  .auth-h{margin:14px 0 6px;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.025em;color:#0d2150}
+  .auth-p{margin:0 0 22px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+  .lbl-row{display:flex;justify-content:space-between;align-items:baseline}
+  .auth-link{color:var(--brand);font-weight:600;font-size:13px}.auth-link:hover{text-decoration:underline}
+  .pw{position:relative}.pw .input{padding-right:92px}
+  .pw-t{position:absolute;right:0;top:0;bottom:0;padding:0 16px;border-left:1px solid var(--line);font-size:12.5px;font-weight:700;color:#0d2150;border-radius:0 12px 12px 0}.pw-t:hover{background:#f3f6fc}
+  .auth-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;padding:0}
+  .auth-steps li{padding:6px 12px;border-radius:999px;background:#eef2fa;color:#7a89ad;font-size:11.5px;font-weight:700}
+  .auth-steps li.on{background:#0d2150;color:#fff}.auth-steps li.done{background:#dff3ea;color:#17895c}
+  .auth-hint{margin:12px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+  .auth-sent{padding:16px 18px;border-radius:16px;background:#f1f6ff;border:1px solid #dbe6fa}.auth-sent b{display:block;font-size:15px;color:#0d2150}.auth-sent span{display:block;margin-top:4px;font:600 12.5px ui-monospace,Menlo,monospace;color:#1b5fd3;word-break:break-all}.auth-sent p{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+  @media (max-width:1023px){.auth{padding:12px;align-items:flex-start}.auth-shell{grid-template-columns:1fr;min-height:0;border-radius:26px}.auth .auth-brand{display:none}.auth .auth-form{padding:64px 22px 30px}.auth .lp-back{left:20px;top:20px}}
+
+  /* ===== Halaman Ajukan Uji Coba: dua kolom ===== */
+  #modalTrial.trial-wrap{padding:22px;overflow:auto;background:radial-gradient(55% 55% at 100% 0%,#e3d6ff 0,transparent 65%),radial-gradient(55% 60% at 100% 100%,#ffe0d6 0,transparent 66%),#eaf0fc}
+  .trial-shell{display:grid;grid-template-columns:.9fr 1.1fr;width:min(1120px,100%);max-height:calc(100vh - 44px);border-radius:34px;overflow:hidden;background:#fff;box-shadow:0 40px 90px -30px rgba(30,70,160,.5)}
+  .trial-shell .auth-brand{position:relative;overflow:hidden;padding:46px 44px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(70% 55% at 85% 100%,rgba(76,150,255,.55) 0,transparent 70%),linear-gradient(160deg,#0a1f4d 0%,#12409b 62%,#1b5fd3 100%)}
+  .trial-shell .auth-brand h2{color:#fff;font-size:32px;line-height:1.12;letter-spacing:-.02em;margin:16px 0 12px;max-width:380px}
+  .trial-shell .auth-sub{color:rgba(255,255,255,.82);font-size:15px;line-height:1.55;max-width:360px}
+  .trial-shell .auth-logo{height:42px;width:auto;margin:0 0 26px;display:block}
+  .trial-shell .auth-copy{margin:0;font-size:12px;color:rgba(255,255,255,.6)}
+  .trial-main{display:flex;flex-direction:column;min-height:0;overflow:auto;background:#fff}
+  .trial-main .modal-head{background:none;color:#0d2150;padding:30px 40px 0;border:0}
+  .trial-main .modal-head h3{font-size:26px;font-weight:800;letter-spacing:-.025em;color:#0d2150}
+  .trial-main .modal-head button{color:#7a89ad;border:1px solid var(--line);border-radius:999px;width:34px;height:34px;display:grid;place-items:center}
+  .trial-main #trialFormBox{padding:14px 40px 34px;overflow:visible}
+  .trial-main #trialDone{padding:60px 40px}
+  @media (max-width:899px){#modalTrial.trial-wrap{padding:12px;align-items:flex-start}.trial-shell{grid-template-columns:1fr;max-height:none;border-radius:26px}.trial-shell .auth-brand{display:none}.trial-main .modal-head{padding:22px 20px 0}.trial-main #trialFormBox{padding:12px 20px 26px}}
+
+  /* ===== Landing v5: satu halaman, klik menu otomatis menggulir ===== */
+  .lz-view{display:block;animation:none;scroll-margin-top:84px}
+  .lz-view:target{animation:none}
+  .lz-ftw{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 34px;max-width:100%}
+  .lz-ftw .lz-ftabs{margin:0;flex:0 1 auto;min-width:0;width:auto}
+  .lz-fa{flex-shrink:0;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #dbe5f7;color:var(--lz-ink);box-shadow:0 6px 16px rgba(30,60,140,.14);transition:transform .15s,opacity .15s}
+  .lz-fa:hover:not(:disabled){transform:scale(1.07)}.lz-fa:disabled{opacity:.35;cursor:default;box-shadow:none}.lz-fa svg{width:18px;height:18px}
+  .lz-ftw.noscroll .lz-fa{display:none}
+  .lz-rv.rv-done{opacity:1;transform:none;transition:transform .18s ease,box-shadow .18s ease,background .15s ease}
+  .lz-hero{padding-bottom:30px}
+  @media (max-width:600px){.lz-fa{width:36px;height:36px}.lz-ftw{gap:6px}}
+
+  /* ---- panel kiri: pola titik biru gradasi seperti halaman depan ---- */
+  .auth .auth-brand,.trial-shell .auth-brand{color:#0d2150;background:linear-gradient(180deg,#e3edfd 0,#eef4fe 55%,#f7faff 100%)}
+  .auth .auth-brand h2,.trial-shell .auth-brand h2{color:#0d2150}
+  .auth .auth-sub,.trial-shell .auth-sub{color:#4a5a82}
+  .auth .auth-brand .auth-copy,.trial-shell .auth-brand .auth-copy{color:#7a89ad;position:relative;z-index:1}
+  .auth .auth-brand .auth-logo,.trial-shell .auth-brand .auth-logo{height:46px}
+  .auth-brand .lz-dots{z-index:0}.auth-brand .lz-glow{z-index:0;bottom:-30%}
+  .auth-points li{color:#314267}.auth-points i{background:#1b5fd3;box-shadow:0 0 0 5px rgba(27,95,211,.14)}
+
+  /* ---- v6: pola titik sepanjang halaman landing ---- */
+  #landing.lz main{position:relative}
+  #landing.lz main::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle,rgba(42,120,214,.30) 2.4px,transparent 3.2px) 0 0/22px 22px;-webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.55) 9%,transparent 26%,transparent 74%,rgba(0,0,0,.55) 91%,#000 100%);mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.55) 9%,transparent 26%,transparent 74%,rgba(0,0,0,.55) 91%,#000 100%)}
+  #landing.lz main>*{position:relative;z-index:1}
+  #landing.lz .lz-hero>.lz-dots{display:none}
+  .lz-sec.alt{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.12))}
+  /* ---- v7: kembali ke kartu, tepi dibuat jelas ---- */
+  .auth-brand .auth-pill{background:none;border:0;box-shadow:none;padding:0;font-size:13px;font-weight:700;letter-spacing:.01em;color:#1b5fd3}
+  .auth{background:radial-gradient(60% 60% at 0% 0%,#c9dcff 0,transparent 65%),radial-gradient(55% 60% at 100% 100%,#d9ccff 0,transparent 66%),#dbe6fa}
+  #modalTrial.trial-wrap{background:radial-gradient(60% 60% at 0% 0%,#c9dcff 0,transparent 65%),radial-gradient(55% 60% at 100% 100%,#d9ccff 0,transparent 66%),#dbe6fa}
+  .auth-shell,.trial-shell{border:1px solid #bfd0ee;box-shadow:0 0 0 6px rgba(255,255,255,.55),0 40px 90px -28px rgba(30,70,160,.55)}
 </style>
 </head>
 <body class="booting">
@@ -743,44 +877,23 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
 <!-- PUBLIC LANDING -->
 <div id="landing" class="hidden lz">
   <div class="lz-nav-wrap"><header class="lz-nav" id="lzNav">
-    <a class="lz-logo" data-act="lpGo" data-id="lp-top" aria-label="Amasys"><img class="logo-img" data-logo="horiz" alt="Amasys" height="34"><span id="lpBrand" class="sr">Amasys</span></a>
-    <nav class="lz-links" aria-label="Main">
-      <button class="lz-l" id="lzProdBtn" data-lz="mega" aria-expanded="false" aria-controls="lzMega"><span>Product</span><i data-lucide="chevron-down"></i></button>
-      <button class="lz-l" data-act="lpGo" data-id="lp-tickets">GA requests</button>
-      <button class="lz-l" data-act="lpGo" data-id="lp-packages">Packages</button>
-      <button class="lz-l" data-act="lpGo" data-id="lp-faq">FAQ</button>
-    </nav>
+    <a class="lz-logo" data-lz="go" data-t="lp-top" role="button" tabindex="0" aria-label="Amasys"><img class="logo-img" data-logo="horiz" alt="Amasys" height="34"><span id="lpBrand" class="sr">Amasys</span></a>
+    <nav class="lz-links" aria-label="Main"><button class="lz-l" data-lz="go" data-t="lp-fitur" data-v="fitur">Features</button><button class="lz-l" data-lz="go" data-t="lp-paket" data-v="paket">Packages</button><button class="lz-l" data-lz="go" data-t="lp-faq" data-v="faq">FAQ</button><button class="lz-l" data-lz="go" data-t="lp-hubungi" data-v="hubungi">Contact us</button></nav>
     <div class="lz-nav-r">
       <div class="lang"><button data-act="setLang" data-id="id">ID</button><button data-act="setLang" data-id="en">EN</button></div>
       <button class="lz-btn ghost lz-signin" data-act="lpLogin">Sign in</button>
       <button class="lz-btn dark lz-trial" data-act="lpCta" data-id="trial">Try free for 14 days</button>
       <button class="lz-burger" data-lz="burger" aria-label="Menu" aria-expanded="false"><i data-lucide="menu"></i></button>
     </div>
-    <div class="lz-mega" id="lzMega" hidden>
-      <div class="lz-mega-l">
-        <button class="lz-mi on" data-lz="mi" data-i="0" data-act="lpGo" data-id="lp-features"><span class="n">01</span><div><b>Assets &amp; QR</b><small>One record per unit. Scan the QR label to open it in the field.</small></div></button>
-        <button class="lz-mi" data-lz="mi" data-i="1" data-act="lpGo" data-id="lp-features"><span class="n">02</span><div><b>Maintenance</b><small>Recurring schedules, service history and monthly cost.</small></div></button>
-        <button class="lz-mi" data-lz="mi" data-i="2" data-act="lpGo" data-id="lp-features"><span class="n">03</span><div><b>Transfers &amp; handover</b><small>Branch moves and handover letters (BAST) with a paper trail.</small></div></button>
-        <button class="lz-mi" data-lz="mi" data-i="3" data-act="lpGo" data-id="lp-tickets"><span class="n">04</span><div><b>GA requests</b><small>Colleagues send requests through a link, no login needed.</small></div></button>
-      </div>
-      <div class="lz-mega-r" aria-hidden="true">
-        <div class="lz-mp on"><div class="lp-qr lz-mqr"></div><span class="lz-mtag">AST-JKT-AC-001</span></div>
-        <div class="lz-mp"><div class="lz-mrow"><i class="c-warn">Due in 6d</i><span>AC Lobby</span></div><div class="lz-mrow"><i class="c-ok">Done</i><span>Genset 20 kVA</span></div><div class="lz-mrow"><i class="c-mute">In 35d</i><span>Laptop</span></div></div>
-        <div class="lz-mp"><div class="lz-mdoc"><b>BAST</b><span></span><span></span><span class="s"></span></div></div>
-        <div class="lz-mp"><div class="lz-mrow"><i class="c-new">New</i><span>GA-2612-004</span></div><div class="lz-mrow"><i class="c-warn">In progress</i><span>GA-2612-003</span></div></div>
-      </div>
-    </div>
   </header>
-  <div class="lz-sheet" id="lzSheet" hidden>
-    <button data-act="lpGo" data-id="lp-features" data-lz="close">Product</button><button data-act="lpGo" data-id="lp-tickets" data-lz="close">GA requests</button><button data-act="lpGo" data-id="lp-packages" data-lz="close">Packages</button><button data-act="lpGo" data-id="lp-faq" data-lz="close">FAQ</button><button data-act="lpLogin">Sign in</button>
-  </div></div>
-
+  <div class="lz-sheet" id="lzSheet" hidden><button data-lz="go" data-t="lp-fitur">Features</button><button data-lz="go" data-t="lp-paket">Packages</button><button data-lz="go" data-t="lp-faq">FAQ</button><button data-lz="go" data-t="lp-hubungi">Contact us</button><button data-act="lpLogin" data-lz="close">Sign in</button></div></div>
+<main>
   <section id="lp-top" class="lz-hero"><div class="lz-dots" aria-hidden="true"></div><span class="lz-glow" aria-hidden="true"></span>
     <div class="lz-hero-in">
-      <button class="lz-news" data-act="lpGo" data-id="lp-tickets"><b>New</b><span>GA requests through a link, no login needed</span><i data-lucide="arrow-right"></i></button>
+      <button class="lz-news" data-lz="go" data-t="lp-fitur" data-f="10"><b>New</b><span>Service requests through a link, no login needed</span><i data-lucide="arrow-right"></i></button>
       <h1>Every asset on record. Every service on schedule.</h1>
       <p class="lz-lead">Amasys keeps your company's assets, maintenance and handover letters in one place, with QR labels your team can scan from a phone.</p>
-      <div class="lz-cta"><button class="lz-btn dark big" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light big" data-act="lpGo" data-id="lp-features">See all features</button></div>
+      <div class="lz-cta"><button class="lz-btn dark big" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light big" data-lz="go" data-t="lp-fitur">See all features</button></div>
       <p class="lz-note">All features are open during the trial.</p>
     </div>
 
@@ -789,98 +902,17 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <div class="lz-tile"><div class="lz-tile-in"><div class="lp-qr"></div></div></div>
       <div class="lz-chip c1"><i data-lucide="calendar-clock"></i><div><b>AC Lobby</b><small>Service due in 3 days</small></div></div>
       <div class="lz-chip c2"><i data-lucide="check-circle-2"></i><div><b>LOG-014 completed</b><small>Branch transfer</small></div></div>
-      <div class="lz-chip c3"><i data-lucide="ticket"></i><div><b>New request</b><small>GA-2612-004</small></div></div>
-      <div class="lz-chip c4"><i data-lucide="map-pin"></i><div><b>Asset moved</b><small>Jakarta → Depok</small></div></div>
+      <div class="lz-chip c3"><i data-lucide="ticket"></i><div><b>New request</b><small>REQ-2612-004</small></div></div>
+      <div class="lz-chip c4"><i data-lucide="clipboard-check"></i><div><b>Stock opname</b><small>78% counted</small></div></div>
     </div>
     <p class="lz-sample">Sample data for illustration</p>
 
-    <div class="lz-tabs" role="tablist" aria-label="How it works">
-      <button class="lz-tab on" role="tab" data-lz="tab" data-i="0"><span class="n">01</span>Record</button>
-      <button class="lz-tab" role="tab" data-lz="tab" data-i="1"><span class="n">02</span>Schedule</button>
-      <button class="lz-tab" role="tab" data-lz="tab" data-i="2"><span class="n">03</span>Hand over</button>
-      <button class="lz-tab" role="tab" data-lz="tab" data-i="3"><span class="n">04</span>Track</button>
-    </div>
-
-    <div class="lz-win" id="lp-features-peek">
-      <div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div>
-      <div class="lz-pane on" data-p="0">
-        <div class="lz-tool"><span class="lz-search"><i data-lucide="search"></i>Search name, code, PIC…</span><span class="lz-pill">Jakarta</span><span class="lz-pill">All status</span></div>
-        <table class="lz-tbl"><thead><tr><th>Code</th><th>Asset</th><th class="lz-hm">Branch</th><th>Status</th></tr></thead><tbody>
-          <tr><td><code>AST-JKT-AC-001</code></td><td>AC Daikin 2.5 PK</td><td class="lz-hm">Jakarta Pusat</td><td><i class="c-ok">Active</i></td></tr>
-          <tr><td><code>AST-BDG-EL-004</code></td><td>Genset 20 kVA</td><td class="lz-hm">Bandung</td><td><i class="c-warn">Under repair</i></td></tr>
-          <tr><td><code>AST-JKT-IT-017</code></td><td>Laptop Lenovo T14</td><td class="lz-hm">Jakarta Barat</td><td><i class="c-ok">Active</i></td></tr>
-          <tr><td><code>AST-DPK-FUR-022</code></td><td>Meeting table 8 seat</td><td class="lz-hm">Depok</td><td><i class="c-info">In transit</i></td></tr>
-        </tbody></table>
-      </div>
-      <div class="lz-pane" data-p="1">
-        <div class="lz-sched"><div><b>AC Daikin 2.5 PK</b><small>Jakarta Pusat, every 3 months</small></div><i class="c-warn">Due in 6d</i></div>
-        <div class="lz-sched"><div><b>Genset 20 kVA</b><small>Bandung, every 6 months</small></div><i class="c-bad">Overdue 2d</i></div>
-        <div class="lz-sched"><div><b>Laptop Lenovo T14</b><small>Jakarta Barat, every 6 months</small></div><i class="c-mute">In 35d</i></div>
-        <div class="lz-sched"><div><b>Water pump</b><small>Depok, every year</small></div><i class="c-mute">In 112d</i></div>
-      </div>
-      <div class="lz-pane" data-p="2">
-        <div class="lz-doc"><div class="lz-doc-h"><b>Handover letter (BAST)</b><code>BAST-2612-007</code></div>
-          <div class="lz-doc-g"><div><small>From</small><b>General Affairs</b></div><div><small>To</small><b>Rina, Marketing</b></div></div>
-          <div class="lz-sched" style="padding:10px 0"><div><b>Laptop Lenovo T14</b><small>AST-JKT-IT-017</small></div><i class="c-ok">1 unit</i></div>
-          <div class="lz-sched" style="padding:10px 0"><div><b>Monitor Dell 24"</b><small>AST-JKT-IT-018</small></div><i class="c-ok">1 unit</i></div>
-          <div class="lz-sign"><span>Handed over by</span><span>Received by</span></div></div>
-      </div>
-      <div class="lz-pane" data-p="3">
-        <div class="lz-kpis"><div><small>Total units</small><b>248</b></div><div><small>Active</small><b>231</b></div><div><small>Service due</small><b>9</b></div><div><small>In repair</small><b>3</b></div></div>
-        <svg class="lz-chart" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lzg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a78d6" stop-opacity=".35"/><stop offset="1" stop-color="#2a78d6" stop-opacity="0"/></linearGradient></defs><path d="M0 120C50 110 80 90 120 96S190 120 240 80 320 30 370 60 450 110 500 70 570 40 600 50V150H0Z" fill="url(#lzg)"/><path d="M0 120C50 110 80 90 120 96S190 120 240 80 320 30 370 60 450 110 500 70 570 40 600 50" fill="none" stroke="#1b5fd3" stroke-width="3" stroke-linecap="round"/></svg>
-        <p class="lz-cap">Maintenance cost per month</p>
-      </div>
-    </div>
   </section>
 
-  <section id="lp-features" class="lz-sec"><div class="lz-wrap lz-two">
-    <div class="lz-rv">
-      <h2>Amasys covers the whole life of an asset.</h2>
-      <div class="lz-acc" id="lzAcc">
-        <div class="lz-ai on"><button data-lz="acc" data-i="0" aria-expanded="true"><span class="n">01</span><b>Record</b><i data-lucide="plus"></i></button><div class="lz-ab"><div><p>Give every unit its own record: code, category, branch, room, PIC, warranty and a condition photo. Print the QR label and scan it from a phone to open the record on the spot.</p><button class="lz-more" data-act="lpGo" data-id="lp-more">See more features <i data-lucide="arrow-right"></i></button></div></div></div>
-        <div class="lz-ai"><button data-lz="acc" data-i="1" aria-expanded="false"><span class="n">02</span><b>Schedule</b><i data-lucide="plus"></i></button><div class="lz-ab"><div><p>Set a service cycle per asset. The dashboard shows what is due or overdue, and you log each completed service with its cost and notes.</p></div></div></div>
-        <div class="lz-ai"><button data-lz="acc" data-i="2" aria-expanded="false"><span class="n">03</span><b>Hand over</b><i data-lucide="plus"></i></button><div class="lz-ab"><div><p>Move assets between branches, rooms or people and print a handover letter (BAST) with several items in one document.</p></div></div></div>
-        <div class="lz-ai"><button data-lz="acc" data-i="3" aria-expanded="false"><span class="n">04</span><b>Track</b><i data-lucide="plus"></i></button><div class="lz-ab"><div><p>See total units, what needs attention and the maintenance cost per month. Every change is kept in the history, and assets that are sold or written off leave the active count.</p></div></div></div>
-      </div>
-    </div>
-    <div class="lz-orbit lz-rv" aria-hidden="true">
-      <svg viewBox="0 0 400 400"><circle class="ring" cx="200" cy="200" r="150"/><circle class="ring r2" cx="200" cy="200" r="178"/></svg>
-      <div class="lz-otile"><div class="lp-qr"></div></div>
-      <span class="lz-ol o0 on">Record</span><span class="lz-ol o1">Schedule</span><span class="lz-ol o2">Hand over</span><span class="lz-ol o3">Track</span>
-    </div>
-  </div></section>
-
-  <section id="lp-tickets" class="lz-sec alt"><div class="lz-wrap lz-two rev">
-    <div class="lz-rv">
-      <span class="lz-eyebrow">GA requests</span>
-      <h2>Let colleagues send requests without an account.</h2>
-      <p class="lz-p">Share one link. Anyone with it can describe the problem, add a photo and send it. The request lands in your Amasys, where you set the status and leave a reply. They can check progress later with their ticket number.</p>
-      <ul class="lz-ul"><li><i data-lucide="check"></i><span>No login for the person asking</span></li><li><i data-lucide="check"></i><span>New, In progress, Done or Rejected, with your reply</span></li><li><i data-lucide="check"></i><span>Available in the Business and Enterprise packages</span></li></ul>
-    </div>
-    <div class="lz-phone lz-rv"><div class="lz-phone-in">
-      <small>Request form</small>
-      <div class="lz-f"><span>Name</span><div>Rina</div></div>
-      <div class="lz-f"><span>Category</span><div>Air conditioner</div></div>
-      <div class="lz-f"><span>Title</span><div>AC in meeting room is leaking</div></div>
-      <div class="lz-send">Send request</div>
-      <div class="lz-ticket"><div><b>GA-2612-004</b><small>Status</small></div><i class="c-warn">In progress</i></div>
-      <em class="lz-sample2">Sample data</em>
-    </div></div>
-  </div></section>
-
-  <section id="lp-more" class="lz-sec"><div class="lz-wrap">
-    <h2 class="lz-h2c lz-rv">Everything else a GA team needs.</h2>
-    <p class="lz-sub lz-rv">The features below come with the packages.</p>
-    <div class="lz-bento">
-      <div class="lz-bc lz-rv"><i data-lucide="scan-line"></i><h3>Scan from your phone</h3><p>Open an asset record by scanning its QR label with the phone camera.</p></div>
-      <div class="lz-bc lz-rv"><i data-lucide="clipboard-check"></i><h3>Stock opname</h3><p>Count assets branch by branch and see which ones are missing or differ.</p></div>
-      <div class="lz-bc lz-rv"><i data-lucide="trending-down"></i><h3>Depreciation</h3><p>Track the book value of each asset over its useful life.</p></div>
-      <div class="lz-bc lz-rv"><i data-lucide="calendar-clock"></i><h3>Subscriptions &amp; legal</h3><p>Keep domains, licenses and permits with their due dates in one list.</p></div>
-      <div class="lz-bc lz-rv"><i data-lucide="file-spreadsheet"></i><h3>Excel &amp; PDF</h3><p>Import your existing list from Excel and export reports to Excel or PDF.</p></div>
-      <div class="lz-bc lz-rv"><i data-lucide="users"></i><h3>Roles &amp; permissions</h3><p>Decide who can view, edit or delete, and who can see prices.</p></div>
-    </div>
-  </div></section>
-
+<div class="lz-view" id="lp-fitur" data-view="fitur">
+  <section class="lz-pagehead"><span class="lz-eyebrow">Features</span><h1>Everything Amasys can do.</h1><p class="lz-sub">Choose a feature below. Each one shows how it works.</p></section>
+  <section class="lz-fsec"><div class="lz-wrap"><div class="lz-ftw"><button class="lz-fa prev" data-lz="fa" data-d="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div class="lz-ftabs" role="tablist" aria-label="Features"><button class="lz-ft on" role="tab" data-lz="ft" data-i="0" aria-selected="true"><i data-lucide="layout-dashboard"></i>Dashboard</button><button class="lz-ft" role="tab" data-lz="ft" data-i="1" aria-selected="false"><i data-lucide="package"></i>Assets</button><button class="lz-ft" role="tab" data-lz="ft" data-i="2" aria-selected="false"><i data-lucide="qr-code"></i>QR labels & scan</button><button class="lz-ft" role="tab" data-lz="ft" data-i="3" aria-selected="false"><i data-lucide="wrench"></i>Maintenance</button><button class="lz-ft" role="tab" data-lz="ft" data-i="4" aria-selected="false"><i data-lucide="arrow-left-right"></i>Transfers</button><button class="lz-ft" role="tab" data-lz="ft" data-i="5" aria-selected="false"><i data-lucide="archive-x"></i>Disposal & sale</button><button class="lz-ft" role="tab" data-lz="ft" data-i="6" aria-selected="false"><i data-lucide="file-signature"></i>Handover letters</button><button class="lz-ft" role="tab" data-lz="ft" data-i="7" aria-selected="false"><i data-lucide="clipboard-check"></i>Stock opname</button><button class="lz-ft" role="tab" data-lz="ft" data-i="8" aria-selected="false"><i data-lucide="trending-down"></i>Depreciation</button><button class="lz-ft" role="tab" data-lz="ft" data-i="9" aria-selected="false"><i data-lucide="calendar-clock"></i>Subscriptions & legal</button><button class="lz-ft" role="tab" data-lz="ft" data-i="10" aria-selected="false"><i data-lucide="ticket"></i>Service requests</button><button class="lz-ft" role="tab" data-lz="ft" data-i="11" aria-selected="false"><i data-lucide="file-spreadsheet"></i>Import, export & backup</button><button class="lz-ft" role="tab" data-lz="ft" data-i="12" aria-selected="false"><i data-lucide="shield-check"></i>Access, audit & security</button></div><button class="lz-fa next" data-lz="fa" data-d="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="lz-fpanels"><div class="lz-fp on" data-i="0" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">All packages</span><h2>See the whole picture the moment you sign in.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Total units, active assets and assets under maintenance</span></li><li><i data-lucide="check"></i><span>Maintenance cost per month in a chart</span></li><li><i data-lucide="check"></i><span>Services and renewals that are due or overdue</span></li><li><i data-lucide="check"></i><span>Recent activity, so you know what changed</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-kpis"><div><small>Total units</small><b>248</b></div><div><small>Active</small><b>231</b></div><div><small>Service due</small><b>9</b></div><div><small>In repair</small><b>3</b></div></div><svg class="lz-chart" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lzg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a78d6" stop-opacity=".35"/><stop offset="1" stop-color="#2a78d6" stop-opacity="0"/></linearGradient></defs><path d="M0 120C50 110 80 90 120 96S190 120 240 80 320 30 370 60 450 110 500 70 570 40 600 50V150H0Z" fill="url(#lzg2)"/><path d="M0 120C50 110 80 90 120 96S190 120 240 80 320 30 370 60 450 110 500 70 570 40 600 50" fill="none" stroke="#1b5fd3" stroke-width="3" stroke-linecap="round"/></svg><p class="lz-cap">Maintenance cost per month</p></div></div></div></div></div><div class="lz-fp" data-i="1" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">All packages</span><h2>One record for every unit.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Code, category, branch, room, PIC, warranty and notes</span></li><li><i data-lucide="check"></i><span>Your own asset code format (for example AST-JKT-AC-001)</span></li><li><i data-lucide="check"></i><span>Branches, categories and divisions you manage yourself</span></li><li><i data-lucide="check"></i><span>Condition photos and attachments (Enterprise package)</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><table class="lz-tbl"><thead><tr><th>Code</th><th>Asset</th><th class="lz-hm">Branch</th><th>Status</th></tr></thead><tbody><tr><td><code>AST-JKT-AC-001</code></td><td>AC Daikin 2.5 PK</td><td class="lz-hm">Jakarta Pusat</td><td><i class="c-ok">Active</i></td></tr><tr><td><code>AST-BDG-EL-004</code></td><td>Genset 20 kVA</td><td class="lz-hm">Bandung</td><td><i class="c-warn">Under repair</i></td></tr><tr><td><code>AST-JKT-IT-017</code></td><td>Laptop Lenovo T14</td><td class="lz-hm">Jakarta Barat</td><td><i class="c-ok">Active</i></td></tr><tr><td><code>AST-DPK-FUR-022</code></td><td>Meeting table 8 seat</td><td class="lz-hm">Depok</td><td><i class="c-info">In transit</i></td></tr></tbody></table></div></div></div></div></div><div class="lz-fp" data-i="2" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">Business and above</span><h2>Print a label, scan it, and the record opens.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Print labels as a PDF in several sizes or your own size</span></li><li><i data-lucide="check"></i><span>A4 sheets with cut lines, or one label per page for a label printer</span></li><li><i data-lucide="check"></i><span>Scan with the phone camera to open the asset in the field</span></li><li><i data-lucide="check"></i><span>Look up an asset by typing its code if the camera is not available</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-labels"><div class="lz-label"><div class="lp-qr"></div><div><b>AC Daikin 2.5 PK</b><code>AST-JKT-AC-001</code><small>Jakarta Pusat</small></div></div><div class="lz-label"><div class="lp-qr"></div><div><b>Laptop Lenovo T14</b><code>AST-JKT-IT-017</code><small>Jakarta Barat</small></div></div></div><p class="lz-cap">Label sizes: 5 × 3 cm, 3 × 3 cm, 7 × 4 cm or your own size</p></div></div></div></div></div><div class="lz-fp" data-i="3" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">All packages</span><h2>Know what is due before it breaks.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>A service cycle per asset: every few months or every year</span></li><li><i data-lucide="check"></i><span>The dashboard shows what is due soon or overdue</span></li><li><i data-lucide="check"></i><span>Every service is logged with its date, cost and notes</span></li><li><i data-lucide="check"></i><span>Service history stays on each asset record</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-sched"><div><b>AC Daikin 2.5 PK</b><small>Jakarta Pusat, every 3 months</small></div><i class="c-warn">Due in 6d</i></div><div class="lz-sched"><div><b>Genset 20 kVA</b><small>Bandung, every 6 months</small></div><i class="c-bad">Overdue 2d</i></div><div class="lz-sched"><div><b>Laptop Lenovo T14</b><small>Jakarta Barat, every 6 months</small></div><i class="c-mute">In 35d</i></div><div class="lz-sched"><div><b>Water pump</b><small>Depok, every year</small></div><i class="c-mute">In 112d</i></div></div></div></div></div></div><div class="lz-fp" data-i="4" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">All packages</span><h2>Move assets and keep the trail.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Move assets between branches, rooms or people</span></li><li><i data-lucide="check"></i><span>Each move is a log you can complete, so the asset record follows automatically</span></li><li><i data-lucide="check"></i><span>Full history of where an asset has been</span></li><li><i data-lucide="check"></i><span>Search and filter all logs in one list</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-sched"><div><b>LOG-014 · AC Lobby</b><small>Jakarta → Depok</small></div><i class="c-ok">Completed</i></div><div class="lz-sched"><div><b>LOG-015 · Laptop Lenovo T14</b><small>Rina, Marketing → Budi, Finance</small></div><i class="c-warn">Pending</i></div><div class="lz-sched"><div><b>LOG-016 · Meeting table 8 seat</b><small>Room 2 → Room 5</small></div><i class="c-ok">Completed</i></div></div></div></div></div></div><div class="lz-fp" data-i="5" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">All packages</span><h2>Retire assets without losing their history.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Record assets that are written off, beyond repair or sold</span></li><li><i data-lucide="check"></i><span>Disposed and sold assets leave the active count</span></li><li><i data-lucide="check"></i><span>The record, photos and history stay available</span></li><li><i data-lucide="check"></i><span>Disposal reports as a document (Enterprise package)</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-sched"><div><b>Printer Epson L3110</b><small>Written off, beyond repair</small></div><i class="c-mute">Disposed</i></div><div class="lz-sched"><div><b>Mobil Avanza 2016</b><small>Sold to a buyer</small></div><i class="c-ok">Sold</i></div><div class="lz-sched"><div><b>Monitor Dell 19"</b><small>Waiting for write-off</small></div><i class="c-warn">Pending</i></div><p class="lz-cap">Sold and written-off assets leave the active count.</p></div></div></div></div></div><div class="lz-fp" data-i="6" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">Enterprise package</span><h2>Print the handover letter with several items at once.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Handover letters (BAST) and return letters as PDF</span></li><li><i data-lucide="check"></i><span>Several items in one document</span></li><li><i data-lucide="check"></i><span>Delivery notes and other administrative forms</span></li><li><i data-lucide="check"></i><span>A template with your logo, letter number format and signature lines</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-doc"><div class="lz-doc-h"><b>Handover letter (BAST)</b><code>BAST-2612-007</code></div><div class="lz-doc-g"><div><small>From</small><b>Operations</b></div><div><small>To</small><b>Rina, Marketing</b></div></div><div class="lz-sched" style="padding:10px 0"><div><b>Laptop Lenovo T14</b><small>AST-JKT-IT-017</small></div><i class="c-ok">1 unit</i></div><div class="lz-sched" style="padding:10px 0"><div><b>Monitor Dell 24"</b><small>AST-JKT-IT-018</small></div><i class="c-ok">1 unit</i></div><div class="lz-sign"><span>Handed over by</span><span>Received by</span></div></div></div></div></div></div></div><div class="lz-fp" data-i="7" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">Business and above</span><h2>Count what you have and compare it with the system.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Start a count for all branches or just one</span></li><li><i data-lucide="check"></i><span>Scan or type codes, and see progress as you go</span></li><li><i data-lucide="check"></i><span>Missing assets, and assets found in another branch, are flagged</span></li><li><i data-lucide="check"></i><span>Export the result to Excel</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-prog"><div class="lz-prog-h"><b>Stock opname Q4 · Jakarta</b><span>78%</span></div><div class="lz-bar"><i style="width:78%"></i></div></div><div class="lz-kpis"><div><small>Found</small><b>212</b></div><div><small>Not scanned yet</small><b>48</b></div><div><small>Missing</small><b>3</b></div><div><small>Other branch</small><b>2</b></div></div></div></div></div></div></div><div class="lz-fp" data-i="8" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">Business and above</span><h2>See what each asset is worth today.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Book value of each asset over its useful life</span></li><li><i data-lucide="check"></i><span>Set the useful life and the method that fits your accounting</span></li><li><i data-lucide="check"></i><span>Total asset value on the dashboard, for roles allowed to see prices</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-sched"><div><b>Laptop Lenovo T14</b><small>Book value, 3 year life</small></div><i class="c-info">Rp 9.800.000</i></div><div class="lz-sched"><div><b>AC Daikin 2.5 PK</b><small>Book value, 8 year life</small></div><i class="c-info">Rp 4.150.000</i></div><div class="lz-sched"><div><b>Genset 20 kVA</b><small>Book value, 10 year life</small></div><i class="c-info">Rp 38.500.000</i></div></div></div></div></div></div><div class="lz-fp" data-i="9" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">Business and above</span><h2>Never miss a renewal date.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Keep domains, licenses and permits in one list</span></li><li><i data-lucide="check"></i><span>Each item has a due date and shows how many days are left</span></li><li><i data-lucide="check"></i><span>Renewals that are close appear on the dashboard</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-sched"><div><b>Company domain</b><small>Renews yearly</small></div><i class="c-warn">In 21d</i></div><div class="lz-sched"><div><b>Office software license</b><small>Renews yearly</small></div><i class="c-mute">In 45d</i></div><div class="lz-sched"><div><b>Business permit</b><small>Valid for 5 years</small></div><i class="c-mute">In 112d</i></div></div></div></div></div></div><div class="lz-fp" data-i="10" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">Business and above</span><h2>Let colleagues send requests without an account.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Share one link, no login for the person asking</span></li><li><i data-lucide="check"></i><span>They describe the problem, add a photo and send it</span></li><li><i data-lucide="check"></i><span>You set the status (New, In progress, Done, Rejected) and reply</span></li><li><i data-lucide="check"></i><span>They check progress later with their ticket number</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-phone"><div class="lz-phone-in"><small>Request form</small><div class="lz-f"><span>Name</span><div>Rina</div></div><div class="lz-f"><span>Category</span><div>Air conditioner</div></div><div class="lz-f"><span>Title</span><div>AC in meeting room is leaking</div></div><div class="lz-send">Send request</div><div class="lz-ticket"><div><b>REQ-2612-004</b><small>Status</small></div><i class="c-warn">In progress</i></div><em class="lz-sample2">Sample data</em></div></div></div></div></div><div class="lz-fp" data-i="11" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">All packages</span><h2>Bring your data in, take it out whenever you want.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Import your existing list from Excel or CSV with a ready template</span></li><li><i data-lucide="check"></i><span>Rows that need fixing are flagged before saving</span></li><li><i data-lucide="check"></i><span>Export the asset list to Excel or PDF</span></li><li><i data-lucide="check"></i><span>Back up all your data as one file and restore it</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-files"><div><i data-lucide="file-spreadsheet"></i><b>daftar-aset.xlsx</b><small>120 rows read, 3 need fixing</small></div></div><div class="lz-chips"><span>Import from Excel / CSV</span><span>Export to Excel</span><span>Export to PDF</span><span>Back up all data</span></div></div></div></div></div></div><div class="lz-fp" data-i="12" role="tabpanel"><div class="lz-fgrid"><div><span class="lz-eyebrow">All packages</span><h2>Everyone sees only what they should.</h2><ul class="lz-ul"><li><i data-lucide="check"></i><span>Super Admin, Staff and Viewer roles with permissions you can adjust</span></li><li><i data-lucide="check"></i><span>Each company only sees its own data, enforced by database rules</span></li><li><i data-lucide="check"></i><span>Automatic sign-out after 8 hours without activity, and when the browser is closed</span></li><li><i data-lucide="check"></i><span>Audit trail of who changed what and when (Business and above), and a place to restore deleted records</span></li></ul><div class="lz-cta left"><button class="lz-btn dark" data-act="lpCta" data-id="trial">Try free for 14 days</button><button class="lz-btn light" data-lz="go" data-t="lp-paket">See packages</button></div></div><div class="lz-fmock"><div class="lz-win lz-fwin"><div class="lz-win-bar"><i></i><i></i><i></i><span>Amasys</span><em>Sample data</em></div><div class="lz-pane on" style="display:block"><div class="lz-roles"><div class="lz-role"><b>Super Admin</b><small>Everything, including delete and settings</small><i class="c-ok"></i></div><div class="lz-role"><b>Staff</b><small>Add and edit</small><i class="c-info"></i></div><div class="lz-role"><b>Viewer</b><small>View only</small><i class="c-mute"></i></div></div><p class="lz-cap">You choose what each role can see and do, including prices.</p></div></div></div></div></div></div></div></section>
+</div>
   <section class="lz-sec alt"><div class="lz-wrap">
     <h2 class="lz-h2c lz-rv">Built with the basics done properly.</h2>
     <div class="lz-trust">
@@ -890,7 +922,6 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <div class="lz-rv"><i data-lucide="key-round"></i><b>Secret keys stay on the server</b><p>The page only holds a public key. Admin keys never reach the browser.</p></div>
     </div>
   </div></section>
-
   <section class="lz-sec"><div class="lz-wrap">
     <h2 class="lz-h2c lz-rv">Start in three steps.</h2>
     <div class="lz-steps">
@@ -899,45 +930,47 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <div class="lz-rv"><span>3</span><b>Print the labels</b><p>Stick QR labels on your assets and start scanning.</p></div>
     </div>
   </div></section>
-
-  <section id="lp-packages" class="lz-sec alt"><div class="lz-wrap">
-    <h2 class="lz-h2c lz-rv">Choose the package that fits.</h2>
-    <p class="lz-sub lz-rv">Every new company starts with a 14-day trial where all features are open. Contact us for pricing.</p>
-    <div class="lz-plans">
-      <div class="lz-plan lz-rv"><h3>Basic</h3><p class="lim">Up to 300 assets and 10 users</p>
-        <ul class="lz-ul"><li><i data-lucide="check"></i><span>Assets, categories, branches and divisions</span></li><li><i data-lucide="check"></i><span>Maintenance and mutation logs</span></li><li><i data-lucide="check"></i><span>Role permissions</span></li><li><i data-lucide="check"></i><span>Your own asset code format</span></li><li><i data-lucide="check"></i><span>Excel import and export</span></li></ul>
-        <button class="lz-btn light wide" data-act="lpCta" data-id="Basic">Request Basic package</button></div>
-      <div class="lz-plan hi lz-rv"><span class="lz-badge">Most chosen</span><h3>Business</h3><p class="lim">Up to 1,000 assets and unlimited users</p>
-        <ul class="lz-ul"><li class="strong"><i data-lucide="check"></i><span>Everything in Basic</span></li><li><i data-lucide="check"></i><span>QR labels and scanning</span></li><li><i data-lucide="check"></i><span>Stock opname and depreciation</span></li><li><i data-lucide="check"></i><span>Audit trail</span></li><li><i data-lucide="check"></i><span>Subscriptions and legal documents</span></li><li><i data-lucide="check"></i><span>GA requests through a link</span></li></ul>
-        <button class="lz-btn dark wide" data-act="lpCta" data-id="Business">Request Business package</button></div>
-      <div class="lz-plan lz-rv"><h3>Enterprise</h3><p class="lim">Up to 2,000 assets and unlimited users</p>
-        <ul class="lz-ul"><li class="strong"><i data-lucide="check"></i><span>Everything in Business</span></li><li><i data-lucide="check"></i><span>Handover letters, delivery notes and disposal reports</span></li><li><i data-lucide="check"></i><span>Photos and attachments</span></li></ul>
-        <button class="lz-btn light wide" data-act="lpCta" data-id="Enterprise">Request Enterprise package</button></div>
-    </div>
-  </div></section>
-
-  <section id="lp-faq" class="lz-sec"><div class="lz-wrap lz-faqw">
-    <div class="lz-rv"><h2>Common questions</h2><p class="lz-p">Need more details? Contact us.</p></div>
-    <div class="lz-faq lz-rv">
-      <details><summary>Is our data separate from other companies?</summary><p>Yes. Each company account is isolated and can only be accessed by invited users.</p></details>
-      <details><summary>Can we use it on a phone?</summary><p>Yes. It opens in any modern browser and supports QR scanning through the phone camera.</p></details>
-      <details><summary>Can we bring our existing Excel list?</summary><p>Yes. Download the import template, adjust the columns, then upload. The system flags rows that need fixing.</p></details>
-      <details><summary>Can colleagues without an account send a GA request?</summary><p>Yes. In the Business and Enterprise packages you share a request link. Anyone with the link can send a request without logging in, and can check the status of their own ticket with its number.</p></details>
-      <details><summary>Who can see and change what?</summary><p>Super Admin, Staff and Viewer roles are available, with access permissions you can adjust.</p></details>
-      <details><summary>What happens when the trial ends?</summary><p>Your data stays safely stored and viewable, and can be edited again once your company package is activated.</p></details>
-    </div>
-  </div></section>
-
-  <section id="lp-contact" class="lz-end"><div class="lz-end-in lz-rv"><div class="lz-dots" aria-hidden="true"></div>
-    <h2>Know where every asset is and when it is due for service.</h2>
-    <p>Tell us how many assets and branches you manage, and we will set up a trial account for your company.</p>
-    <div class="lz-cta"><button class="lz-btn white big" id="lpContactBtn" data-act="lpCta" data-id="trial">Set up my company trial</button><button class="lz-btn ghostw big hidden" id="lpWaBtn" data-act="lpWa">Chat on WhatsApp</button></div>
-  </div></section>
+<div class="lz-view" id="lp-paket" data-view="paket">
+  <section class="lz-pagehead"><span class="lz-eyebrow">Packages</span><h1>Choose the package that fits.</h1><p class="lz-sub">Every new company starts with a 14-day trial where all features are open. Contact us for pricing.</p></section>
+  <section class="lz-sec" style="padding-top:20px"><div class="lz-wrap"><div class="lz-plans">
+      <div class="lz-plan"><h3>Basic</h3><p class="lim">Up to 300 assets and 10 users</p><ul class="lz-ul"><li><i data-lucide="check"></i><span>Assets, categories, branches and divisions</span></li><li><i data-lucide="check"></i><span>Maintenance and mutation logs</span></li><li><i data-lucide="check"></i><span>Role permissions</span></li><li><i data-lucide="check"></i><span>Your own asset code format</span></li><li><i data-lucide="check"></i><span>Excel import and export</span></li></ul><button class="lz-btn light wide" data-act="lpCta" data-id="Basic">Request Basic package</button></div>
+      <div class="lz-plan hi"><span class="lz-badge">Most chosen</span><h3>Business</h3><p class="lim">Up to 1,000 assets and unlimited users</p><ul class="lz-ul"><li class="strong"><i data-lucide="check"></i><span>Everything in Basic</span></li><li><i data-lucide="check"></i><span>QR labels and scanning</span></li><li><i data-lucide="check"></i><span>Stock opname and depreciation</span></li><li><i data-lucide="check"></i><span>Audit trail</span></li><li><i data-lucide="check"></i><span>Subscriptions and legal documents</span></li><li><i data-lucide="check"></i><span>Service requests through a link</span></li></ul><button class="lz-btn dark wide" data-act="lpCta" data-id="Business">Request Business package</button></div>
+      <div class="lz-plan"><h3>Enterprise</h3><p class="lim">Up to 2,000 assets and unlimited users</p><ul class="lz-ul"><li class="strong"><i data-lucide="check"></i><span>Everything in Business</span></li><li><i data-lucide="check"></i><span>Handover letters, delivery notes and disposal reports</span></li><li><i data-lucide="check"></i><span>Photos and attachments</span></li></ul><button class="lz-btn light wide" data-act="lpCta" data-id="Enterprise">Request Enterprise package</button></div>
+  </div>
+  <h2 class="lz-h2c" style="margin-top:56px">Compare features</h2>
+  <div class="lz-cmpw"><table class="lz-cmp"><thead><tr><th></th><th>Basic</th><th>Business</th><th>Enterprise</th></tr></thead><tbody><tr><th>Assets, maintenance, transfers and disposals</th><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>Dashboard, Excel import and export</th><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>Role permissions</th><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>Your own asset code format</th><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>QR labels and scanning</th><td><span class="lz-no">–</span></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>Stock opname</th><td><span class="lz-no">–</span></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>Depreciation</th><td><span class="lz-no">–</span></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>Audit trail</th><td><span class="lz-no">–</span></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>Subscriptions and legal documents</th><td><span class="lz-no">–</span></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>Service requests through a link</th><td><span class="lz-no">–</span></td><td><i data-lucide="check"></i></td><td><i data-lucide="check"></i></td></tr><tr><th>Handover letters and delivery notes</th><td><span class="lz-no">–</span></td><td><span class="lz-no">–</span></td><td><i data-lucide="check"></i></td></tr><tr><th>Photos and attachments</th><td><span class="lz-no">–</span></td><td><span class="lz-no">–</span></td><td><i data-lucide="check"></i></td></tr><tr class="lim"><th>Assets included</th><td>300</td><td>1.000</td><td>2.000</td></tr><tr class="lim"><th>Users included</th><td>10</td><td>Unlimited</td><td>Unlimited</td></tr></tbody></table></div></div></section>
+</div>
+<div class="lz-view" id="lp-faq" data-view="faq">
+  <section class="lz-pagehead"><span class="lz-eyebrow">FAQ</span><h1>Common questions</h1><p class="lz-sub">Need more details? Contact us.</p></section>
+  <section class="lz-sec" style="padding-top:20px"><div class="lz-wrap"><div class="lz-faq lz-faq1"><details><summary>Is our data separate from other companies?</summary><p>Yes. Each company account is isolated and can only be accessed by invited users.</p></details><details><summary>Can we use it on a phone?</summary><p>Yes. It opens in any modern browser and supports QR scanning through the phone camera.</p></details><details><summary>Can we bring our existing Excel list?</summary><p>Yes. Download the import template, adjust the columns, then upload. The system flags rows that need fixing.</p></details><details><summary>Can colleagues without an account send a request?</summary><p>Yes. In the Business and Enterprise packages you share a request link. Anyone with the link can send a request without logging in, and can check the status of their own ticket with its number.</p></details><details><summary>Who can see and change what?</summary><p>Super Admin, Staff and Viewer roles are available, with access permissions you can adjust.</p></details><details><summary>What happens when the trial ends?</summary><p>Your data stays safely stored and viewable, and can be edited again once your company package is activated.</p></details><details><summary>Do I need to install anything?</summary><p>No. Amasys runs in the browser. On a phone you can add it to the home screen.</p></details></div></div></section>
+</div>
+<div class="lz-view" id="lp-hubungi" data-view="hubungi">
+  <section class="lz-pagehead"><span class="lz-eyebrow">Contact us</span><h1>Let's set up your company.</h1><p class="lz-sub">Tell us how many assets and branches you manage, and we will set up a trial account for your company.</p></section>
+  <section class="lz-sec" style="padding-top:20px"><div class="lz-wrap"><div class="lz-ccards">
+    <div class="lz-cc"><i data-lucide="rocket"></i><b>Start a 14-day trial</b><p>All features are open during the trial.</p><button class="lz-btn dark" id="lpContactBtn" data-act="lpCta" data-id="trial">Request a trial</button></div>
+    <div class="lz-cc"><i data-lucide="message-circle"></i><b>Ask a question first</b><p>Not sure which package fits? Ask us before you decide.</p><button class="lz-btn light hidden" id="lpWaBtn" data-act="lpWa">Chat on WhatsApp</button><button class="lz-btn light" data-act="lpCta" data-id="trial">Send us a message</button></div>
+    <div class="lz-cc"><i data-lucide="log-in"></i><b>Already a customer?</b><p>Sign in to your company account.</p><button class="lz-btn light" data-act="lpLogin">Sign in</button></div>
+  </div></div></section>
+</div>
+</main>
   <footer class="lz-foot"><span>© 2026 Diwanur Al Rasail</span><span id="lpFootBrand"></span></footer>
 </div>
 
-<div id="modalTrial" class="modal fixed inset-0 bg-slate-900/60 flex items-center justify-center hidden p-4" style="z-index:95">
-  <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+<div id="modalTrial" class="modal fixed inset-0 flex items-center justify-center hidden trial-wrap" style="z-index:95">
+  <div class="trial-shell">
+    <div class="auth-brand wall">
+      <span class="lz-dots" aria-hidden="true"></span><span class="lz-glow" aria-hidden="true"></span>
+      <div aria-hidden="true"></div>
+      <div class="auth-bc">
+        <img class="logo-img auth-logo" data-logo="horiz" alt="Amasys">
+        <span class="auth-pill">14-day free trial</span>
+        <h2>Try every feature for 14 days.</h2>
+        <p class="auth-sub">Set up your company, add your assets and see if Amasys fits how you work.</p>
+        <ul class="auth-points"><li><i></i>All features are open during the trial</li><li><i></i>Bring your existing Excel list</li><li><i></i>Your data stays separate from other companies</li></ul>
+      </div>
+      <p class="auth-copy">© 2026 Diwanur Al Rasail</p>
+    </div>
+    <div class="trial-main">
     <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold">Start your 14-day free trial</h3>
       <button data-act="closeModal" data-id="modalTrial" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
     <div id="trialFormBox" class="p-5 overflow-y-auto grow space-y-3">
@@ -965,54 +998,79 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <p id="trDoneText" class="text-sm text-slate-500" style="margin:0 0 18px">Thank you. We will contact you to set up your trial account.</p>
       <button class="btn btn-primary" data-act="closeModal" data-id="modalTrial">Close</button>
     </div>
+    </div>
   </div>
 </div>
 
 <!-- AUTH GATE -->
 <div id="authGate" class="auth hidden">
-  <div class="auth-brand wall"><span class="wall-b b1"></span><span class="wall-b b2"></span>
+  <div class="auth-shell">
+  <div class="auth-brand wall">
+    <span class="lz-dots" aria-hidden="true"></span><span class="lz-glow" aria-hidden="true"></span>
     <div aria-hidden="true"></div>
-    <div>
+    <div class="auth-bc">
       <img class="logo-img auth-logo" data-logo="horiz" alt="Amasys">
+      <span class="auth-pill">Asset Management System</span>
       <h2>Every office asset, recorded and maintained.</h2>
       <p class="auth-sub">Control the recording, tracking and maintenance of assets in one tidy system.</p>
+      <ul class="auth-points"><li><i></i>Each company's data stays separate</li><li><i></i>Signed out automatically after 8 hours idle</li><li><i></i>Reset your password with a link sent by email</li></ul>
     </div>
-    <p style="font-size:12px;color:#9db4e6;margin:0">© 2026 Diwanur Al Rasail</p>
+    <p class="auth-copy">© 2026 Diwanur Al Rasail</p>
   </div>
   <div class="auth-form">
     <button class="lp-back" data-act="lpHome"><i data-lucide="arrow-left"></i><span>Back to home</span></button>
     <div class="lang auth-lang"><button data-act="setLang" data-id="id">ID</button><button data-act="setLang" data-id="en">EN</button></div>
     <div class="auth-card">
-    <div class="auth-top"><img class="logo-img" data-logo="large" alt="Amasys Asset Management System"><span class="auth-brandname sr">Amasys</span></div>
+    <span class="auth-brandname sr">Amasys</span>
     <form id="formLogin" class="text-sm">
-      <h2 style="font-size:22px;font-weight:800;margin:0 0 4px">Sign in</h2>
-      <p style="color:var(--muted);margin:0 0 22px;font-size:13px">Use the account given to you by your administrator.</p>
+      <span class="auth-pill">Sign in</span>
+      <h2 class="auth-h">Welcome back</h2>
+      <p class="auth-p">Use the account given to you by your administrator.</p>
       <div style="margin-bottom:14px">
         <label class="lbl">Email</label>
         <input id="loginEmail" type="email" required autocomplete="username" class="input" placeholder="name@company.com">
       </div>
       <div style="margin-bottom:14px">
-        <label class="lbl">Password</label>
-        <input id="loginPass" type="password" required autocomplete="current-password" class="input" placeholder="••••••••">
+        <div class="lbl-row"><label class="lbl">Password</label><button type="button" class="auth-link" data-act="forgotPassword">Forgot password?</button></div>
+        <div class="pw"><input id="loginPass" type="password" required autocomplete="current-password" class="input" placeholder="••••••••"><button type="button" class="pw-t" data-act="togglePw" data-id="loginPass">Show</button></div>
       </div>
       <p id="loginErr" class="text-xs text-rose-600 hidden" style="margin-bottom:10px"></p>
       <button type="submit" id="btnLogin" class="btn btn-primary w-full justify-center" style="width:100%;justify-content:center;padding:.65rem">
         <i data-lucide="log-in"></i><span>Sign In</span>
       </button>
-      <p style="text-align:center;margin:14px 0 0"><button type="button" data-act="forgotPassword" style="color:var(--brand);font-weight:600;font-size:13px">Forgot password?</button></p>
-      <p id="loginInfo" class="text-xs hidden" style="margin-top:12px;color:#0f7a4d;text-align:center"></p>
+            <p id="loginInfo" class="text-xs hidden" style="margin-top:12px;color:#0f7a4d;text-align:center"></p>
     </form>
     <div class="auth-or" id="authOr"><span>Don't have an account yet?</span><button class="btn btn-ghost" data-act="lpCta" data-id="trial">Create a company trial account</button>
       <p style="margin:14px 0 0;font-size:12px">Need help signing in? Contact your company administrator.</p></div>
+    <form id="formForgot" class="text-sm hidden" novalidate>
+      <span class="auth-pill">Password recovery</span>
+      <h2 class="auth-h">Forgot your password?</h2>
+      <p class="auth-p">Enter the email of your account and we will send a link to set a new password.</p>
+      <ol class="auth-steps" id="fgSteps"><li class="on">1. Email</li><li>2. <span>Check email</span></li><li>3. <span>New password</span></li><li>4. <span>Done</span></li></ol>
+      <div id="fgStep1">
+        <div style="margin-bottom:14px"><label class="lbl">Registered email</label><input id="fgEmail" type="email" autocomplete="username" class="input" placeholder="name@company.com"></div>
+        <p id="fgErr" class="text-xs text-rose-600 hidden" style="margin-bottom:10px"></p>
+        <button type="submit" id="fgSend" class="btn btn-primary" style="width:100%;justify-content:center;padding:.65rem"><span>Send reset link</span></button>
+        <p class="auth-hint">The link can only be used once and expires after a while.</p>
+      </div>
+      <div id="fgStep2" class="hidden">
+        <div class="auth-sent"><b>Check your email</b><span id="fgSentTo"></span><p>Open the link in that email to choose a new password. If you do not see it, check your spam folder.</p></div>
+        <button type="button" class="btn btn-ghost" data-act="resendReset" style="width:100%;justify-content:center;margin-top:12px">Send the link again</button>
+      </div>
+      <p style="text-align:center;margin:16px 0 0"><button type="button" class="auth-link" data-act="backLogin">← Back to sign in</button></p>
+    </form>
     <form id="formRecover" class="text-sm hidden">
-      <h2 style="font-size:22px;font-weight:800;margin:0 0 4px">Set a new password</h2>
-      <p style="color:var(--muted);margin:0 0 22px;font-size:13px">Choose a new password for your account.</p>
-      <div style="margin-bottom:14px"><label class="lbl">New password</label><input id="recPass" type="password" minlength="8" required autocomplete="new-password" class="input"></div>
+      <span class="auth-pill">Password recovery</span>
+      <h2 class="auth-h">Set a new password</h2>
+      <p class="auth-p">Choose a new password for your account.</p>
+      <ol class="auth-steps"><li class="done">1. Email</li><li class="done">2. <span>Check email</span></li><li class="on">3. <span>New password</span></li><li>4. <span>Done</span></li></ol>
+      <div style="margin-bottom:14px"><label class="lbl">New password</label><div class="pw"><input id="recPass" type="password" minlength="8" required autocomplete="new-password" class="input"><button type="button" class="pw-t" data-act="togglePw" data-id="recPass">Show</button></div></div>
       <div style="margin-bottom:14px"><label class="lbl">Repeat new password</label><input id="recPass2" type="password" minlength="8" required autocomplete="new-password" class="input"></div>
       <p id="recErr" class="text-xs text-rose-600 hidden" style="margin-bottom:10px"></p>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.65rem"><span>Save new password</span></button>
     </form>
     </div>
+  </div>
   </div>
 </div>
 
@@ -2728,21 +2786,36 @@ async function applySession(session) {
   await pullFromSupabase(true);
   try { if (currentCompany) localStorage.setItem('ams_company', currentCompany.id); } catch (e) {}
   startPolling(); loadSubs(); loadTix();
+  try { setTimeout(() => window.loadPDFLibs && window.loadPDFLibs().catch(() => {}), 1500); } catch (e) {}
   try { if (isSuperAdmin() && !assetData.length && !sessionStorage.getItem('ams_fmt_hint')) { sessionStorage.setItem('ams_fmt_hint', '1'); toast('Before adding your first asset, check Administration > Asset code format.', 'info'); } } catch (e) {}
   openPendingAsset();
 }
 
-async function forgotPassword() {
-  const err = $('loginErr'), info = $('loginInfo');
-  err.classList.add('hidden'); info.classList.add('hidden');
-  const email = $('loginEmail').value.trim();
-  if (!sb) { err.textContent = 'Connection is not ready.'; err.classList.remove('hidden'); return; }
-  if (!email) { err.textContent = 'Enter your email above first, then click Forgot password.'; err.classList.remove('hidden'); return; }
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-  if (error) { err.textContent = error.message; err.classList.remove('hidden'); return; }
-  info.textContent = 'If this email is registered, a password reset link has been sent. Check your inbox.';
-  info.classList.remove('hidden');
+function fgView(step) {
+  ['formLogin', 'formRecover'].forEach(i => $(i).classList.add('hidden'));
+  $('formForgot').classList.remove('hidden');
+  $('fgStep1').classList.toggle('hidden', step !== 1); $('fgStep2').classList.toggle('hidden', step !== 2);
+  document.querySelectorAll('#fgSteps li').forEach((li, k) => { li.className = k + 1 < step + 0 ? 'done' : (k + 1 === step ? 'on' : ''); });
+  $('fgErr').classList.add('hidden');
 }
+function forgotPassword() {
+  const e = $('loginEmail').value.trim(); if (e) $('fgEmail').value = e;
+  fgView(1); setTimeout(() => { try { $('fgEmail').focus(); } catch (x) {} }, 50);
+}
+function backLogin() { $('formForgot').classList.add('hidden'); $('formLogin').classList.remove('hidden'); try { $('loginEmail').focus(); } catch (x) {} }
+async function sendReset() {
+  const err = $('fgErr'), email = $('fgEmail').value.trim();
+  err.classList.add('hidden');
+  if (!sb) { err.textContent = tr('Connection is not ready.'); err.classList.remove('hidden'); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = tr('Enter a valid email address.'); err.classList.remove('hidden'); return; }
+  const btn = $('fgSend'); btn.disabled = true;
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) { err.textContent = error.message; err.classList.remove('hidden'); return; }
+    $('fgSentTo').textContent = email; fgView(2);
+  } finally { btn.disabled = false; }
+}
+function togglePw(id) { const i = $(id); if (!i) return; const show = i.type === 'password'; i.type = show ? 'text' : 'password'; const b = i.parentElement.querySelector('.pw-t'); if (b) b.textContent = tr(show ? 'Hide' : 'Show'); }
 async function handleRecover(e) {
   e.preventDefault();
   const a = $('recPass').value, b = $('recPass2').value, err = $('recErr');
@@ -3386,7 +3459,7 @@ const logRows = list => list.map((m, i) => stripPrice({ 'No.':i + 1, 'Log ID':m.
 function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 async function ensureXLSX() {
   if (typeof XLSX !== 'undefined') return true;
-  for (const url of ['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js']) {
+  for (const url of ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js']) {
     try { await new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); if (typeof XLSX !== 'undefined') return true; } catch {}
   }
   return false;
@@ -3430,7 +3503,7 @@ function exportCSV(scope, useFilter) {
   }, i * 400));
 }
 function exportPDF(scope, useFilter) {
-  if (!(window.jspdf && window.jspdf.jsPDF)) return toast('PDF library is still loading or blocked. Please try again.', 'error');
+  if (!(window.jspdf && window.jspdf.jsPDF)) return (window.loadPDFLibs && window.loadPDFLibs().catch(() => {}), toast('PDF library is still loading or blocked. Please try again.', 'error'));
   const doc = new window.jspdf.jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
   const head = [30, 41, 59];
   let first = true;
@@ -3753,6 +3826,11 @@ Object.assign(I18N,{'Asset health':'Kesehatan aset','Share of units that are act
 Object.assign(I18N,{'Asset Sale':'Penjualan Aset','Sold to':'Dijual ke','Sold to (buyer / entity)':'Dijual ke (pembeli / entitas)'});
 Object.assign(I18N,{"Assets & QR": "Aset & QR", "One record per unit. Scan the QR label to open it in the field.": "Satu catatan untuk tiap unit. Scan label QR-nya untuk membuka datanya langsung di lapangan.", "Recurring schedules, service history and monthly cost.": "Jadwal berkala, riwayat servis, dan biaya per bulan.", "Transfers & handover": "Mutasi & serah terima", "Branch moves and handover letters (BAST) with a paper trail.": "Pindah cabang dan surat serah terima (BAST) yang tercatat rapi.", "Colleagues send requests through a link, no login needed.": "Rekan kerja kirim permintaan lewat link, tanpa perlu login.", "Due in 6d": "Servis 6 hari lagi", "In progress": "Diproses", "BAST": "BAST", "GA requests through a link, no login needed": "Permintaan GA lewat link, tanpa login", "Every asset on record. Every service on schedule.": "Semua aset tercatat. Semua servis terjadwal.", "Amasys keeps your company's assets, maintenance and handover letters in one place, with QR labels your team can scan from a phone.": "Amasys menyimpan aset, perawatan, dan surat serah terima perusahaan Anda di satu tempat, lengkap dengan label QR yang bisa di-scan tim dari HP.", "See all features": "Lihat semua fitur", "Service due in 3 days": "Servis 3 hari lagi", "LOG-014 completed": "LOG-014 selesai", "Branch transfer": "Mutasi cabang", "New request": "Permintaan baru", "Asset moved": "Aset dipindah", "Sample data for illustration": "Data contoh sebagai ilustrasi", "Record": "Catat", "Schedule": "Jadwal", "Track": "Lacak", "Search name, code, PIC…": "Cari nama, kode, PIC…", "All status": "Semua status", "Meeting table 8 seat": "Meja rapat 8 kursi", "In transit": "Dalam perjalanan", "Active": "Aktif", "Overdue 2d": "Telat 2 hari", "Water pump": "Pompa air", "Depok, every year": "Depok, tiap tahun", "Handover letter (BAST)": "Surat serah terima (BAST)", "From": "Dari", "Rina, Marketing": "Rina, Marketing", "1 unit": "1 unit", "In repair": "Diperbaiki", "Maintenance cost per month": "Biaya perawatan per bulan", "Amasys covers the whole life of an asset.": "Amasys menemani aset dari awal sampai akhir.", "Give every unit its own record: code, category, branch, room, PIC, warranty and a condition photo. Print the QR label and scan it from a phone to open the record on the spot.": "Beri tiap unit catatannya sendiri: kode, kategori, cabang, ruangan, PIC, garansi, dan foto kondisi. Cetak label QR, lalu scan dari HP untuk langsung buka datanya.", "See more features": "Lihat fitur lainnya", "Set a service cycle per asset. The dashboard shows what is due or overdue, and you log each completed service with its cost and notes.": "Atur siklus servis per aset. Dashboard menunjukkan mana yang sudah dekat atau telat, dan tiap servis yang selesai dicatat lengkap dengan biaya dan catatannya.", "Move assets between branches, rooms or people and print a handover letter (BAST) with several items in one document.": "Pindahkan aset antar cabang, ruangan, atau orang, lalu cetak surat serah terima (BAST) dengan beberapa barang sekaligus dalam satu dokumen.", "See total units, what needs attention and the maintenance cost per month. Every change is kept in the history, and assets that are sold or written off leave the active count.": "Lihat total unit, apa yang perlu diperhatikan, dan biaya perawatan per bulan. Setiap perubahan tersimpan di riwayat, dan aset yang dijual atau dihapus keluar dari hitungan aktif.", "Let colleagues send requests without an account.": "Rekan kerja bisa kirim permintaan tanpa akun.", "Share one link. Anyone with it can describe the problem, add a photo and send it. The request lands in your Amasys, where you set the status and leave a reply. They can check progress later with their ticket number.": "Bagikan satu link. Siapa pun yang punya link bisa menjelaskan masalahnya, melampirkan foto, lalu kirim. Permintaannya masuk ke Amasys Anda, tempat Anda atur status dan balas. Pengirim bisa cek progres kapan saja dengan nomor tiketnya.", "No login for the person asking": "Pengirim tidak perlu login", "New, In progress, Done or Rejected, with your reply": "Baru, Diproses, Selesai, atau Ditolak, lengkap dengan balasan Anda", "Available in the Business and Enterprise packages": "Ada di paket Business dan Enterprise", "Request form": "Form permintaan", "Air conditioner": "AC", "AC in meeting room is leaking": "AC di ruang rapat bocor", "Everything else a GA team needs.": "Semua yang dibutuhkan tim GA.", "The features below come with the packages.": "Fitur di bawah ini tersedia di paket-paketnya.", "Scan from your phone": "Scan dari HP", "Open an asset record by scanning its QR label with the phone camera.": "Buka data aset cukup dengan scan label QR pakai kamera HP.", "Count assets branch by branch and see which ones are missing or differ.": "Hitung aset per cabang dan lihat mana yang hilang atau tidak sesuai.", "Track the book value of each asset over its useful life.": "Pantau nilai buku tiap aset selama masa manfaatnya.", "Subscriptions & legal": "Langganan & legalitas", "Keep domains, licenses and permits with their due dates in one list.": "Domain, lisensi, dan izin beserta tanggal jatuh temponya ada dalam satu daftar.", "Excel & PDF": "Excel & PDF", "Import your existing list from Excel and export reports to Excel or PDF.": "Impor daftar lama dari Excel, dan ekspor laporan ke Excel atau PDF.", "Roles & permissions": "Peran & hak akses", "Decide who can view, edit or delete, and who can see prices.": "Tentukan siapa yang boleh lihat, ubah, atau hapus, dan siapa yang boleh lihat harga.", "Built with the basics done properly.": "Dasar-dasarnya dikerjakan dengan benar.", "Separate data per company": "Data terpisah tiap perusahaan", "Each company only sees its own records, enforced by database rules.": "Tiap perusahaan hanya bisa melihat datanya sendiri, dijaga oleh aturan di database.", "Roles and permissions": "Peran dan hak akses", "Super Admin, Staff and Viewer, with permissions you can adjust.": "Super Admin, Staff, dan Viewer, dengan hak akses yang bisa diatur.", "Automatic sign-out": "Keluar otomatis", "You are signed out after 8 hours without activity, and after the browser is closed.": "Anda otomatis keluar setelah 8 jam tanpa aktivitas, dan setelah browser ditutup.", "Secret keys stay on the server": "Kunci rahasia tetap di server", "The page only holds a public key. Admin keys never reach the browser.": "Halaman ini hanya memegang kunci publik. Kunci admin tidak pernah sampai ke browser.", "Start in three steps.": "Mulai dalam tiga langkah.", "Request a trial": "Ajukan uji coba", "Tell us about your company and we set up your account.": "Ceritakan tentang perusahaan Anda, lalu kami siapkan akunnya.", "Bring your list": "Bawa daftar Anda", "Import your existing Excel file, or add assets one by one.": "Impor file Excel yang sudah ada, atau tambah aset satu per satu.", "Print the labels": "Cetak labelnya", "Stick QR labels on your assets and start scanning.": "Tempel label QR di aset Anda, lalu mulai scan.", "Assets, categories, branches and divisions": "Aset, kategori, cabang, dan divisi", "Maintenance and mutation logs": "Log perawatan dan mutasi", "Your own asset code format": "Format kode aset sendiri", "Request Basic package": "Ajukan paket Basic", "Most chosen": "Paling banyak dipilih", "Stock opname and depreciation": "Stok opname dan penyusutan", "Subscriptions and legal documents": "Langganan dan dokumen legalitas", "GA requests through a link": "Permintaan GA lewat link", "Request Business package": "Ajukan paket Business", "Handover letters, delivery notes and disposal reports": "Surat serah terima, surat jalan, dan laporan penghapusan", "Photos and attachments": "Foto dan lampiran", "Request Enterprise package": "Ajukan paket Enterprise", "Can colleagues without an account send a GA request?": "Rekan tanpa akun bisa kirim permintaan GA?", "Yes. In the Business and Enterprise packages you share a request link. Anyone with the link can send a request without logging in, and can check the status of their own ticket with its number.": "Bisa. Di paket Business dan Enterprise, Anda tinggal bagikan link permintaan. Siapa pun yang punya link bisa kirim permintaan tanpa login, dan cek status tiketnya sendiri dengan nomor tiket.", "Know where every asset is and when it is due for service.": "Tahu di mana tiap aset berada dan kapan jadwal servisnya.", "Tell us how many assets and branches you manage, and we will set up a trial account for your company.": "Kasih tahu berapa aset dan cabang yang Anda kelola, nanti kami siapkan akun uji coba untuk perusahaan Anda.", "Set up my company trial": "Siapkan uji coba perusahaan saya", "Main": "Utama", "Menu": "Menu", "How it works": "Cara kerja"});
 Object.assign(I18N,{"Product":"Produk","GA requests":"Permintaan GA"});
+Object.assign(I18N,{"Service requests through a link, no login needed": "Permintaan layanan lewat link, tanpa login", "Operations": "Operasional", "Label sizes: 5 × 3 cm, 3 × 3 cm, 7 × 4 cm or your own size": "Ukuran label: 5 × 3 cm, 3 × 3 cm, 7 × 4 cm, atau ukuran sendiri", "In 35d": "35 hari lagi", "In 112d": "112 hari lagi", "Completed": "Selesai", "Pending": "Menunggu", "Room 2 → Room 5": "Ruang 2 → Ruang 5", "Written off, beyond repair": "Dihapus, rusak berat", "Disposed": "Dihapus", "Sold to a buyer": "Dijual ke pembeli", "Sold": "Terjual", "Waiting for write-off": "Menunggu penghapusan", "Sold and written-off assets leave the active count.": "Aset yang dijual atau dihapus keluar dari hitungan aktif.", "To": "Kepada", "Stock opname Q4 · Jakarta": "Stok opname Q4 · Jakarta", "Other branch": "Cabang lain", "Book value, 3 year life": "Nilai buku, masa manfaat 3 tahun", "Book value, 8 year life": "Nilai buku, masa manfaat 8 tahun", "Book value, 10 year life": "Nilai buku, masa manfaat 10 tahun", "Company domain": "Domain perusahaan", "Renews yearly": "Perpanjang tiap tahun", "In 21d": "21 hari lagi", "Office software license": "Lisensi software kantor", "In 45d": "45 hari lagi", "Business permit": "Izin usaha", "Valid for 5 years": "Berlaku 5 tahun", "120 rows read, 3 need fixing": "120 baris terbaca, 3 perlu diperbaiki", "Export to Excel": "Ekspor ke Excel", "Export to PDF": "Ekspor ke PDF", "Everything, including delete and settings": "Semua, termasuk hapus dan pengaturan", "Add and edit": "Tambah dan ubah", "View only": "Hanya melihat", "You choose what each role can see and do, including prices.": "Anda yang menentukan apa yang boleh dilihat dan dilakukan tiap peran, termasuk harga.", "All packages": "Semua paket", "Business and above": "Mulai paket Business", "Enterprise package": "Paket Enterprise", "Dashboard": "Dashboard", "Assets": "Aset", "Disposal & sale": "Penghapusan & penjualan", "Handover letters": "Surat serah terima", "Service requests": "Tiket permintaan layanan", "Import, export & backup": "Impor, ekspor & cadangan", "Access, audit & security": "Akses, audit & keamanan", "See the whole picture the moment you sign in.": "Begitu masuk, langsung terlihat kondisi semuanya.", "Total units, active assets and assets under maintenance": "Total unit, aset aktif, dan aset yang sedang dirawat", "Maintenance cost per month in a chart": "Biaya perawatan per bulan dalam grafik", "Services and renewals that are due or overdue": "Servis dan perpanjangan yang sudah dekat atau terlambat", "Recent activity, so you know what changed": "Aktivitas terbaru, jadi Anda tahu apa yang berubah", "Try free for 14 days": "Coba gratis 14 hari", "See packages": "Lihat paket", "One record for every unit.": "Satu catatan untuk setiap unit.", "Code, category, branch, room, PIC, warranty and notes": "Kode, kategori, cabang, ruangan, PIC, garansi, dan catatan", "Your own asset code format (for example AST-JKT-AC-001)": "Format kode aset sendiri (misalnya AST-JKT-AC-001)", "Branches, categories and divisions you manage yourself": "Cabang, kategori, dan divisi yang Anda atur sendiri", "Condition photos and attachments (Enterprise package)": "Foto kondisi dan lampiran (paket Enterprise)", "Print a label, scan it, and the record opens.": "Cetak label, scan, lalu datanya langsung terbuka.", "Print labels as a PDF in several sizes or your own size": "Cetak label sebagai PDF dalam beberapa ukuran atau ukuran sendiri", "A4 sheets with cut lines, or one label per page for a label printer": "Lembar A4 dengan garis potong, atau satu label per halaman untuk printer label", "Scan with the phone camera to open the asset in the field": "Scan pakai kamera HP untuk membuka aset di lapangan", "Look up an asset by typing its code if the camera is not available": "Cari aset dengan mengetik kodenya kalau kamera tidak tersedia", "Know what is due before it breaks.": "Tahu mana yang perlu diservis sebelum rusak.", "A service cycle per asset: every few months or every year": "Siklus servis per aset: tiap beberapa bulan atau tiap tahun", "The dashboard shows what is due soon or overdue": "Dashboard menunjukkan mana yang sudah dekat atau terlambat", "Every service is logged with its date, cost and notes": "Setiap servis dicatat lengkap dengan tanggal, biaya, dan catatan", "Service history stays on each asset record": "Riwayat servis tersimpan di data tiap aset", "Move assets and keep the trail.": "Pindahkan aset, jejaknya tetap tercatat.", "Move assets between branches, rooms or people": "Pindahkan aset antar cabang, ruangan, atau orang", "Each move is a log you can complete, so the asset record follows automatically": "Setiap perpindahan dicatat sebagai log, dan data aset ikut berubah otomatis saat selesai", "Full history of where an asset has been": "Riwayat lengkap ke mana saja aset pernah berpindah", "Search and filter all logs in one list": "Cari dan saring semua log dalam satu daftar", "Retire assets without losing their history.": "Aset keluar dari daftar tanpa kehilangan riwayatnya.", "Record assets that are written off, beyond repair or sold": "Catat aset yang dihapus, rusak berat, atau dijual", "Disposed and sold assets leave the active count": "Aset yang dihapus atau dijual keluar dari hitungan aktif", "The record, photos and history stay available": "Data, foto, dan riwayatnya tetap bisa dilihat", "Disposal reports as a document (Enterprise package)": "Laporan penghapusan dalam bentuk dokumen (paket Enterprise)", "Print the handover letter with several items at once.": "Cetak surat serah terima dengan beberapa barang sekaligus.", "Handover letters (BAST) and return letters as PDF": "Surat serah terima (BAST) dan surat pengembalian dalam PDF", "Several items in one document": "Beberapa barang dalam satu dokumen", "Delivery notes and other administrative forms": "Surat jalan dan formulir administrasi lainnya", "A template with your logo, letter number format and signature lines": "Template dengan logo, format nomor surat, dan kolom tanda tangan sendiri", "Count what you have and compare it with the system.": "Hitung aset yang ada dan cocokkan dengan sistem.", "Start a count for all branches or just one": "Mulai penghitungan untuk semua cabang atau satu cabang saja", "Scan or type codes, and see progress as you go": "Scan atau ketik kode, dan lihat kemajuannya langsung", "Missing assets, and assets found in another branch, are flagged": "Aset yang hilang atau ditemukan di cabang lain ditandai", "Export the result to Excel": "Ekspor hasilnya ke Excel", "See what each asset is worth today.": "Lihat nilai tiap aset saat ini.", "Book value of each asset over its useful life": "Nilai buku tiap aset sepanjang masa manfaatnya", "Set the useful life and the method that fits your accounting": "Atur masa manfaat dan metode yang sesuai pembukuan Anda", "Total asset value on the dashboard, for roles allowed to see prices": "Total nilai aset di dashboard, untuk peran yang boleh melihat harga", "Never miss a renewal date.": "Tidak ada lagi tanggal perpanjangan yang terlewat.", "Keep domains, licenses and permits in one list": "Simpan domain, lisensi, dan izin dalam satu daftar", "Each item has a due date and shows how many days are left": "Tiap item punya tanggal jatuh tempo dan sisa harinya", "Renewals that are close appear on the dashboard": "Perpanjangan yang sudah dekat muncul di dashboard", "Share one link, no login for the person asking": "Bagikan satu link, pengirim tidak perlu login", "They describe the problem, add a photo and send it": "Mereka menjelaskan masalah, melampirkan foto, lalu kirim", "You set the status (New, In progress, Done, Rejected) and reply": "Anda atur statusnya (Baru, Diproses, Selesai, Ditolak) dan membalas", "They check progress later with their ticket number": "Mereka cek progres kapan saja dengan nomor tiket", "Bring your data in, take it out whenever you want.": "Masukkan data Anda, dan ambil kembali kapan pun.", "Import your existing list from Excel or CSV with a ready template": "Impor daftar lama dari Excel atau CSV dengan template yang tersedia", "Rows that need fixing are flagged before saving": "Baris yang perlu diperbaiki ditandai sebelum disimpan", "Export the asset list to Excel or PDF": "Ekspor daftar aset ke Excel atau PDF", "Back up all your data as one file and restore it": "Cadangkan semua data dalam satu file dan pulihkan kapan saja", "Everyone sees only what they should.": "Setiap orang hanya melihat yang memang boleh.", "Super Admin, Staff and Viewer roles with permissions you can adjust": "Peran Super Admin, Staff, dan Viewer dengan izin yang bisa diatur", "Each company only sees its own data, enforced by database rules": "Tiap perusahaan hanya melihat datanya sendiri, dijaga aturan di database", "Automatic sign-out after 8 hours without activity, and when the browser is closed": "Keluar otomatis setelah 8 jam tanpa aktivitas, dan saat browser ditutup", "Audit trail of who changed what and when (Business and above), and a place to restore deleted records": "Jejak audit siapa mengubah apa dan kapan (mulai Business), dan tempat memulihkan data yang terhapus", "Contact us": "Hubungi Kami", "Everything an asset needs, in one place.": "Semua yang dibutuhkan aset, di satu tempat.", "Pick a feature to see what it does.": "Pilih fitur untuk melihat kegunaannya.", "Everything Amasys can do.": "Semua yang bisa dilakukan Amasys.", "Choose a feature below. Each one shows how it works.": "Pilih fitur di bawah. Tiap fitur menampilkan cara kerjanya.", "Service requests through a link": "Permintaan layanan lewat link", "Compare features": "Bandingkan fitur", "Assets, maintenance, transfers and disposals": "Aset, perawatan, mutasi, dan penghapusan", "Dashboard, Excel import and export": "Dashboard, impor dan ekspor Excel", "Handover letters and delivery notes": "Surat serah terima dan surat jalan", "Assets included": "Jumlah aset", "Users included": "Jumlah pengguna", "Unlimited": "Tanpa batas", "Can colleagues without an account send a request?": "Rekan tanpa akun bisa kirim permintaan layanan?", "Do I need to install anything?": "Perlu pasang aplikasi?", "No. Amasys runs in the browser. On a phone you can add it to the home screen.": "Tidak perlu. Amasys jalan di browser. Di HP Anda bisa menambahkannya ke layar utama.", "Let's set up your company.": "Mari siapkan perusahaan Anda.", "Start a 14-day trial": "Mulai uji coba 14 hari", "Ask a question first": "Tanya dulu", "Not sure which package fits? Ask us before you decide.": "Belum yakin paket mana yang cocok? Tanya kami dulu sebelum memutuskan.", "Send us a message": "Kirim pesan ke kami", "Already a customer?": "Sudah jadi pelanggan?", "Sign in to your company account.": "Masuk ke akun perusahaan Anda."});
+Object.assign(I18N,{"Asset management": "Manajemen aset", "Every office asset, recorded and maintained.": "Setiap aset kantor, tercatat dan terawat.", "Each company's data stays separate": "Data tiap perusahaan terpisah", "Signed out automatically after 8 hours idle": "Keluar otomatis setelah 8 jam tidak aktif", "Reset your password with a link sent by email": "Atur ulang kata sandi lewat tautan di email", "Welcome back": "Selamat datang kembali", "Show": "Tampilkan", "Password recovery": "Pemulihan kata sandi", "Forgot your password?": "Lupa kata sandi?", "Enter the email of your account and we will send a link to set a new password.": "Masukkan email akun Anda, nanti kami kirim tautan untuk membuat kata sandi baru.", "Check email": "Cek email", "Registered email": "Email terdaftar", "Send reset link": "Kirim tautan reset", "The link can only be used once and expires after a while.": "Tautan hanya bisa dipakai satu kali dan akan kedaluwarsa.", "Open the link in that email to choose a new password. If you do not see it, check your spam folder.": "Buka tautan di email itu untuk membuat kata sandi baru. Kalau tidak terlihat, periksa folder spam.", "Send the link again": "Kirim ulang tautan", "← Back to sign in": "← Kembali ke halaman masuk", "Hide": "Sembunyikan"});
+Object.assign(I18N,{"14-day free trial": "Uji coba gratis 14 hari", "Try every feature for 14 days.": "Coba semua fitur selama 14 hari.", "Set up your company, add your assets and see if Amasys fits how you work.": "Siapkan perusahaan Anda, masukkan aset, lalu lihat apakah Amasys cocok dengan cara kerja Anda.", "All features are open during the trial": "Selama masa coba, semua fitur terbuka", "Bring your existing Excel list": "Bawa daftar Excel yang sudah ada", "Your data stays separate from other companies": "Data Anda terpisah dari perusahaan lain"});
+Object.assign(I18N,{"78% counted": "78% terhitung", "Previous": "Sebelumnya", "Next": "Berikutnya"});
+Object.assign(I18N,{"Asset Management System": "Sistem Manajemen Aset"});
 const I18N_PATS=Object.keys(I18N).filter(k=>k.includes('{}')).sort((a,b)=>b.length-a.length).map(k=>({re:new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'([\\s\\S]+?)')+'$'),to:I18N[k]}));
 function trCore(s,d){
   if(Object.prototype.hasOwnProperty.call(I18N,s))return I18N[s];
@@ -4019,7 +4097,7 @@ function buildLabelsPdf(codes, o) {
   return doc;
 }
 function makeLabels() {
-  if (!(window.jspdf && window.jspdf.jsPDF)) return toast('PDF library is still loading or blocked. Please try again.', 'error');
+  if (!(window.jspdf && window.jspdf.jsPDF)) return (window.loadPDFLibs && window.loadPDFLibs().catch(() => {}), toast('PDF library is still loading or blocked. Please try again.', 'error'));
   const d = lbDims();
   try {
     const doc = buildLabelsPdf(labelCodes, { w: d.w, h: d.h, name: $('lbName').checked, branch: $('lbBranch').checked, sheet: $('lbLayout').value === 'sheet' });
@@ -4256,8 +4334,8 @@ async function opDelete() {
   const { error } = await sb.from('stock_opnames').delete().eq('id', curOp.id);
   if (error) return toast(error.message, 'error'); toast('Stock opname deleted.', 'success'); opBack();
 }
-function opExport() {
-  if (!window.XLSX) return toast('Excel library could not be loaded. Check your internet connection.', 'error');
+async function opExport() {
+  if (!(await ensureXLSX())) return toast('Excel library could not be loaded. Check your internet connection.', 'error');
   const s = opStats(), name = { found: 'Found', misplaced: 'Found in another branch', unknown: 'Unknown code', pending: curOp.status === 'closed' ? 'Missing' : 'Not scanned yet' };
   const sum = [['Stock opname', curOp.name], ['Branch', curOp.branch || 'All branches'], ['Status', curOp.status === 'open' ? 'Open' : 'Closed'], ['Created', String(curOp.created_at || '').slice(0, 10)], ['Created by', curOp.created_email || ''],
     ['Assets to count', s.total], ['Found', s.found], ['Not found / not scanned', s.missing], ['Found in another branch', s.misplaced], ['Unknown codes', s.unknown], ['Accuracy', s.total ? s.found / s.total : 0]];
@@ -4287,6 +4365,7 @@ function landingWanted() {
   return wantLanding;
 }
 function showLoggedOut() {
+  try { if (!$('formForgot').classList.contains('hidden')) { $('formForgot').classList.add('hidden'); $('formLogin').classList.remove('hidden'); } } catch (e) {}
   if (landingWanted()) { $('landing').classList.remove('hidden'); $('authGate').classList.add('hidden'); renderLanding(); }
   else { $('landing').classList.add('hidden'); $('authGate').classList.remove('hidden'); renderLanding(); }
 }
@@ -4302,7 +4381,7 @@ function renderLanding() {
       qrs.forEach(e => e.innerHTML = svg);
     } catch (e) {}
   }
-  $('lpWaBtn').classList.toggle('hidden', !SITE.wa);
+  $('lpWaBtn').classList.toggle('hidden', !SITE.wa); { const w2 = $('lpWaBtn2'); if (w2) w2.classList.toggle('hidden', !SITE.wa); }
   icons();
 }
 function lpCta(kind) { openTrial(kind === 'trial' ? '' : kind); }
@@ -4903,7 +4982,7 @@ const FORM_T = {
     loan:{ title:'ASSET LOAN FORM', intro:'On {d}, the company lends the following assets to the borrower:', lender:'Lender', borrower:'Borrower', name:'Name', empId:'Employee ID', dept:'Department', phone:'Phone', purpose:'Purpose', due:'Expected return', termsTitle:'Terms:', terms:['The assets are used only for the purpose stated above.','The borrower is responsible for loss or damage during the loan.','The assets must be returned by the date stated.'] } }
 };
 function buildFormDoc(r, cfg) {
-  if (!(window.jspdf && window.jspdf.jsPDF)) { toast('PDF library is still loading or blocked. Please try again.', 'error'); return null; }
+  if (!(window.jspdf && window.jspdf.jsPDF)) { (window.loadPDFLibs && window.loadPDFLibs().catch(() => {}), toast('PDF library is still loading or blocked. Please try again.', 'error')); return null; }
   const kind = r.kind, sj = kind === 'sj', TT = FORM_T[LANG === 'en' ? 'en' : 'id'], T = TT[kind], d = r.data || {}, items = r.items || [];
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' }), W = 210, M = 20, CW = W - 2 * M; let y = 22;
   const co = cfg.org || (currentCompany && currentCompany.name) || '';
@@ -4946,7 +5025,7 @@ function buildFormDoc(r, cfg) {
   return doc;
 }
 function buildBastDoc(r, kind, cfg) {
-  if (!(window.jspdf && window.jspdf.jsPDF)) { toast('PDF library is still loading or blocked. Please try again.', 'error'); return null; }
+  if (!(window.jspdf && window.jspdf.jsPDF)) { (window.loadPDFLibs && window.loadPDFLibs().catch(() => {}), toast('PDF library is still loading or blocked. Please try again.', 'error')); return null; }
   const ret = kind === 'ret', T = BAST_T[LANG === 'en' ? 'en' : 'id'];
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' }), W = 210, M = 20, CW = W - 2 * M; let y = 22;
   const co = cfg.org || (currentCompany && currentCompany.name) || '';
@@ -5504,7 +5583,7 @@ const ACTIONS = {
   menu: id => toggleMenu(id), tixCopy, tixRegen, tixOpen, tixSave, tixDel, tixReload: () => loadTix(), tixPhoto: () => { const r = tixRows.find(x => x.id === $('txId').value); if (r && r.photo) { $('photoBig').src = r.photo; document.body.appendChild($('modalPhotoView')); openModal('modalPhotoView'); } }, pqSend, pqAgain, pqCheck,
    tab: id => switchTab(id), settings: id => openSettings(id), closeModal: id => closeModal(id), costMonth, costLog: id => { closeModal('modalCost'); viewLog(id); },
   drSettings: openDeprSettings, drSave: saveDeprSettings, drExport: exportDepr, perms: () => showSetPane('perms'), permsReset: () => fillPerms(), auditReload: () => loadAudit(), savePerms: savePerms, codeFmt: () => showSetPane('codefmt'), saveCodeFmt: saveCodeFormat, renumberOpen: openRenumber, renumberApply: rnApply,
-  syncNow: () => manualSync(), labelsSelected: () => openLabels([...sel]), labelsFiltered: () => openLabels(sel.size ? [...sel] : filteredAssets().map(a => a.kode)), labelOne: id => openLabels([id]), makeLabels, quickScan, scanManualGo, newOpname, saveOpname, openOpname, opBack, opFilter: id => { opFilter = id; renderOpDetail(); }, opMark, opUndo, opCamera, opCloseSession, opDelete, opExport, changePw, savePw, newCompany, editCompany, saveCompany, openPlans, savePlans, lpGo, lpLogin, lpHome, lpCta, lpWa, submitTrial, trialCreate, trialSet, trialDelete, openBast, photoView, photoPick, photoRemove, bastHand, saveBast, bastReturn, bastReturnAll, bfAddItem, bfDel, saveReturn, bastDelete, bastPrint: v => { const [i, k] = String(v).split('|'); printBast(i, k); }, extendDate, companyUsers, deleteCompany, addUser, resetPw, saveUser, removeUser, copyCreds, genPw: id => { $(id).value = genPw(); }, forgotPassword, toggleNav: () => document.body.classList.toggle('nav-open'),
+  syncNow: () => manualSync(), labelsSelected: () => openLabels([...sel]), labelsFiltered: () => openLabels(sel.size ? [...sel] : filteredAssets().map(a => a.kode)), labelOne: id => openLabels([id]), makeLabels, quickScan, scanManualGo, newOpname, saveOpname, openOpname, opBack, opFilter: id => { opFilter = id; renderOpDetail(); }, opMark, opUndo, opCamera, opCloseSession, opDelete, opExport, changePw, savePw, newCompany, editCompany, saveCompany, openPlans, savePlans, lpGo, lpLogin, lpHome, lpCta, lpWa, submitTrial, trialCreate, trialSet, trialDelete, openBast, photoView, photoPick, photoRemove, bastHand, saveBast, bastReturn, bastReturnAll, bfAddItem, bfDel, saveReturn, bastDelete, bastPrint: v => { const [i, k] = String(v).split('|'); printBast(i, k); }, extendDate, companyUsers, deleteCompany, addUser, resetPw, saveUser, removeUser, copyCreds, genPw: id => { $(id).value = genPw(); }, forgotPassword, backLogin, sendReset, resendReset: sendReset, togglePw, toggleNav: () => document.body.classList.toggle('nav-open'),
   setTab: id => showSetPane(id), dmTab: id => dmTab(id), bastTab: id => bastTab(id), bastNew: () => bastNew(), bastPickGo: () => bastPickGo(), btSave: () => btSave(), btPreview: () => btPreview(), btReset: () => btReset(), btLogoClear: () => { btLogo = ''; btLogoShow(); },
   purgeArchived: id => purgeArchived(id), purgeRestored: () => purgeRestored(), editSetting: id => editSetting(+id), saveSettingEdit: () => saveSettingEdit(),
   collapseNav: () => { const c = document.body.classList.toggle('side-collapsed'); try { localStorage.setItem('ams_side', c ? '1' : '0'); } catch (e) {} }, closeNav: () => document.body.classList.remove('nav-open'), setLang,
@@ -5607,48 +5686,70 @@ function dockSync() {
   ['dashboard', 'master', 'servis'].forEach(x => { const b = $('dk-' + x); if (b) b.classList.toggle('on', x === vis); });
 }
 { const _sw = switchTab; switchTab = function (t) { _sw(t); dockSync(); }; }
-// ---- Landing v3: nav melayang, tab hero, accordion + orbit, reveal ----
+// ---- Landing v5: satu halaman; menu menggulir otomatis, navbar tetap di atas ----
 document.addEventListener('DOMContentLoaded', () => {
   const L = document.getElementById('landing'); if (!L || !L.classList.contains('lz')) return;
   const q = (s, r = L) => r.querySelector(s), qa = (s, r = L) => [...r.querySelectorAll(s)];
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mega = q('#lzMega'), prod = q('#lzProdBtn'), sheet = q('#lzSheet'), burger = q('[data-lz="burger"]');
-  const setMega = open => { if (!mega) return; mega.hidden = !open; prod.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  const sheet = q('#lzSheet'), burger = q('[data-lz="burger"]'), tabs = q('.lz-ftabs'), ftw = q('.lz-ftw');
   const setSheet = open => { sheet.hidden = !open; sheet.classList.toggle('open', open); burger.setAttribute('aria-expanded', open ? 'true' : 'false'); };
-  const setMi = i => { qa('.lz-mi').forEach((b, k) => b.classList.toggle('on', k === i)); qa('.lz-mp').forEach((p, k) => p.classList.toggle('on', k === i)); };
-  let tabIdx = 0, tabTimer = null, tabUser = false;
-  const setTab = i => { tabIdx = i; qa('.lz-tab').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i ? 'true' : 'false'); }); qa('.lz-pane').forEach((p, k) => p.classList.toggle('on', k === i)); };
-  const setAcc = i => { qa('.lz-ai').forEach((a, k) => { a.classList.toggle('on', k === i); a.querySelector('button').setAttribute('aria-expanded', k === i ? 'true' : 'false'); }); qa('.lz-ol').forEach((o, k) => o.classList.toggle('on', k === i)); };
-
+  const arrows = () => {
+    if (!tabs) return; const max = tabs.scrollWidth - tabs.clientWidth;
+    ftw.classList.toggle('noscroll', max < 6);
+    q('.lz-fa.prev').disabled = tabs.scrollLeft < 4; q('.lz-fa.next').disabled = tabs.scrollLeft > max - 4;
+  };
+  const setFeat = (i, focus) => {
+    qa('.lz-ft').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+    qa('.lz-fp').forEach((p, k) => p.classList.toggle('on', k === i));
+    const t = qa('.lz-ft')[i];
+    if (t && focus && tabs) { const c = t.offsetLeft - (tabs.clientWidth - t.offsetWidth) / 2; tabs.scrollTo({ left: Math.max(0, c), behavior: reduce ? 'auto' : 'smooth' }); }
+  };
+  const go = (id, f) => {
+    setSheet(false);
+    if (f != null && !isNaN(f)) setFeat(f, true);
+    const t = document.getElementById(id); if (!t) return;
+    if (id === 'lp-top') L.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    else t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
+  window.lzGo = go;
   L.addEventListener('click', e => {
-    const t = e.target.closest('[data-lz]');
-    if (!t) { if (mega && !mega.hidden && !e.target.closest('#lzMega')) setMega(false); return; }
+    const t = e.target.closest('[data-lz]'); if (!t) return;
     const a = t.dataset.lz;
-    if (a === 'mega') setMega(mega.hidden);
+    if (a === 'go') go(t.dataset.t, t.dataset.f != null ? +t.dataset.f : null);
     else if (a === 'burger') setSheet(sheet.hidden);
     else if (a === 'close') setSheet(false);
-    else if (a === 'mi') { setMi(+t.dataset.i); setMega(false); }
-    else if (a === 'tab') { tabUser = true; clearInterval(tabTimer); setTab(+t.dataset.i); }
-    else if (a === 'acc') setAcc(+t.dataset.i);
+    else if (a === 'ft') setFeat(+t.dataset.i, true);
+    else if (a === 'fa' && tabs) tabs.scrollBy({ left: +t.dataset.d * Math.max(200, tabs.clientWidth * .7), behavior: reduce ? 'auto' : 'smooth' });
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { setMega(false); setSheet(false); } });
-  qa('.lz-mi').forEach((b, i) => b.addEventListener('mouseenter', () => setMi(i)));
-  if (window.matchMedia && matchMedia('(hover:hover)').matches) {
-    const nav = q('#lzNav'); let ht;
-    prod.addEventListener('mouseenter', () => { clearTimeout(ht); setMega(true); });
-    nav.addEventListener('mouseleave', () => { ht = setTimeout(() => setMega(false), 180); });
-    mega.addEventListener('mouseenter', () => clearTimeout(ht));
-  }
+  L.addEventListener('keydown', e => {
+    if (e.key === 'Escape') setSheet(false);
+    const ft = e.target.closest && e.target.closest('.lz-ft');
+    if (ft && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const n = qa('.lz-ft'), i = n.indexOf(ft) + (e.key === 'ArrowRight' ? 1 : -1); if (n[i]) { setFeat(i, true); n[i].focus(); e.preventDefault(); } }
+    if (e.target.classList && e.target.classList.contains('lz-logo') && (e.key === 'Enter' || e.key === ' ')) { go('lp-top'); e.preventDefault(); }
+  });
+  if (tabs) { tabs.addEventListener('scroll', arrows, { passive: true }); window.addEventListener('resize', arrows); }
 
-  // tab hero otomatis berganti sampai pengunjung memilih sendiri
-  if (!reduce) tabTimer = setInterval(() => { if (tabUser || !L.offsetParent) return; setTab((tabIdx + 1) % 4); }, 5500);
+  // menu aktif mengikuti posisi gulir
+  const secs = ['lp-top', 'lp-fitur', 'lp-paket', 'lp-faq', 'lp-hubungi'].map(id => document.getElementById(id)).filter(Boolean);
+  let tick = false;
+  const spy = () => {
+    tick = false; const y = L.scrollTop + 140; let cur = secs[0];
+    secs.forEach(s => { if (s.offsetTop <= y) cur = s; });
+    if (L.scrollTop + L.clientHeight >= L.scrollHeight - 4) cur = secs[secs.length - 1];
+    const v = cur.id.replace('lp-', '');
+    qa('.lz-links .lz-l').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  };
+  L.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(spy); } }, { passive: true });
 
-  // munculkan elemen saat di-scroll
-  const rv = qa('.lz-rv');
+  // muncul halus saat terlihat; setelah selesai, jeda dibuang supaya hover tetap cepat
+  const rv = qa('.lz-rv'), done = el => { el.style.transitionDelay = ''; el.classList.add('rv-done'); };
   if ('IntersectionObserver' in window && !reduce) {
-    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { root: null, threshold: .12 });
-    rv.forEach((el, i) => { el.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(el); });
-  } else rv.forEach(el => el.classList.add('in'));
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { const el = en.target; el.classList.add('in'); io.unobserve(el); setTimeout(() => done(el), 900); } }), { root: L, threshold: .1 });
+    rv.forEach((el, i) => { el.style.transitionDelay = (i % 3) * 60 + 'ms'; io.observe(el); });
+  } else rv.forEach(el => { el.classList.add('in'); done(el); });
+  const obs = new MutationObserver(() => { if (!L.classList.contains('hidden')) { arrows(); spy(); } });
+  obs.observe(L, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => { arrows(); spy(); }, 300);
 });
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -5658,6 +5759,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initI18n();
   $('formLogin').addEventListener('submit', handleLogin);
   $('formRecover').addEventListener('submit', handleRecover);
+  $('formForgot').addEventListener('submit', e => { e.preventDefault(); sendReset(); });
   $('coPlan').addEventListener('change', () => { coPlanUI(); coTierLimits(); });
   $('coTier').addEventListener('change', coTierLimits);
   $('photoFile').addEventListener('change', e => onPhotoPicked(e.target.files[0]));

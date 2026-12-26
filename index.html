@@ -17,9 +17,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@1.96.0"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script>
 // Pustaka PDF dimuat belakangan (setelah masuk), bukan saat halaman dibuka. Excel dimuat saat dipakai (ensureXLSX).
 window.loadPDFLibs = function () {
+  if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
   if (window._pdfP) return window._pdfP;
   const add = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   window._pdfP = add('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(() => add('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js')).catch(e => { window._pdfP = null; throw e; });
@@ -228,6 +231,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   .lp-band .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
   .lp-foot{padding:34px 0;font-size:13px;color:var(--muted);background:#fff}.lp-foot .lp-wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .lp-back{position:absolute;top:22px;left:26px;display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--ink2)}.lp-back svg{width:16px;height:16px}
+  .auth .lp-back{color:var(--brand);background:var(--brand-s);border-radius:10px;padding:7px 12px}.auth .lp-back:hover{background:#dbe7fb}
   @media (max-width:1023px){.lp-hero-in{grid-template-columns:1fr;padding-top:44px;padding-bottom:64px}.lp-hero h1{font-size:38px}.lp-visual{max-width:560px}.lp-links{display:none}.lp-feat{grid-template-columns:1fr;gap:28px}.lp-feat.rev .lp-feat-v{order:0}.lp-more,.lp-steps,.lp-plans{grid-template-columns:1fr}.lp-steps div{padding-bottom:18px}.lp-nav-r .lp-cta-top{display:none}.lp-sec{padding:60px 0}.lp-label{right:12px}.lp-remind{right:8px}}
   :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
   /* ---- responsive ---- */
@@ -1020,7 +1024,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
     <p class="auth-copy">© 2026 Diwanur Al Rasail</p>
   </div>
   <div class="auth-form">
-    <button class="lp-back" data-act="lpHome"><i data-lucide="arrow-left"></i><span>Back to home</span></button>
+    <button class="lp-back" data-act="lpHome" aria-label="Back"><span aria-hidden="true">←</span> <span>Back</span></button>
     <div class="lang auth-lang"><button data-act="setLang" data-id="id">ID</button><button data-act="setLang" data-id="en">EN</button></div>
     <div class="auth-card">
     <span class="auth-brandname sr">Amasys</span>
@@ -3505,7 +3509,7 @@ function exportCSV(scope, useFilter) {
   }, i * 400));
 }
 async function pdfReady() {
-  if (window.jspdf && window.jspdf.jsPDF && (window.jspdf.jsPDF.API || {}).autoTable) return true;
+  if (window.jspdf && window.jspdf.jsPDF) return true;
   toast('Preparing PDF...', 'info');
   try { await window.loadPDFLibs(); } catch (e) { toast('PDF library could not be loaded. Check your connection and try again.', 'error'); return false; }
   if (window.jspdf && window.jspdf.jsPDF) return true;

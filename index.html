@@ -870,6 +870,8 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
   .auth{background:radial-gradient(60% 60% at 0% 0%,#c9dcff 0,transparent 65%),radial-gradient(55% 60% at 100% 100%,#d9ccff 0,transparent 66%),#dbe6fa}
   #modalTrial.trial-wrap{background:radial-gradient(60% 60% at 0% 0%,#c9dcff 0,transparent 65%),radial-gradient(55% 60% at 100% 100%,#d9ccff 0,transparent 66%),#dbe6fa}
   .auth-shell,.trial-shell{border:1px solid #bfd0ee;box-shadow:0 0 0 6px rgba(255,255,255,.55),0 40px 90px -28px rgba(30,70,160,.55)}
+.trial-main .modal-head button.trial-back{width:auto;height:auto;display:inline-flex;border:0;border-radius:10px;padding:7px 12px;color:var(--brand);background:var(--brand-s);flex-direction:row}
+.trial-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--brand);padding:6px 10px;border-radius:10px;background:var(--brand-s);white-space:nowrap}.trial-back:hover{background:#dbe7fb}
 </style>
 </head>
 <body class="booting">
@@ -971,8 +973,8 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <p class="auth-copy">© 2026 Diwanur Al Rasail</p>
     </div>
     <div class="trial-main">
-    <div class="modal-head flex justify-between items-center shrink-0"><h3 class="font-bold">Start your 14-day free trial</h3>
-      <button data-act="closeModal" data-id="modalTrial" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div class="modal-head flex justify-between items-center shrink-0" style="gap:12px"><button data-act="closeModal" data-id="modalTrial" class="trial-back" aria-label="Back"><span aria-hidden="true">←</span> <span>Back</span></button><h3 class="font-bold" style="flex:1;text-align:left;font-size:22px">Start your 14-day free trial</h3>
+      <button data-act="closeModal" data-id="modalTrial" class="text-slate-400 hover:text-white" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button></div>
     <div id="trialFormBox" class="p-5 overflow-y-auto grow space-y-3">
       <p id="trIntro" class="text-sm text-slate-500">Tell us a little about your company. We will set up your trial account and contact you.</p>
       <div><label class="lbl">Company name *</label><input id="trCompany" class="input" autocomplete="organization" maxlength="120"></div>
@@ -996,7 +998,7 @@ button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cu
       <div style="width:52px;height:52px;border-radius:50%;background:#d9f5e8;color:#0e7a4f;display:grid;place-items:center;margin:0 auto 14px"><i data-lucide="check"></i></div>
       <h3 id="trDoneTitle" class="font-bold" style="font-size:18px;margin:0 0 6px">Request received</h3>
       <p id="trDoneText" class="text-sm text-slate-500" style="margin:0 0 18px">Thank you. We will contact you to set up your trial account.</p>
-      <button class="btn btn-primary" data-act="closeModal" data-id="modalTrial">Close</button>
+      <button class="btn btn-primary" data-act="closeModal" data-id="modalTrial">Back to home</button>
     </div>
     </div>
   </div>
@@ -3502,8 +3504,15 @@ function exportCSV(scope, useFilter) {
     downloadBlob(new Blob(['\uFEFF' + body], { type:'text/csv;charset=utf-8;' }), `Asset_${name}_${stamp()}.csv`);
   }, i * 400));
 }
-function exportPDF(scope, useFilter) {
-  if (!(window.jspdf && window.jspdf.jsPDF)) return (window.loadPDFLibs && window.loadPDFLibs().catch(() => {}), toast('PDF library is still loading or blocked. Please try again.', 'error'));
+async function pdfReady() {
+  if (window.jspdf && window.jspdf.jsPDF && (window.jspdf.jsPDF.API || {}).autoTable) return true;
+  toast('Preparing PDF...', 'info');
+  try { await window.loadPDFLibs(); } catch (e) { toast('PDF library could not be loaded. Check your connection and try again.', 'error'); return false; }
+  if (window.jspdf && window.jspdf.jsPDF) return true;
+  toast('PDF library could not be loaded. Check your connection and try again.', 'error'); return false;
+}
+async function exportPDF(scope, useFilter) {
+  if (!(await pdfReady())) return;
   const doc = new window.jspdf.jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
   const head = [30, 41, 59];
   let first = true;
@@ -3778,6 +3787,7 @@ Object.assign(I18N,{"Photo saved.":"Foto disimpan.","Photo removed.":"Foto dihap
 Object.assign(I18N,{"Handovers (BAST)":"Serah Terima (BAST)","Asset handovers (BAST)":"Serah terima aset (BAST)","Who holds which asset, with a printable handover letter.":"Siapa memegang aset apa, lengkap dengan surat serah terima yang bisa dicetak.","Search holder, code, BAST no...":"Cari pemegang, kode, no. BAST...","Currently held":"Sedang dipegang","Overdue":"Terlambat","Returned":"Sudah dikembalikan","BAST No.":"No. BAST","Holder":"Pemegang","Handed over":"Diserahkan","Expected return":"Rencana kembali","Hand over asset":"Serahkan aset","Return asset":"Kembalikan aset","Receiver name *":"Nama penerima *","Full name":"Nama lengkap","Employee ID":"No. karyawan","Department":"Departemen","Phone":"Telepon","Handed over by":"Diserahkan oleh","Your name":"Nama Anda","Handover date":"Tanggal serah terima","Expected return (optional)":"Rencana kembali (opsional)","Notes / accessories":"Catatan / kelengkapan","e.g. with charger and bag":"mis. beserta charger dan tas","Save and print letter":"Simpan dan cetak surat","Return date":"Tanggal kembali","Received by":"Diterima oleh","Condition on return":"Kondisi saat kembali","Holder (BAST)":"Pemegang (BAST)","Not handed over to anyone.":"Belum diserahkan ke siapa pun.","Hand over":"Serahkan","Print letter":"Cetak surat","Handover":"Serah terima","Return":"Pengembalian","Handover letter":"Surat serah terima","Return letter":"Surat pengembalian","With holder":"Dipegang","No handovers.":"Belum ada serah terima.","{} of {}":"{} dari {}","Handover is not set up yet. Run handover.sql in Supabase first.":"Serah terima belum diaktifkan. Jalankan handover.sql di Supabase terlebih dahulu.","Handovers need an online account (Supabase).":"Serah terima membutuhkan akun online (Supabase).","This asset is already handed over.":"Aset ini sudah diserahkan.","Enter the receiver name.":"Isi nama penerima.","Expected return cannot be before the handover date.":"Rencana kembali tidak boleh sebelum tanggal serah terima.","Return date cannot be before the handover date.":"Tanggal kembali tidak boleh sebelum tanggal serah terima.","Could not create a BAST number. Please try again.":"Gagal membuat nomor BAST. Coba lagi.","Handover saved.":"Serah terima disimpan.","Asset returned.":"Aset dikembalikan.","Handover deleted.":"Serah terima dihapus.","Delete handover":"Hapus serah terima","Only Super Admin can delete.":"Hanya Super Admin yang bisa menghapus.","Delete handover {} ({} \u2192 {})? This cannot be undone.":"Hapus serah terima {} ({} \u2192 {})? Tidak bisa dibatalkan."});
 Object.assign(I18N,{"Package":"Paket","Basic":"Basic","Business":"Business","Enterprise":"Enterprise","Edit packages":"Atur paket","Feature exceptions for this company":"Pengecualian fitur untuk perusahaan ini","Follow package":"Ikuti paket","Always on":"Selalu aktif","Always off":"Selalu nonaktif","During a trial, all features are open whatever the package.":"Selama trial, semua fitur terbuka apa pun paketnya.","Choose what each package includes. Changes apply to every company on that package right away. Limits are filled in when you pick a package for a company; you can still change them per company.":"Pilih isi tiap paket. Perubahan langsung berlaku untuk semua perusahaan di paket itu. Batas aset/pengguna terisi otomatis saat Anda memilih paket untuk perusahaan; tetap bisa diubah per perusahaan.","Packages saved.":"Paket disimpan.","Packages are not set up yet. Run plans.sql in Supabase first.":"Paket belum diaktifkan. Jalankan plans.sql di Supabase terlebih dahulu.","{} is available in the {} package. Contact the owner to upgrade.":"{} tersedia di paket {}. Hubungi pemilik untuk upgrade.","QR labels & scan":"Label QR & pindai","Custom asset code format":"Format kode aset sendiri","Audit trail":"Jejak audit","Asset handover (BAST)":"Serah terima aset (BAST)","Photos & attachments":"Foto & lampiran","Email / WhatsApp reminders":"Pengingat Email / WhatsApp","Role permissions":"Hak akses peran","Depreciation":"Penyusutan","Stock opname":"Stok opname"});
 Object.assign(I18N,{"Depreciation":"Penyusutan","As of date":"Per tanggal","Search name or code...":"Cari nama atau kode...","Useful life settings":"Pengaturan umur manfaat","Export":"Ekspor","Acquisition date":"Tanggal perolehan","Cost":"Harga perolehan","Useful life":"Umur manfaat","Per month":"Per bulan","Accumulated":"Akumulasi","Book value":"Nilai buku","Straight-line method, counted in full months from the acquisition date. Disposed assets and assets without an acquisition date or price are left out of the totals. This is a management estimate; confirm the rates with your accountant.":"Metode garis lurus, dihitung per bulan penuh sejak tanggal perolehan. Aset yang sudah dilepas serta aset tanpa tanggal perolehan atau harga tidak dihitung dalam total. Ini estimasi manajemen; konfirmasikan tarifnya dengan akuntan Anda.","Set how many years each category is used and the value left at the end (as a % of the price). Common examples: 4 years for computers and office equipment, 8 years for air conditioners, machines and cars.":"Atur berapa tahun tiap kategori dipakai dan nilai sisa di akhir (dalam % dari harga). Contoh umum: 4 tahun untuk komputer dan peralatan kantor, 8 tahun untuk AC, mesin, dan mobil.","Category":"Kategori","Years":"Tahun","Residual %":"Nilai sisa %","All other categories":"Semua kategori lainnya","Total cost":"Total harga perolehan","Accumulated depreciation":"Akumulasi penyusutan","Cost minus accumulated depreciation":"Harga dikurangi akumulasi penyusutan","{} assets counted":"{} aset dihitung","{}% of cost":"{}% dari harga","{} yrs":"{} thn","{} / {} months":"{} / {} bulan","Fully depreciated":"Habis disusutkan","No price":"Tanpa harga","No acquisition date":"Tanpa tanggal perolehan","No assets to show.":"Tidak ada aset untuk ditampilkan.","Depreciation settings saved.":"Pengaturan penyusutan disimpan.","Depreciation is not set up yet. Run depreciation.sql in Supabase first.":"Penyusutan belum diaktifkan. Jalankan depreciation.sql di Supabase terlebih dahulu.","Depreciation report downloaded.":"Laporan penyusutan diunduh."});
+Object.assign(I18N,{"Back":"Kembali","Back to home":"Kembali ke beranda","Preparing PDF...":"Menyiapkan PDF...","PDF library could not be loaded. Check your connection and try again.":"Pustaka PDF gagal dimuat. Periksa koneksi lalu coba lagi."});
 Object.assign(I18N,{"Role permissions":"Hak akses peran","Choose what each role can use. Super Admin can always use everything. Viewer can never change data.":"Pilih fitur apa yang boleh dipakai tiap peran. Super Admin selalu bisa memakai semuanya. Viewer tidak pernah bisa mengubah data.","Feature":"Fitur","Add and edit assets":"Tambah dan ubah aset","Import from Excel / CSV":"Impor dari Excel / CSV","Record mutation and service logs":"Catat mutasi dan riwayat servis","Stock opname (count and close)":"Stok opname (menghitung dan menutup)","Print QR labels":"Cetak label QR","Export to Excel / PDF":"Ekspor ke Excel / PDF","See asset values, prices and costs":"Lihat nilai aset, harga, dan biaya","Locked by server":"Dikunci server","Hidden only":"Hanya disembunyikan","Permissions saved.":"Hak akses disimpan.","Permissions are not set up yet. Run role_permissions.sql in Supabase first.":"Hak akses belum diaktifkan. Jalankan role_permissions.sql di Supabase terlebih dahulu."});
 Object.assign(I18N,{"Want your existing assets to use this format too?":"Ingin aset yang sudah ada memakai format ini juga?","Apply to existing assets…":"Terapkan ke aset yang sudah ada…","Apply new code format":"Terapkan format kode baru","All assets (":"Semua aset (","Only the assets currently shown in the table (":"Hanya aset yang tampil di tabel saat ini (","Numbers are assigned again from 1 in each group, oldest acquisition date first. Check the list below before you continue.":"Nomor dibuat ulang mulai dari 1 di tiap kelompok, mulai dari tanggal perolehan paling lama. Periksa daftar di bawah sebelum melanjutkan.","Old code":"Kode lama","New code":"Kode baru","Asset":"Aset","Service history and stock opname results move to the new codes. QR labels already printed with old codes will stop working. A backup file is downloaded automatically.":"Riwayat servis dan hasil stok opname ikut pindah ke kode baru. Label QR yang sudah dicetak dengan kode lama tidak akan berfungsi lagi. File backup terunduh otomatis.","Change codes":"Ubah kode","No codes need to change.":"Tidak ada kode yang perlu diubah.","{} will change • {} already match":"{} akan berubah • {} sudah sesuai","There are no assets yet.":"Belum ada aset.","Not set up yet. Run renumber_assets.sql in Supabase first.":"Belum diaktifkan. Jalankan renumber_assets.sql di Supabase terlebih dahulu.","Could not change codes: ":"Tidak bisa mengubah kode: ","{} asset codes changed.":"{} kode aset diubah.","Before adding your first asset, check Administration > Asset code format.":"Sebelum menambah aset pertama, cek Administrasi > Format kode aset."});
 Object.assign(I18N,{"Total value {}":"Total nilai {}","Total value":"Total nilai"});
@@ -4096,8 +4106,8 @@ function buildLabelsPdf(codes, o) {
   }
   return doc;
 }
-function makeLabels() {
-  if (!(window.jspdf && window.jspdf.jsPDF)) return (window.loadPDFLibs && window.loadPDFLibs().catch(() => {}), toast('PDF library is still loading or blocked. Please try again.', 'error'));
+async function makeLabels() {
+  if (!(await pdfReady())) return;
   const d = lbDims();
   try {
     const doc = buildLabelsPdf(labelCodes, { w: d.w, h: d.h, name: $('lbName').checked, branch: $('lbBranch').checked, sheet: $('lbLayout').value === 'sheet' });
@@ -4714,10 +4724,10 @@ async function btSave() {
   bastCfg = c; bastCfgLoaded = true; $('btMsg').textContent = ''; toast('Template saved.', 'success');
 }
 function btReset() { bastCfg = { ...BAST_CFG_DEF }; fillBt(); toast('Standard text restored. Click Save template to keep it.', 'info'); }
-function btPreview() {
+async function btPreview() {
   const c = readBt(), r = { bast_no: bastNoFmt(c, 1), asset_code:'AST-JKT-IT-001', asset_name:'Laptop Lenovo ThinkPad', asset_category:'IT & Office Equipment', asset_sn:'SN-123456', holder_name:'Budi Santoso', holder_id:'EMP-0123', holder_dept:'Finance', holder_phone:'0812-0000-0000', giver_name:'Admin GA', handed_at: todayStr(), due_at:null, condition_out:'Good', notes:'' };
   r.items = [r, { ...r, asset_code:'AST-JKT-IT-002', asset_name:'Monitor Dell 24 inch', asset_sn:'SN-654321' }];
-  const doc = buildBastDoc(r, 'out', c); if (!doc) return;
+  const doc = await buildBastDoc(r, 'out', c); if (!doc) return;
   try { const w = window.open(doc.output('bloburl'), '_blank'); if (!w) doc.save('BAST-preview.pdf'); } catch (e) { doc.save('BAST-preview.pdf'); }
 }
 function btLogoPick(file) {
@@ -4832,10 +4842,10 @@ async function bastDelete(id) {
   if (error) return toast(error.message, 'error');
   await loadBast(); renderBast(); toast('Handover deleted.', 'success');
 }
-function printBast(id, kind) {
+async function printBast(id, kind) {
   const r = bastRows.find(x => x.id === id); if (!r) return;
   const g = bastRows.filter(x => x.bast_no === r.bast_no && (kind === 'ret' ? x.returned_at === r.returned_at : true));
-  const doc = buildBastDoc({ ...r, items:g }, kind, bastCfg); if (doc) doc.save(`${r.bast_no.replace(/[\\/]/g, '-')}${kind === 'ret' ? '-RETURN' : ''}.pdf`);
+  const doc = await buildBastDoc({ ...r, items:g }, kind, bastCfg); if (doc) doc.save(`${r.bast_no.replace(/[\\/]/g, '-')}${kind === 'ret' ? '-RETURN' : ''}.pdf`);
 }
 // ---- Delivery notes (Surat Jalan) and loan forms (Peminjaman): saved documents with several items ----
 let formRows = [], formErr = '', fmKind = 'sj', fmRetId = null;
@@ -4960,16 +4970,16 @@ async function formDelete(id) {
   if (error) return toast(error.message, 'error');
   await loadForms(); renderForms(r.kind); toast('Deleted.', 'success');
 }
-function printForm(id) {
+async function printForm(id) {
   if (!needFeat('bast')) return;
   const r = formRows.find(x => x.id === id); if (!r) return;
-  const doc = buildFormDoc(r, bastCfg); if (doc) doc.save(`${r.doc_no.replace(/[\\/]/g, '-')}.pdf`);
+  const doc = await buildFormDoc(r, bastCfg); if (doc) doc.save(`${r.doc_no.replace(/[\\/]/g, '-')}.pdf`);
 }
-function btPreviewForm(kind) {
+async function btPreviewForm(kind) {
   const c = readBt(), items = [['AST-JKT-IT-001', 'Laptop Lenovo ThinkPad', 'SN-123456', 'Good'], ['AST-JKT-IT-002', 'Monitor Dell 24"', 'SN-234567', 'Good'], ['', 'Charger & tas laptop', '', '']].map(([code, name, sn, cond]) => ({ code, name, cat:'', sn, cond, qty:1, note:'' }));
   const r = { kind, doc_no: formNoPreview(kind, c), doc_date: todayStr(), returned_at:null, items,
     data: kind === 'sj' ? { from:'Jakarta', to:'Bandung', purpose:'Transfer between branches', carrier:'Pak Joko', plate:'B 1234 XYZ', sender:'Admin GA', receiver:'Staf Cabang Bandung', notes:'' } : { borrower:'Budi Santoso', empId:'EMP-0123', dept:'Finance', phone:'0812-0000-0000', purpose:'Presentasi klien', giver:'Admin GA', due: todayStr(), notes:'' } };
-  const doc = buildFormDoc(r, c); if (!doc) return;
+  const doc = await buildFormDoc(r, c); if (!doc) return;
   try { const w = window.open(doc.output('bloburl'), '_blank'); if (!w) doc.save('preview.pdf'); } catch (e) { doc.save('preview.pdf'); }
 }
 function formNoPreview(kind, c) { const f = String(c[FORM_DEF[kind].numKey] || '').trim(); return bastNoFmt({ ...c, numFmt: /\{N+\}/.test(f) ? f : FORM_DEF[kind].fmt }, 1); }
@@ -4981,8 +4991,8 @@ const FORM_T = {
     sj:{ title:'DELIVERY NOTE', intro:'Please receive the following company assets / items:', from:'From', to:'To', purpose:'Purpose', carrier:'Carrier', plate:'Vehicle no.', termsTitle:'Notes:', terms:['The assets are sent in the condition stated above.','The receiver must check the assets on arrival and sign this delivery note.'], sender:'Sender', carrierSig:'Carrier / Courier', receiver:'Receiver' },
     loan:{ title:'ASSET LOAN FORM', intro:'On {d}, the company lends the following assets to the borrower:', lender:'Lender', borrower:'Borrower', name:'Name', empId:'Employee ID', dept:'Department', phone:'Phone', purpose:'Purpose', due:'Expected return', termsTitle:'Terms:', terms:['The assets are used only for the purpose stated above.','The borrower is responsible for loss or damage during the loan.','The assets must be returned by the date stated.'] } }
 };
-function buildFormDoc(r, cfg) {
-  if (!(window.jspdf && window.jspdf.jsPDF)) { (window.loadPDFLibs && window.loadPDFLibs().catch(() => {}), toast('PDF library is still loading or blocked. Please try again.', 'error')); return null; }
+async function buildFormDoc(r, cfg) {
+  if (!(await pdfReady())) return null;
   const kind = r.kind, sj = kind === 'sj', TT = FORM_T[LANG === 'en' ? 'en' : 'id'], T = TT[kind], d = r.data || {}, items = r.items || [];
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' }), W = 210, M = 20, CW = W - 2 * M; let y = 22;
   const co = cfg.org || (currentCompany && currentCompany.name) || '';
@@ -5024,8 +5034,8 @@ function buildFormDoc(r, cfg) {
   if (cfg.foot) { doc.setFontSize(8); doc.setTextColor(120); doc.text(cfg.foot, W / 2, 289, { align:'center' }); doc.setTextColor(0); }
   return doc;
 }
-function buildBastDoc(r, kind, cfg) {
-  if (!(window.jspdf && window.jspdf.jsPDF)) { (window.loadPDFLibs && window.loadPDFLibs().catch(() => {}), toast('PDF library is still loading or blocked. Please try again.', 'error')); return null; }
+async function buildBastDoc(r, kind, cfg) {
+  if (!(await pdfReady())) return null;
   const ret = kind === 'ret', T = BAST_T[LANG === 'en' ? 'en' : 'id'];
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' }), W = 210, M = 20, CW = W - 2 * M; let y = 22;
   const co = cfg.org || (currentCompany && currentCompany.name) || '';

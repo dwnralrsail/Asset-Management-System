@@ -3542,7 +3542,7 @@ async function exportPDF(scope, useFilter) {
     title('Mutation & Service Logs', `${mutasiData.length} entries • Generated ${new Date().toLocaleString('en-GB')}`);
     doc.autoTable({ startY:26, styles:{ fontSize:7.5, cellPadding:1.6 }, headStyles:{ fillColor:head }, columnStyles:{ 8:{ halign:'right' } },
       head:[noMoney(['No.', 'Log ID', 'Code', 'Asset Name', 'Date', 'Action', 'Origin', 'Destination / Vendor', 'Cost', 'Status'], 8)],
-      body:filteredLogs().map((m, i) => noMoney([i + 1, m.id, m.kode, m.nama, m.tgl, m.tipe, m.asal || '-', m.tujuan || '-', fmtIDR(m.biaya), m.status], 8)) });
+      body:[...mutasiData].sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || String(b.id).localeCompare(String(a.id))).map((m, i) => noMoney([i + 1, m.id, m.kode, m.nama, m.tgl, m.tipe, m.asal || '-', m.tujuan || '-', fmtIDR(m.biaya), m.status], 8)) });
   }
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140); doc.text(`Page ${i} of ${n}`, doc.internal.pageSize.getWidth() - 14, doc.internal.pageSize.getHeight() - 7, { align:'right' }); }

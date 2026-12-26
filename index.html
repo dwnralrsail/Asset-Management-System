@@ -5890,5 +5890,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     <div id="cmdkList"></div>
   </div>
 </div>
+<script>
+// Aksesibilitas ringan: label untuk tombol ikon, peran dialog, dan pengumuman toast.
+(function () {
+  const LBL = { closeModal:'Close', togglePw:'Show or hide password', setLang:'Language', lpHome:'Back' };
+  function fix() {
+    const t = document.getElementById('toasts'); if (t && !t.getAttribute('aria-live')) { t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); }
+    document.querySelectorAll('.modal[id]').forEach(m => { if (!m.getAttribute('role')) { m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); const h = m.querySelector('h3,h2'); if (h) m.setAttribute('aria-label', h.textContent.trim()); } });
+    document.querySelectorAll('button:not([aria-label])').forEach(b => {
+      if (b.textContent.trim() || b.title) return;
+      const l = b.dataset.act && LBL[b.dataset.act]; if (l) b.setAttribute('aria-label', l); else if (b.dataset.act) b.setAttribute('aria-label', b.dataset.act.replace(/([A-Z])/g, ' $1').toLowerCase());
+    });
+  }
+  let q = 0; const run = () => { cancelAnimationFrame(q); q = requestAnimationFrame(fix); };
+  new MutationObserver(run).observe(document.body, { childList:true, subtree:true });
+  document.addEventListener('DOMContentLoaded', run); run();
+})();
+</script>
 </body>
 </html>
